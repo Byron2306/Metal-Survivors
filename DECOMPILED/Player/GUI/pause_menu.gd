@@ -65,11 +65,13 @@ func _ready() -> void:
     # layout debug removed for production
 
     if btn_resume:
-        if not btn_resume.is_connected("pressed", self, "_on_resume_pressed"):
-            btn_resume.pressed.connect(_on_resume_pressed)
+        var resume_callable := Callable(self, "_on_resume_pressed")
+        if not btn_resume.is_connected("pressed", resume_callable):
+            btn_resume.pressed.connect(resume_callable)
     if btn_quit:
-        if not btn_quit.is_connected("pressed", self, "_on_quit_pressed"):
-            btn_quit.pressed.connect(_on_quit_pressed)
+        var quit_callable := Callable(self, "_on_quit_pressed")
+        if not btn_quit.is_connected("pressed", quit_callable):
+            btn_quit.pressed.connect(quit_callable)
     _set_buttons_focusable(false)
 
 func _unhandled_input(event: InputEvent) -> void:
