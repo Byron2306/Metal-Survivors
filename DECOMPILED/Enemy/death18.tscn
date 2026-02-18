@@ -1,0 +1,210 @@
+[gd_scene load_steps=18 format=3 uid="uid://qxnru22xkh56"]
+
+[ext_resource type="Script" uid="uid://drpd2ilksiaq0" path="res://Enemy/death_boss.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://c0v51fg4g78s6" path="res://Textures/death18 (1).png" id="2"]
+[ext_resource type="PackedScene" uid="uid://xy3cvpwdy828" path="res://Utility/hurt_box.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://uhr6mtuisqm1" path="res://Utility/hit_box.tscn" id="4"]
+[ext_resource type="AudioStream" uid="uid://bi7t7cjthnhhc" path="res://Audio/SoundEffect/enemy_hit.ogg" id="5"]
+[ext_resource type="AudioStream" uid="uid://2jh7y7of0ulo" path="res://Audio/SoundEffect/evilvoice-burnit-102056.mp3" id="6"]
+[ext_resource type="AudioStream" uid="uid://huko6ga380wq" path="res://Audio/SoundEffect/Magic Missiles.wav" id="7"]
+[ext_resource type="AudioStream" uid="uid://cfdmqjexbw1e3" path="res://Audio/SoundEffect/Magic Smite.wav" id="8"]
+[ext_resource type="AudioStream" uid="uid://d2plu1eadn7t0" path="res://Audio/SoundEffect/magic-burst-452852.mp3" id="9"]
+
+[sub_resource type="CapsuleShape2D" id="1"]
+radius = 3.0
+height = 12.0
+
+[sub_resource type="Animation" id="2"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [5]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:frame_coords")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2i(2, 1)]
+}
+
+[sub_resource type="Animation" id="3"]
+resource_name = "walk"
+length = 0.724
+loop_mode = 1
+step = 0.125
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3, 4, 5]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:frame_coords")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(),
+"transitions": PackedFloat32Array(),
+"update": 1,
+"values": []
+}
+
+[sub_resource type="Animation" id="4"]
+resource_name = "walk_phase2"
+length = 0.7215
+loop_mode = 1
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3, 4, 5]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:frame_coords")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(),
+"transitions": PackedFloat32Array(),
+"update": 1,
+"values": []
+}
+
+[sub_resource type="Animation" id="5"]
+resource_name = "walk_phase3"
+length = 0.728
+loop_mode = 1
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.125, 0.25, 0.375, 0.5, 0.625),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3, 4, 5]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:frame_coords")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(),
+"transitions": PackedFloat32Array(),
+"update": 1,
+"values": []
+}
+
+[sub_resource type="AnimationLibrary" id="6"]
+_data = {
+&"RESET": SubResource(2),
+&"walk": SubResource(3),
+&"walk_phase2": SubResource(4),
+&"walk_phase3": SubResource(5)
+}
+
+[sub_resource type="RectangleShape2D" id="7"]
+size = Vector2(73, 96)
+
+[sub_resource type="RectangleShape2D" id="8"]
+size = Vector2(40, 48)
+
+[node name="enemy19" type="CharacterBody2D"]
+collision_layer = 2
+motion_mode = 1
+script = ExtResource("1")
+hp = 500
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(24, 19)
+scale = Vector2(0.162, 0.129)
+texture = ExtResource("2")
+hframes = 3
+vframes = 2
+frame = 5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 2)
+shape = SubResource(1)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource(6)
+}
+
+[node name="HurtBox" parent="." instance=ExtResource("3")]
+collision_mask = 4
+HurtBoxType = 1
+
+[node name="CollisionShape2D" parent="HurtBox" index="0"]
+position = Vector2(-0.5, 4)
+shape = SubResource(7)
+
+[node name="HitBox" parent="." instance=ExtResource("4")]
+collision_layer = 2
+
+[node name="CollisionShape2D" parent="HitBox" index="0"]
+position = Vector2(0, -1)
+shape = SubResource(8)
+
+[node name="snd_hit" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5")
+volume_db = -20.0
+
+[node name="SfxPlayer_entry" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("6")
+volume_db = 3.029
+
+[node name="SfxPlayer_phase1" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("7")
+volume_db = 17.165
+autoplay = true
+
+[node name="SfxPlayer_phase2" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("8")
+volume_db = 19.684
+
+[node name="SfxPlayer_phase3" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("9")
+volume_db = 3.029
+
+[connection signal="hurt" from="HurtBox" to="." method="_on_hurt_box_hurt"]
+
+[editable path="HurtBox"]
+[editable path="HitBox"]

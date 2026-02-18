@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://dlv3rj7djl77" path="res://Enemy/indus_glitch.gd" id="1"]
+
+[node name="IndusGlitch" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1")

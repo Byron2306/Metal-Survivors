@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3 uid="uid://b7bx71c07uhjj"]
+
+[ext_resource type="Script" uid="uid://br755vekw1rv8" path="res://Enemy/viking_wave.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bdoi056g2drp0" path="res://Textures/wave (1).png" id="2"]
+
+[sub_resource type="RectangleShape2D" id="1"]
+size = Vector2(200, 800)
+
+[node name="VikingWave" type="Area2D"]
+collision_layer = 0
+script = ExtResource("1")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(76.49999, 95.5)
+scale = Vector2(1.6835936, 3.203125)
+texture = ExtResource("2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource(1)
+
+[node name="AnimTimer" type="Timer" parent="."]
+wait_time = 0.08
+autostart = true

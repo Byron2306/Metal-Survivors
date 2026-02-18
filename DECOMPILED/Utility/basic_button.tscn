@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3 uid="uid://b7c7gsdx2rkjm"]
+
+[ext_resource type="FontFile" uid="uid://dswwdd2mbn85d" path="res://Font/metal lord.otf" id="1"]
+[ext_resource type="Script" uid="uid://goa55f3nl3dr" path="res://Utility/basic_button.gd" id="2"]
+[ext_resource type="AudioStream" uid="uid://bwahs2mtjus02" path="res://Audio/GUI/hover.wav" id="3"]
+[ext_resource type="AudioStream" uid="uid://gnbidrsvf5nu" path="res://Audio/SoundEffect/hard-electric-rock-guitar-short-strum.wav" id="4"]
+
+[node name="Button" type="Button"]
+custom_minimum_size = Vector2(80, 30)
+offset_left = 289.0
+offset_top = 143.0
+offset_right = 369.0
+offset_bottom = 173.0
+theme_type_variation = &"theme"
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0.537255, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("1")
+text = "Example"
+script = ExtResource("2")
+
+[node name="snd_hover" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3")
+
+[node name="snd_click" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+
+[connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]
+[connection signal="pressed" from="." to="." method="_on_pressed"]
+[connection signal="finished" from="snd_click" to="." method="_on_snd_click_finished"]

@@ -1,0 +1,403 @@
+[gd_scene load_steps=19 format=3 uid="uid://c4805ibkoplxo"]
+
+[ext_resource type="Script" uid="uid://y5epvef6ydoa" path="res://World/player_select.gd" id=1]
+[ext_resource type="Texture2D" uid="uid://b7vn12xjmc3f5" path="res://Textures/player_bg.png" id="2_rt01i"]
+[ext_resource type="FontFile" uid="uid://dswwdd2mbn85d" path="res://Font/metal lord.otf" id=3]
+[ext_resource type="AudioStream" uid="uid://cjrcmrnbv1y33" path="res://Audio/Music/annihilation-a-thrash-metal-anthem-403010.mp3" id="4_rt01i"]
+[ext_resource type="PackedScene" uid="uid://b7c7gsdx2rkjm" path="res://Utility/basic_button.tscn" id=5]
+[ext_resource type="Texture2D" uid="uid://c54eriqayc5kl" path="res://Textures/Player/Axel.png" id=6]
+[ext_resource type="AudioStream" uid="uid://fwg6v8ocalch" path="res://Audio/SoundEffect/axel_start.mp3" id=7]
+[ext_resource type="Texture2D" uid="uid://cn4mwk020rqla" path="res://Textures/Player/Lucias.png" id=8]
+[ext_resource type="Texture2D" uid="uid://bxo7aqty2b2me" path="res://Textures/Player/Brutus.png" id=9]
+[ext_resource type="Texture2D" uid="uid://18cc2bmryd3l" path="res://Textures/Player/Aiden.png" id=10]
+[ext_resource type="Texture2D" uid="uid://cq335xvyiwl0a" path="res://Textures/Player/Doug.png" id=11]
+[ext_resource type="Texture2D" uid="uid://o6dn0h1h1fsg" path="res://Textures/Player/Jesse.png" id=12]
+[ext_resource type="Texture2D" uid="uid://d8d2hccyvxce" path="res://Textures/Player/Malcolm.png" id=13]
+[ext_resource type="Texture2D" uid="uid://bj1j3gq4dpflp" path="res://Textures/Player/Xavier.png" id=14]
+[ext_resource type="Texture2D" uid="uid://dl6g15hxb7wcr" path="res://Textures/Player/Stryker.png" id=15]
+[ext_resource type="Texture2D" uid="uid://dkq5lrvl0nw52" path="res://Textures/Player/Kyle.png" id=16]
+[ext_resource type="Texture2D" uid="uid://cf2uyx18wx44x" path="res://Textures/Player/Laurelei.png" id=17]
+[ext_resource type="Texture2D" uid="uid://blbt8du2odv86" path="res://Textures/Player/Artie.png" id=18]
+
+[node name="PlayerSelect" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource(1)
+
+[node name="ColorRect" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 1.0
+offset_right = 676.0
+offset_bottom = 383.0
+texture = ExtResource("2_rt01i")
+expand_mode = 1
+
+[node name="Control" type="Control" parent="ColorRect"]
+clip_contents = true
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 0
+offset_left = -22.0
+offset_top = -1.0
+offset_right = 678.0
+offset_bottom = 89.0
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.133333, 1)
+theme_override_colors/font_outline_color = Color(0.537255, 0, 0, 1)
+theme_override_constants/outline_size = 11
+theme_override_fonts/font = ExtResource(3)
+theme_override_font_sizes/font_size = 72
+text = "Player Select"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_rt01i")
+autoplay = true
+
+[node name="btn_axel" parent="." instance=ExtResource(5)]
+layout_mode = 0
+offset_left = 62.0
+offset_top = 99.0
+offset_right = 204.0
+offset_bottom = 159.0
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.133333, 1)
+theme_override_font_sizes/font_size = 20
+text = "        Axel"
+
+[node name="AxelIcon" type="TextureRect" parent="btn_axel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -61.0
+offset_top = -14.0
+offset_right = -31.0
+offset_bottom = 16.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource(6)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="btn_axel"]
+stream = ExtResource(7)
+
+[node name="btn_lucias" parent="." instance=ExtResource(5)]
+layout_mode = 0
+offset_left = 59.0
+offset_top = 162.0
+offset_right = 204.0
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.133333, 1)
+text = "        Lucias"
+
+[node name="LuciasIcon" type="TextureRect" parent="btn_lucias"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -61.5
+offset_top = -14.0
+offset_right = -31.5
+offset_bottom = 16.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource(8)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="btn_brutus" parent="." instance=ExtResource(5)]
+layout_mode = 0
+offset_left = 59.0
+offset_top = 226.0
+offset_right = 204.0
+offset_bottom = 286.0
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.133333, 1)
+text = "        Brutus"
+
+[node name="BrutusIcon" type="TextureRect" parent="btn_brutus"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -61.5
+offset_top = -13.0
+offset_right = -31.5
+offset_bottom = 17.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource(9)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="btn_aiden" parent="." instance=ExtResource(5)]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 290.0
+offset_right = 204.0
+offset_bottom = 348.0
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.133333, 1)
+text = "        Aiden"
+
+[node name="AidenIcon" type="TextureRect" parent="btn_aiden"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -62.0
+offset_top = -16.0
+offset_right = -32.0
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource(10)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="btn_doug" parent="." instance=ExtResource(5)]
+layout_mode = 0
+offset_left = 258.0
+offset_top = 96.0
+offset_right = 409.0
+offset_bottom = 156.0
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.133333, 1)
+text = "        Doug"
+
+[node name="DougIcon" type="TextureRect" parent="btn_doug"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -65.5
+offset_top = -13.0
+offset_right = -35.5
+offset_bottom = 17.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource(11)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="btn_jesse" parent="." instance=ExtResource(5)]
+layout_mode = 0
+offset_left = 258.0
+offset_top = 159.0
+offset_right = 408.0
+offset_bottom = 219.0
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.133333, 1)
+text = "        Jesse"
+
+[node name="JesseIcon" type="TextureRect" parent="btn_jesse"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -65.0
+offset_top = -15.0
+offset_right = -35.0
+offset_bottom = 15.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource(12)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="btn_malcolm" parent="." instance=ExtResource(5)]
+layout_mode = 0
+offset_left = 257.0
+offset_top = 222.0
+offset_right = 407.0
+offset_bottom = 282.0
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.133333, 1)
+text = "        Malcolm"
+
+[node name="MalcolmIcon" type="TextureRect" parent="btn_malcolm"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -66.0
+offset_top = -16.0
+offset_right = -36.0
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource(13)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="btn_xavier" parent="." instance=ExtResource(5)]
+layout_mode = 0
+offset_left = 257.0
+offset_top = 287.0
+offset_right = 407.0
+offset_bottom = 347.0
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.133333, 1)
+text = "        Xavier"
+
+[node name="XavierIcon" type="TextureRect" parent="btn_xavier"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -65.0
+offset_top = -16.0
+offset_right = -35.0
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource(14)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="btn_stryker" parent="." instance=ExtResource(5)]
+layout_mode = 0
+offset_left = 451.0
+offset_top = 97.0
+offset_right = 601.0
+offset_bottom = 157.0
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.133333, 1)
+text = "        Stryker"
+
+[node name="StrykerIcon" type="TextureRect" parent="btn_stryker"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -68.0
+offset_top = -16.0
+offset_right = -38.0
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource(15)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="btn_kyle" parent="." instance=ExtResource(5)]
+layout_mode = 0
+offset_left = 450.0
+offset_top = 162.0
+offset_right = 599.0
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.133333, 1)
+text = "        Kyle"
+
+[node name="KyleIcon" type="TextureRect" parent="btn_kyle"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -65.5
+offset_top = -16.0
+offset_right = -35.5
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource(16)
+expand_mode = 1
+
+[node name="btn_laurelei" parent="." instance=ExtResource(5)]
+layout_mode = 0
+offset_left = 451.0
+offset_top = 226.0
+offset_right = 601.0
+offset_bottom = 286.0
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.133333, 1)
+text = "        Laurelei"
+
+[node name="LaureleiIcon" type="TextureRect" parent="btn_laurelei"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -64.0
+offset_top = -14.0
+offset_right = -32.0
+offset_bottom = 16.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource(17)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="btn_artie" parent="." instance=ExtResource(5)]
+layout_mode = 0
+offset_left = 451.0
+offset_top = 290.0
+offset_right = 601.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.133333, 1)
+theme_override_font_sizes/font_size = 20
+text = "        Artie"
+
+[node name="ArtieIcon" type="TextureRect" parent="btn_artie"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -60.0
+offset_top = -15.0
+offset_right = -27.0
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource(18)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="btn_back" parent="." instance=ExtResource(5)]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 22.0
+offset_right = 90.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.933333, 0.898039, 0.133333, 1)
+text = "Back"
+
+[connection signal="click_end" from="btn_axel" to="." method="_on_btn_axel_click_end"]
+[connection signal="click_end" from="btn_lucias" to="." method="_on_btn_lucias_click_end"]
+[connection signal="click_end" from="btn_brutus" to="." method="_on_btn_brutus_click_end"]
+[connection signal="click_end" from="btn_aiden" to="." method="_on_btn_aiden_click_end"]
+[connection signal="click_end" from="btn_doug" to="." method="_on_btn_doug_click_end"]
+[connection signal="click_end" from="btn_jesse" to="." method="_on_btn_jesse_click_end"]
+[connection signal="click_end" from="btn_malcolm" to="." method="_on_btn_malcolm_click_end"]
+[connection signal="click_end" from="btn_xavier" to="." method="_on_btn_xavier_click_end"]
+[connection signal="click_end" from="btn_stryker" to="." method="_on_btn_stryker_click_end"]
+[connection signal="click_end" from="btn_kyle" to="." method="_on_btn_kyle_click_end"]
+[connection signal="click_end" from="btn_laurelei" to="." method="_on_btn_laurelei_click_end"]
+[connection signal="click_end" from="btn_artie" to="." method="_on_btn_artie_click_end"]
+[connection signal="click_end" from="btn_back" to="." method="_on_btn_back_click_end"]

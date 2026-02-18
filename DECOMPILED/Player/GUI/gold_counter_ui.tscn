@@ -1,0 +1,38 @@
+[gd_scene load_steps=4 format=3 uid="uid://ca0t4a1171fi2"]
+
+[ext_resource type="Script" uid="uid://cbaani4t66ev7" path="res://Objects/gold_counter_ui.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://c80ab7mfbsrpr" path="res://Textures/Pickups/small.png" id="2"]
+[ext_resource type="FontFile" uid="uid://dswwdd2mbn85d" path="res://Font/metal lord.otf" id="3"]
+
+[node name="GoldCounterUI" type="HBoxContainer"]
+custom_minimum_size = Vector2(64, 64)
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -33.690002
+offset_right = 64.0
+offset_bottom = 30.309998
+grow_vertical = 2
+size_flags_horizontal = 0
+alignment = 2
+script = ExtResource("1")
+
+[node name="GoldIcon" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 8
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GoldAmount" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"HeaderLarge"
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0.537255, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("3")
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]

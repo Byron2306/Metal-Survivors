@@ -1,0 +1,40 @@
+[gd_scene load_steps=10 format=3 uid="uid://dsv2jvq78mh6x"]
+
+[ext_resource type="Script" uid="uid://b4ouh2abjr4r7" path="res://Player/Attack/razor_pick.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://vtfmtq6cbubr" path="res://Player/Attack/pick1.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://boj7s2vnjy0hb" path="res://Textures/Items/Weapons/pick2.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://bhystfsibxd3u" path="res://Textures/Items/Weapons/pick3.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://bv6wbs0ipcy4r" path="res://Textures/Items/Weapons/pick4.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://dk2hbhmes65bk" path="res://Textures/Items/Weapons/soft_circle.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://c5a4eu85l27de" path="res://Textures/Items/Weapons/pick1.png" id="7"]
+
+[sub_resource type="CircleShape2D" id="1"]
+radius = 8.06226
+
+[sub_resource type="CanvasItemMaterial" id="2"]
+blend_mode = 1
+
+[node name="RazorPick" type="Area2D" groups=["attack", "weapon_projectile"]]
+collision_layer = 12
+collision_mask = 2
+script = ExtResource("1")
+textures = [ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 1)
+shape = SubResource(1)
+
+[node name="Glow" type="Sprite2D" parent="."]
+modulate = Color(1, 0.8509804, 0, 1)
+self_modulate = Color(1.2321938, 1.3592811, 0, 1)
+clip_children = 2
+material = SubResource(2)
+scale = Vector2(0.075, 0.075)
+texture = ExtResource("6")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+z_index = 1
+scale = Vector2(0.036, 0.032)
+texture = ExtResource("7")
+centered = false
+offset = Vector2(-247.705, -183.105)

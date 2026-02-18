@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3 uid="uid://dhbthfrl0nxiw"]
+
+[ext_resource type="Script" uid="uid://b186mt6rp08pv" path="res://Player/Attack/galdr_zone.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://6j8fijo2yhw5" path="res://Textures/Items/Weapons/fehu.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://dk2hbhmes65bk" path="res://Textures/Items/Weapons/soft_circle.png" id="3"]
+
+[sub_resource type="CircleShape2D" id="1"]
+radius = 75.6637
+
+[node name="GaldrZone" type="Area2D" groups=["attack", "weapon_projectile"]]
+collision_layer = 12
+collision_mask = 10
+script = ExtResource("1")
+rune_aura_color = Color(0, 0.592157, 0, 1)
+beat_amp = 0.28
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+
+[node name="AuraSprite" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(-3, -0.999996)
+scale = Vector2(2.09531, 2.04956)
+texture = ExtResource("3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource(1)
+
+[node name="DamageTickTimer" type="Timer" parent="."]
+wait_time = 0.5
+autostart = true
+
+[node name="LifetimeTimer" type="Timer" parent="."]
+wait_time = 3.0
+one_shot = true
+autostart = true
+
+[connection signal="timeout" from="DamageTickTimer" to="." method="_on_damage_tick_timer_timeout"]
+[connection signal="timeout" from="LifetimeTimer" to="." method="_on_lifetime_timer_timeout"]

@@ -1,0 +1,29 @@
+[gd_scene load_steps=8 format=3 uid="uid://jnohyqidxppj"]
+
+[ext_resource type="Script" uid="uid://cb3rpu8fk3ig1" path="res://Player/Attack/galdr_chant.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://6j8fijo2yhw5" path="res://Textures/Items/Weapons/fehu.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://ck2noy40spjku" path="res://Textures/Items/Weapons/mannaz.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://camuao7o18xli" path="res://Textures/Items/Weapons/othala.png" id="4"]
+[ext_resource type="AudioStream" uid="uid://c2ygkj3skmu57" path="res://Audio/SoundEffect/ahhh_epiphany.wav" id="5"]
+[ext_resource type="AudioStream" uid="uid://4m2qespji6t" path="res://Audio/SoundEffect/magic_earth.wav" id="6"]
+
+[sub_resource type="CanvasItemMaterial" id="1"]
+
+[node name="GaldrChant" type="Node2D"]
+material = SubResource(1)
+use_parent_material = true
+script = ExtResource("1")
+level = 3
+fehu_texture = ExtResource("2")
+mannaz_texture = ExtResource("3")
+othala_texture = ExtResource("4")
+
+[node name="SfxPlayer" type="AudioStreamPlayer2D" parent="."]
+
+[node name="SfxEpiphany" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5")
+autoplay = true
+
+[node name="SfxMagicEarth" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("6")
+autoplay = true

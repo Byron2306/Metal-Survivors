@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3 uid="uid://e4j63ut6kg1p"]
+
+[ext_resource type="Script" uid="uid://dwamrsoq81gav" path="res://Enemy/glam_zalx_projectile.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://c0rsbk5kyhpn0" path="res://Textures/GlamBossSheets/zalx_sheet.png" id="2"]
+
+[sub_resource type="RectangleShape2D" id="1"]
+size = Vector2(120, 120)
+
+[node name="GlamZalxProjectile" type="Area2D"]
+scale = Vector2(0.28, 0.28)
+script = ExtResource("1")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.47, 0.47)
+texture = ExtResource("2")
+hframes = 11
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource(1)
+
+[node name="Lifetime" type="Timer" parent="."]
+wait_time = 4.0
+one_shot = true

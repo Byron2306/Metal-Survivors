@@ -1,0 +1,46 @@
+[gd_scene load_steps=7 format=3 uid="uid://bhbdf8u0dh1hb"]
+
+[ext_resource type="Script" uid="uid://jujfdwb7o2tf" path="res://Enemy/blood_magic_projectile.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://b4eux14d5sibr" path="res://Textures/M484BulletCollection1.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://dk2hbhmes65bk" path="res://Textures/Items/Weapons/soft_circle.png" id="3"]
+
+[sub_resource type="CircleShape2D" id="1"]
+radius = 3.5
+
+[sub_resource type="SpriteFrames" id="2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2")
+}],
+"loop": true,
+"name": &"fly",
+"speed": 12.0
+}]
+
+[sub_resource type="SpriteFrames" id="3"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3")
+}],
+"loop": true,
+"name": &"fly",
+"speed": 12.0
+}]
+
+[node name="MachineBullet" type="Area2D"]
+script = ExtResource("1")
+damage = 5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource(1)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource(2)
+animation = &"fly"
+
+[node name="Glow" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.65, 0.65)
+sprite_frames = SubResource(3)
+animation = &"fly"

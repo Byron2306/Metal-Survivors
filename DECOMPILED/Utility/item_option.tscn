@@ -1,0 +1,113 @@
+[gd_scene load_steps=4 format=3 uid="uid://chguigvjm0631"]
+
+[ext_resource type="Script" uid="uid://3tdo0kqeypxk" path="res://Utility/item_option.gd" id="1"]
+[ext_resource type="FontFile" uid="uid://dswwdd2mbn85d" path="res://Font/metal lord.otf" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="1"]
+bg_color = Color(0.996078, 0.180392, 0, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 1, 0, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
+
+[node name="ItemOption" type="Panel"]
+custom_minimum_size = Vector2(450, 71.795)
+offset_right = 450.0
+offset_bottom = 110.0
+theme_override_styles/panel = SubResource(1)
+script = ExtResource("1")
+
+[node name="HBox" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(388.03, 47.475)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -208.58499
+offset_top = -44.0
+offset_right = 248.41501
+offset_bottom = 44.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.915, 0.915)
+
+[node name="IconBg" type="ColorRect" parent="HBox"]
+clip_contents = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0, 0, 0, 1)
+
+[node name="ItemIcon" type="TextureRect" parent="HBox/IconBg"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 0
+offset_left = -1.14
+offset_right = 47.633873
+offset_bottom = 47.13115
+size_flags_vertical = 4
+stretch_mode = 5
+
+[node name="TextPadding" type="MarginContainer" parent="HBox"]
+custom_minimum_size = Vector2(336.37, 30.605)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/margin_left = 7
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 35
+theme_override_constants/margin_bottom = 10
+
+[node name="TextVBox" type="VBoxContainer" parent="HBox/TextPadding"]
+custom_minimum_size = Vector2(291.925, 63.875)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+theme_override_constants/separation = 9
+
+[node name="lbl_name" type="Label" parent="HBox/TextPadding/TextVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0.537255, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 22
+text = "Name"
+vertical_alignment = 1
+max_lines_visible = 1
+
+[node name="lbl_description" type="Label" parent="HBox/TextPadding/TextVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0.537255, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 10
+text = "Description"
+autowrap_mode = 3
+
+[node name="lbl_level" type="Label" parent="HBox"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0.537255, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 16
+text = "Level: 1"
+max_lines_visible = 1
+
+[connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="." to="." method="_on_mouse_exited"]

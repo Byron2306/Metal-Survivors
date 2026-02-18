@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://g4ortw8mmcgb" path="res://Enemy/indus_projectile.gd" id="1"]
+
+[node name="IndusProjectile" type="Area2D"]
+collision_layer = 0
+script = ExtResource("1")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
