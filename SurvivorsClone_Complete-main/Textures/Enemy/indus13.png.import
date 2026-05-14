@@ -1,34 +1,33 @@
-[remap]
+'use strict'
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://7qmati2cd07q"
-path="res://.godot/imported/indus13.png-bfb1f8d7b829a9aa3244d665322527e6.ctex"
-metadata={
-"vram_texture": false
+const { LRUCache } = require('lru-cache')
+
+const MEMOIZED = new LRUCache({
+  max: 500,
+  maxSize: 50 * 1024 * 1024, // 50MB
+  ttl: 3 * 60 * 1000, // 3 minutes
+  sizeCalculation: (entry, key) => key.startsWith('key:') ? entry.data.length : entry.length,
+})
+
+module.exports.clearMemoized = clearMemoized
+
+function clearMemoized () {
+  const old = {}
+  MEMOIZED.forEach((v, k) => {
+    old[k] = v
+  })
+  MEMOIZED.clear()
+  return old
 }
 
-[deps]
+module.exports.put = put
 
-source_file="res://Textures/Enemy/indus13.png"
-dest_files=["res://.godot/imported/indus13.png-bfb1f8d7b829a9aa3244d665322527e6.ctex"]
+function put (cache, entry, data, opts) {
+  pickMem(opts).set(`key:${cache}:${entry.key}`, { entry, data })
+  putDigest(cache, entry.integrity, data, opts)
+}
 
-[params]
+module.exports.put.byDigest = putDigest
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+function putDigest (cache, integrity, data, opts) {
+  pickMem(opts).set(`digest:${cache}:${inte

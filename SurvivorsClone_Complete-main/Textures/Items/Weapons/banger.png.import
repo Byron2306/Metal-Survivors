@@ -1,34 +1,26 @@
-[remap]
-
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://eswf2nurqykx"
-path="res://.godot/imported/banger.png-e35a75a1cc616162fbe65eca29b7fe0a.ctex"
-metadata={
-"vram_texture": false
+n str + word[0].toUpperCase() + word.slice(1);
+  });
 }
 
-[deps]
+/**
+ * Split the short and long flag out of something like '-m,--mixed <value>'
+ *
+ * @private
+ */
 
-source_file="res://Textures/Items/Weapons/banger.png"
-dest_files=["res://.godot/imported/banger.png-e35a75a1cc616162fbe65eca29b7fe0a.ctex"]
+function splitOptionFlags(flags) {
+  let shortFlag;
+  let longFlag;
+  // short flag, single dash and single character
+  const shortFlagExp = /^-[^-]$/;
+  // long flag, double dash and at least one character
+  const longFlagExp = /^--[^-]/;
 
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+  const flagParts = flags.split(/[ |,]+/).concat('guard');
+  // Normal is short and/or long.
+  if (shortFlagExp.test(flagParts[0])) shortFlag = flagParts.shift();
+  if (longFlagExp.test(flagParts[0])) longFlag = flagParts.shift();
+  // Long then short. Rarely used but fine.
+  if (!shortFlag && shortFlagExp.test(flagParts[0]))
+    shortFlag = flagParts.shift();
+  // Allow two

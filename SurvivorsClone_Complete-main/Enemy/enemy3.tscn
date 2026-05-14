@@ -1,100 +1,52 @@
-[gd_scene load_steps=12 format=3 uid="uid://d4horyk2gi1hy"]
-
-[ext_resource type="Script" uid="uid://dwjmsgpy2wjs1" path="res://Enemy/enemy.gd" id="1_sg2rc"]
-[ext_resource type="Texture2D" uid="uid://bds4bbaeb8x7v" path="res://Textures/Enemy/thrash18.png" id="2_sg2rc"]
-[ext_resource type="PackedScene" uid="uid://xy3cvpwdy828" path="res://Utility/hurt_box.tscn" id="3_2u58g"]
-[ext_resource type="PackedScene" uid="uid://uhr6mtuisqm1" path="res://Utility/hit_box.tscn" id="4_enapr"]
-[ext_resource type="AudioStream" uid="uid://bi7t7cjthnhhc" path="res://Audio/SoundEffect/enemy_hit.ogg" id="5_0672v"]
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_enemy1"]
-radius = 3.0
-height = 12.0
-
-[sub_resource type="Animation" id="Animation_reset"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [0]
-}
-
-[sub_resource type="Animation" id="Animation_walk"]
-resource_name = "walk"
-length = 0.6
-loop_mode = 1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.3, 0.6),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 1,
-"values": [0, 1, 0]
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_enemy1"]
-_data = {
-&"RESET": SubResource("Animation_reset"),
-&"walk": SubResource("Animation_walk")
-}
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
-size = Vector2(46, 26)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
-size = Vector2(37, 21)
-
-[node name="enemy3" type="CharacterBody2D"]
-collision_layer = 2
-motion_mode = 1
-script = ExtResource("1_sg2rc")
-
-[node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(0, 2)
-scale = Vector2(0.841418, 0.717803)
-texture = ExtResource("2_sg2rc")
-hframes = 4
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 2)
-shape = SubResource("CapsuleShape2D_enemy1")
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_enemy1")
-}
-autoplay = "walk"
-
-[node name="HurtBox" parent="." instance=ExtResource("3_2u58g")]
-collision_mask = 4
-HurtBoxType = 1
-
-[node name="CollisionShape2D" parent="HurtBox" index="0"]
-position = Vector2(0, 3)
-shape = SubResource("RectangleShape2D_hurt")
-
-[node name="HitBox" parent="." instance=ExtResource("4_enapr")]
-collision_layer = 2
-
-[node name="CollisionShape2D" parent="HitBox" index="0"]
-position = Vector2(0, 3.5)
-shape = SubResource("RectangleShape2D_hit")
-
-[node name="snd_hit" type="AudioStreamPlayer2D" parent="."]
-stream = ExtResource("5_0672v")
-volume_db = -20.0
-
-[connection signal="hurt" from="HurtBox" to="." method="_on_hurt_box_hurt"]
-
-[editable path="HurtBox"]
-[editable path="HitBox"]
+import { Operator } from './Operator';
+import { Subscriber } from './Subscriber';
+import { Subscription } from './Subscription';
+import { TeardownLogic, OperatorFunction, Subscribable, Observer } from './types';
+/**
+ * A representation of any set of values over any amount of time. This is the most basic building block
+ * of RxJS.
+ */
+export declare class Observable<T> implements Subscribable<T> {
+    /**
+     * @deprecated Internal implementation detail, do not use directly. Will be made internal in v8.
+     */
+    source: Observable<any> | undefined;
+    /**
+     * @deprecated Internal implementation detail, do not use directly. Will be made internal in v8.
+     */
+    operator: Operator<any, T> | undefined;
+    /**
+     * @param subscribe The function that is called when the Observable is
+     * initially subscribed to. This function is given a Subscriber, to which new values
+     * can be `next`ed, or an `error` method can be called to raise an error, or
+     * `complete` can be called to notify of a successful completion.
+     */
+    constructor(subscribe?: (this: Observable<T>, subscriber: Subscriber<T>) => TeardownLogic);
+    /**
+     * Creates a new Observable by calling the Observable constructor
+     * @param subscribe the subscriber function to be passed to the Observable constructor
+     * @return A new observable.
+     * @deprecated Use `new Observable()` instead. Will be removed in v8.
+     */
+    static create: (...args: any[]) => any;
+    /**
+     * Creates a new Observable, with this Observable instance as the source, and the passed
+     * operator defined as the new observable's operator.
+     * @param operator the operator defining the operation to take on the observable
+     * @return A new observable with the Operator applied.
+     * @deprecated Internal implementation detail, do not use directly. Will be made internal in v8.
+     * If you have implemented an operator using `lift`, it is recommended that you create an
+     * operator by simply returning `new Observable()` directly. See "Creating new operators from
+     * scratch" section here: https://rxjs.dev/guide/operators
+     */
+    lift<R>(operator?: Operator<T, R>): Observable<R>;
+    subscribe(observerOrNext?: Partial<Observer<T>> | ((value: T) => void)): Subscription;
+    /** @deprecated Instead of passing separate callback arguments, use an observer argument. Signatures taking separate callback arguments will be removed in v8. Details: https://rxjs.dev/deprecations/subscribe-arguments */
+    subscribe(next?: ((value: T) => void) | null, error?: ((error: any) => void) | null, complete?: (() => void) | null): Subscription;
+    /**
+     * Used as a NON-CANCELLABLE means of subscribing to an observable, for use with
+     * APIs that expect promises, like `async/await`. You cannot unsubscribe from this.
+     *
+     * **WARNING**: Only use this with observables you *know* will complete. If the source
+     * observable does not complete, you will end up with a promise that is hung up, and
+     

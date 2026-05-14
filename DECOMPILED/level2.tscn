@@ -1,0 +1,33 @@
+[gd_scene load_steps=5 format=3 uid="uid://dg2uqrkyk2lp0"]
+
+[ext_resource type="Texture2D" uid="uid://3hs3w5abmmr" path="res://Textures/Enemy/image1.jpg" id="1"]
+[ext_resource type="PackedScene" uid="uid://dncgepmkc4jf4" path="res://World/player.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://ba2claihwes2y" path="res://Utility/enemy_spawner.tscn" id="3"]
+[ext_resource type="AudioStream" uid="uid://cx17uoqpwu5ni" path="res://Audio/Music/02 8 Bit Mixtapes - Darkthrone - Transilvanian Hunger.mp3" id="4"]
+
+[node name="Node2D" type="Node2D"]
+
+[node name="Background" type="Sprite2D" parent="."]
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(-3, 58)
+texture = ExtResource("1")
+region_rect = Rect2(-8000, -8000, 80000, 8000)
+region_filter_clip_enabled = true
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector2(-2, -3)
+
+[node name="EnemySpawner" parent="." instance=ExtResource("3")]
+
+[node name="Loot" type="Node2D" parent="." groups=["loot"]]
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+autoplay = true
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[connection signal="playerdeath" from="Player" to="Player" method="_on_playerdeath"]

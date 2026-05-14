@@ -1,0 +1,32 @@
+/**
+The rejection reason when `.cancel()` is called.
+
+It includes a `.isCanceled` property for convenience.
+*/
+export class CancelError extends Error {
+	readonly name: 'CancelError';
+	readonly isCanceled: true;
+
+	constructor(reason?: string);
+}
+
+/**
+Accepts a function that is called when the promise is canceled.
+
+You're not required to call this function. You can call this function multiple times to add multiple cancel handlers.
+*/
+export interface OnCancelFunction {
+	shouldReject: boolean;
+	(cancelHandler: () => void): void;
+}
+
+export default class PCancelable<ValueType> extends Promise<ValueType> {
+	/**
+	Whether the promise is canceled.
+	*/
+	readonly isCanceled: boolean;
+
+	/**
+	Cancel the promise and optionally provide a reason.
+
+	The cancellation is sync

@@ -1,34 +1,30 @@
-[remap]
+import type {PackageJson} from 'type-fest';
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://b52k4axpenyxm"
-path="res://.godot/imported/beer_small.png-85011665b57525e15c9fa968a3661efd.ctex"
-metadata={
-"vram_texture": false
-}
+type Person = Readonly<PackageJson.Person>;
 
-[deps]
+type PersonObject = Exclude<Person, string>;
 
-source_file="res://Textures/Items/Weapons/beer_small.png"
-dest_files=["res://.godot/imported/beer_small.png-85011665b57525e15c9fa968a3661efd.ctex"]
+// eslint-disable-next-line unicorn/prevent-abbreviations
+type Dist = Readonly<{
+	/**
+	The URL of the tarball containing the payload for the package.
+	*/
+	tarball: string;
 
-[params]
+	/**
+	The SHA-1 sum of the tarball.
+	*/
+	shasum: string;
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+	/**
+	A string in the format `<hashAlgorithm>-<base64-hash>`. Refer to the {@link https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity Subresource Integrity} docs on MDN and the {@link https://github.com/npm/cacache#integrity `cacache`} package for more information.
+
+	@since April 2017
+	*/
+	integrity?: string;
+
+	/**
+	The number of files in the tarball, folder excluded.
+
+	@since February 2018
+	*

@@ -1,0 +1,48 @@
+GDRE Tools v2.4.0
+Windows 10.0.26200, headless
+Opening file: C:/Users/User/Documents/GitHub/Metal-Survivors/Metal_Survivors.pck
+ERROR: res://Audio/SoundEffect/robot.mp3.import: no destination files found in import data
+   at: ImportInfoModern::_load (modules\gdsdecomp\utility\import_info.cpp:617)
+ERROR: res://Textures/Player/image (1).png.import: no destination files found in import data
+   at: ImportInfoModern::_load (modules\gdsdecomp\utility\import_info.cpp:617)
+ERROR: res://Textures/image1.png.import: no destination files found in import data
+   at: ImportInfoModern::_load (modules\gdsdecomp\utility\import_info.cpp:617)
+ERROR: res://Textures/image2.png.import: no destination files found in import data
+   at: ImportInfoModern::_load (modules\gdsdecomp\utility\import_info.cpp:617)
+Loaded 1859 imported files
+Detected Engine Version: 4.5.1
+Detected Bytecode Revision: 4.5.0-stable (ebc36a7)
+Successfully loaded PCK!
+Version: 4.5.1
+Verified 3726 files, no errors detected!
+Extracted 3726 files, no errors detected!
+Recreating plugin configs...
+Saved project config.
+
+
+********************************EXPORT REPORT********************************
+
+Totals:                                 
+Decompiled scripts:                     118
+Failed scripts:                         0
+Imported resources for export session:  1859
+Successfully converted:                 1859
+Lossy:                                  255
+Rewrote metadata:                       1409
+Non-importable conversions:             0
+Not converted:                          0
+Failed conversions:                     0
+-------------
+
+
+
+------------------------------------------------------------------------------------
+
+Use Godot editor version 4.5.1 to edit the project.
+Note: the project may be using a custom version of Godot. Detection for this has not been implemented yet.
+If you find that you have many non-import errors upon opening the project 
+(i.e. scripts or shaders have many errors), use the original game's binary as the export template.
+
+*******************************************************************************
+
+Recovery finished in 06m55s

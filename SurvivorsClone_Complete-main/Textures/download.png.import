@@ -1,34 +1,17 @@
-[remap]
+Copyright (c) 2025 Simon Boudrias
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://cbs6emj6a8d0c"
-path="res://.godot/imported/download.png-ff727f9624b011667eb3343aebf39001.ctex"
-metadata={
-"vram_texture": false
-}
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
 
-[deps]
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
 
-source_file="res://Textures/download.png"
-dest_files=["res://.godot/imported/download.png-ff727f9624b011667eb3343aebf39001.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICUL

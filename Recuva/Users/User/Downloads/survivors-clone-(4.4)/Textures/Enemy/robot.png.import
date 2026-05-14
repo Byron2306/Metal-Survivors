@@ -1,0 +1,24 @@
+{project}/repository/archive.tar.gz?ref=${maybeEncode(committish || 'HEAD')}`,
+  extract: (url) => {
+    const path = url.pathname.slice(1);
+    if (path.includes('/-/') || path.includes('/archive.tar.gz')) {
+      return
+    }
+    const segments = path.split('/');
+    let project = segments.pop();
+    if (project.endsWith('.git')) {
+      project = project.slice(0, -4);
+    }
+    const user = segments.join('/');
+    if (!user || !project) {
+      return
+    }
+    return { user, project, committish: url.hash.slice(1) }
+  },
+};
+hosts$1.gist = {
+  protocols: ['git:', 'git+ssh:', 'git+https:', 'ssh:', 'https:'],
+  domain: 'gist.github.com',
+  editpath: 'edit',
+  sshtemplate: ({ domain, project, committish }) =>
+    `git@${domain}:${project}.git${maybeJoin('

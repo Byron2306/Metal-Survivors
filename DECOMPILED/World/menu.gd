@@ -1,0 +1,108 @@
+extends Control
+
+var player_select = "res://World/player_select.tscn"
+var upgrade_scene = "res://TitleScreen/meta_progression.tscn"
+
+var title_top
+var title_bottom
+var fire_bg
+var btn_play
+var btn_upgrade
+var btn_exit
+var music_player
+var slam_sfx
+
+func _ready():
+    title_top = $TitleContainer/TitleTop
+    title_bottom = $TitleContainer/TitleBottom
+    fire_bg = $TitleContainer/FireBG
+    btn_play = get_node_or_null("btn_play")
+    btn_upgrade = get_node_or_null("btn_upgrade")
+    btn_exit = get_node_or_null("btn_exit")
+    music_player = $AudioStreamPlayer
+    slam_sfx = $SlamSFX
+
+    if btn_play:
+        btn_play.hide()
+    if btn_upgrade:
+        btn_upgrade.hide()
+    if btn_exit:
+        btn_exit.hide()
+    if fire_bg:
+        fire_bg.visible = false
+    music_player.autoplay = false
+
+    if title_top == null or title_bottom == null:
+        return
+
+    var top_target    = title_top.position
+    var bottom_target = title_bottom.position
+
+    # METAL  — slams down from top
+    title_top.position    = Vector2(top_target.x,    -title_top.size.y    * 2.0)
+    # SURVIVORS — slams down from top (as requested)
+    title_bottom.position = Vector2(bottom_target.x, -title_bottom.size.y * 3.5)
+
+    if fire_bg:
+        fire_bg.visible = true
+        fire_bg.modulate.a = 0.0
+
+    var intro_tween = create_tween()
+    
+    # --- Atmosphere: Fire fades in throughout the intro ---
+    if fire_bg:
+        intro_tween.parallel().tween_property(fire_bg, "modulate:a", 1.0, 1.2).set_trans(Tween.TRANS_LINEAR)
+
+    # --- Beat 1: METAL slams in ---
+    intro_tween.tween_property(title_top,    "position:y", top_target.y,    0.45) \
+        .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    intro_tween.tween_callback(Callable(self, "_play_slam"))
+    
+    # --- Gap between slams ---
+    intro_tween.tween_interval(0.15)
+    
+    # --- Beat 2: SURVIVORS slams in ---
+    intro_tween.tween_property(title_bottom, "position:y", bottom_target.y, 0.45) \
+        .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    intro_tween.tween_callback(Callable(self, "_play_slam"))
+    
+    # --- Finalize ---
+    intro_tween.tween_interval(0.1)
+    intro_tween.tween_callback(Callable(self, "_on_intro_ready"))
+
+func _play_slam():
+    if slam_sfx:
+        slam_sfx.play()
+
+func _on_title_intro_complete():
+    # Deprecated: replaced by parallel fire fade in _ready
+    pass
+
+func _on_intro_ready():
+    if btn_play:
+        btn_play.show()
+        # Give focus to Play so d-pad/A works immediately on controller
+        btn_play.call_deferred("grab_focus")
+    if btn_upgrade:
+        btn_upgrade.show()
+    if btn_exit:
+        btn_exit.show()
+    if music_player:
+        music_player.play()
+    # Wire vertical focus chain: Play → Upgrades → Exit → Play
+    if btn_play and btn_upgrade and btn_exit:
+        btn_play.focus_neighbor_bottom    = btn_upgrade.get_path()
+        btn_upgrade.focus_neighbor_top    = btn_play.get_path()
+        btn_upgrade.focus_neighbor_bottom = btn_exit.get_path()
+        btn_exit.focus_neighbor_top       = btn_upgrade.get_path()
+        btn_exit.focus_neighbor_bottom    = btn_play.get_path()
+        btn_play.focus_neighbor_top       = btn_exit.get_path()
+
+func _on_btn_play_click_end():
+    get_tree().change_scene_to_file(player_select)
+
+func _on_btn_upgrade_click_end():
+    get_tree().change_scene_to_file(upgrade_scene)
+
+func _on_btn_exit_click_end():
+    get_tree().quit()

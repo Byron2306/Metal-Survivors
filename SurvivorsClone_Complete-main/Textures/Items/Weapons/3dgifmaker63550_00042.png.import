@@ -1,34 +1,42 @@
-[remap]
+<sup>yoctocolors 🌈</sup>
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://cgwdqttlg40ia"
-path="res://.godot/imported/3dgifmaker63550_00042.png-1883ef5c6372d09484670dd8c1050a69.ctex"
-metadata={
-"vram_texture": false
-}
+> The smallest and fastest command-line coloring package on the internet
 
-[deps]
+*Check out [Chalk](https://github.com/chalk/chalk) if you want something more mature and comprehensive.*
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00042.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00042.png-1883ef5c6372d09484670dd8c1050a69.ctex"]
+## Highlights
 
-[params]
+- Tiny
+- Fast
+- Handles nested colors
+- Tree-shakeable
+- No dependencies
+- Actively maintained
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+## Install
+
+```sh
+npm install yoctocolors
+```
+
+## Usage
+
+```js
+import colors from 'yoctocolors';
+
+console.log(colors.red('Yo!'));
+
+console.log(colors.blue(`Welcome to the ${colors.green('yoctocolors')} package!`));
+```
+
+You can also import colors as named imports:
+
+```js
+import {red, blue, green} from 'yoctocolors';
+
+console.log(red('Yo!'));
+
+console.log(blue(`Welcome to the ${green('yoctocolors')} package!`));
+```
+
+*This package supports [basic color detection](https://nodejs.org/api/tty.html#w

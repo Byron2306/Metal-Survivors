@@ -1,34 +1,37 @@
-[remap]
-
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://du7yujrpnbwyi"
-path="res://.godot/imported/ccfb4d7030b2e98ddbddc716f81a7153-ezgif.com-gif-to-sprite-converter-Photoroom.png-0d7198b42975fa08bbebe7205767ef35.ctex"
-metadata={
-"vram_texture": false
+export class MissingValueError extends Error {
+	name: 'MissingValueError';
+	message: string;
+	key: string;
+	constructor(key: string);
 }
 
-[deps]
+export class MissingFilterError extends Error {
+	name: 'MissingFilterError';
+	message: string;
+	filterName: string;
+	constructor(filterName: string);
+}
 
-source_file="res://Textures/Enemy/ccfb4d7030b2e98ddbddc716f81a7153-ezgif.com-gif-to-sprite-converter-Photoroom.png"
-dest_files=["res://.godot/imported/ccfb4d7030b2e98ddbddc716f81a7153-ezgif.com-gif-to-sprite-converter-Photoroom.png-0d7198b42975fa08bbebe7205767ef35.ctex"]
+export type Options = {
+	/**
+	By default, throws a `MissingValueError` when a placeholder resolves to `undefined`. When `true`, ignores missing values and leaves the placeholder as-is.
 
-[params]
+	@default false
+	*/
+	ignoreMissing?: boolean;
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+	/**
+	Transform function called for each interpolation.
+
+	@default ({value}) => value
+
+	If it returns `undefined`, behavior depends on the `ignoreMissing` option. Otherwise, the returned value is converted to a string (and HTML-escaped when using double braces).
+	*/
+	transform?: (data: {value: unknown; key: string}) => unknown;
+
+	/**
+	Filters to apply to values.
+
+	Filters can be chained using the pipe syntax: `{name | uppercase | reverse}`.
+
+	@defaul

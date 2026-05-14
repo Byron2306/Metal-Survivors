@@ -1,101 +1,131 @@
-[gd_scene load_steps=12 format=3 uid="uid://dvu2vrlofxia0"]
-
-[ext_resource type="Script" uid="uid://dwjmsgpy2wjs1" path="res://Enemy/enemy.gd" id="1_461eb"]
-[ext_resource type="Texture2D" uid="uid://bagmtroeicxha" path="res://Textures/Enemy/death11.png" id="2_461eb"]
-[ext_resource type="PackedScene" uid="uid://xy3cvpwdy828" path="res://Utility/hurt_box.tscn" id="3_i5xym"]
-[ext_resource type="PackedScene" uid="uid://uhr6mtuisqm1" path="res://Utility/hit_box.tscn" id="4_1378h"]
-[ext_resource type="AudioStream" uid="uid://bi7t7cjthnhhc" path="res://Audio/SoundEffect/enemy_hit.ogg" id="5_0oggg"]
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_enemy1"]
-radius = 3.0
-height = 12.0
-
-[sub_resource type="Animation" id="Animation_reset"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [0]
+export class TimeoutError extends Error {
+	readonly name: 'TimeoutError';
+	constructor(message?: string);
 }
 
-[sub_resource type="Animation" id="Animation_walk"]
-resource_name = "walk"
-length = 0.8
-loop_mode = 1
-step = 0.1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
-"update": 1,
-"values": [0, 1, 2, 3, 4, 5, 6, 7]
-}
+export type ClearablePromise<T> = {
+	/**
+	Clear the timeout.
+	*/
+	clear: () => void;
+} & Promise<T>;
 
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_enemy1"]
-_data = {
-&"RESET": SubResource("Animation_reset"),
-&"walk": SubResource("Animation_walk")
-}
+export type Options<ReturnType> = {
+	/**
+	Milliseconds before timing out.
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
-size = Vector2(24, 27)
+	Passing `Infinity` will cause it to never time out.
+	*/
+	milliseconds: number;
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
-size = Vector2(16, 22)
+	/**
+	Do something other than rejecting with an error on timeout.
 
-[node name="enemy10" type="CharacterBody2D"]
-collision_layer = 2
-motion_mode = 1
-script = ExtResource("1_461eb")
+	You could for example retry:
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(4, -12)
-scale = Vector2(0.0323285, 0.0430973)
-texture = ExtResource("2_461eb")
-hframes = 8
+	@example
+	```
+	import {setTimeout} from 'node:timers/promises';
+	import pTimeout from 'p-timeout';
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 2)
-shape = SubResource("CapsuleShape2D_enemy1")
+	const delayedPromise = () => setTimeout(200);
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_enemy1")
-}
-autoplay = "walk"
+	await pTimeout(delayedPromise(), {
+		milliseconds: 50,
+		fallback: () => {
+			return pTimeout(delayedPromise(), {
+				milliseconds: 300
+			});
+		},
+	});
+	```
+	*/
+	fallback?: () => ReturnType | Promise<ReturnType>;
 
-[node name="HurtBox" parent="." instance=ExtResource("3_i5xym")]
-collision_mask = 4
-HurtBoxType = 1
+	/**
+	Specify a custom error message or error to throw when it times out:
 
-[node name="CollisionShape2D" parent="HurtBox" index="0"]
-position = Vector2(1, -0.5)
-shape = SubResource("RectangleShape2D_hurt")
+	- `message: 'too slow'` will throw `TimeoutError('too slow')`
+	- `message: new MyCustomError('it’s over 9000')` will throw the same error instance
+	- `message: false` will make the promise resolve with `undefined` instead of rejecting
 
-[node name="HitBox" parent="." instance=ExtResource("4_1378h")]
-collision_layer = 2
+	If you do a custom error, it's recommended to sub-class `TimeoutError`:
 
-[node name="CollisionShape2D" parent="HitBox" index="0"]
-position = Vector2(1, 0)
-shape = SubResource("RectangleShape2D_hit")
+	```
+	import {TimeoutError} from 'p-timeout';
 
-[node name="snd_hit" type="AudioStreamPlayer2D" parent="."]
-stream = ExtResource("5_0oggg")
-volume_db = -20.0
+	class MyCustomError extends TimeoutError {
+		name = "MyCustomError";
+	}
+	```
+	*/
+	message?: string | Error | false;
 
-[connection signal="hurt" from="HurtBox" to="." method="_on_hurt_box_hurt"]
+	/**
+	Custom implementations for the `setTimeout` and `clearTimeout` functions.
 
-[editable path="HurtBox"]
-[editable path="HitBox"]
+	Useful for testing purposes, in particular to work around [`sinon.useFakeTimers()`](https://sinonjs.org/releases/latest/fake-timers/).
+
+	@example
+	```
+	import pTimeout from 'p-timeout';
+	import sinon from 'sinon';
+
+	const originalSetTimeout = setTimeout;
+	const originalClearTimeout = clearTimeout;
+
+	sinon.useFakeTimers();
+
+	// Use `pTimeout` without being affected by `sinon.useFakeTimers()`:
+	await pTimeout(doSomething(), {
+		milliseconds: 2000,
+		customTimers: {
+			setTimeout: originalSetTimeout,
+			clearTimeout: originalClearTimeout
+		}
+	});
+	```
+	*/
+	readonly customTimers?: {
+		setTimeout: typeof globalThis.setTimeout;
+		clearTimeout: typeof globalThis.clearTimeout;
+	};
+
+	/**
+	You can abort the promise using [`AbortController`](https://developer.mozilla.org/en-US/docs/Web/API/AbortController).
+
+	_Requires Node.js 16 or later._
+
+	@example
+	```
+	import pTimeout from 'p-timeout';
+	import delay from 'delay';
+
+	const delayedPromise = delay(3000);
+
+	const abortController = new AbortController();
+
+	setTimeout(() => {
+		abortController.abort();
+	}, 100);
+
+	await pTimeout(delayedPromise, {
+		milliseconds: 2000,
+		signal: abortController.signal
+	});
+	```
+	*/
+	signal?: globalThis.AbortSignal;
+};
+
+/**
+Timeout a promise after a specified amount of time.
+
+If you pass in a cancelable promise, specifically a promise with a `.cancel()` method, that method will be called when the `pTimeout` promise times out.
+
+@param input - Promise to decorate.
+@returns A decorated `input` that times out after `milliseconds` time. It has a `.clear()` method that clears the timeout.
+
+@example
+```
+import {setTimeout} from 'node:t

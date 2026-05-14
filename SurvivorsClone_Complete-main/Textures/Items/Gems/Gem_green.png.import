@@ -1,34 +1,22 @@
-[remap]
+# has-property-descriptors <sup>[![Version Badge][npm-version-svg]][package-url]</sup>
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://c2kvist0kqcew"
-path="res://.godot/imported/Gem_green.png-670a10b7fe9734acd4e39cdf0014a861.ctex"
-metadata={
-"vram_texture": false
-}
+[![github actions][actions-image]][actions-url]
+[![coverage][codecov-image]][codecov-url]
+[![dependency status][deps-svg]][deps-url]
+[![dev dependency status][dev-deps-svg]][dev-deps-url]
+[![License][license-image]][license-url]
+[![Downloads][downloads-image]][downloads-url]
 
-[deps]
+[![npm badge][npm-badge-png]][package-url]
 
-source_file="res://Textures/Items/Gems/Gem_green.png"
-dest_files=["res://.godot/imported/Gem_green.png-670a10b7fe9734acd4e39cdf0014a861.ctex"]
+Does the environment have full property descriptor support? Handles IE 8's broken defineProperty/gOPD.
 
-[params]
+## Example
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+```js
+var hasPropertyDescriptors = require('has-property-descriptors');
+var assert = require('assert');
+
+assert.equal(hasPropertyDescriptors(), true); // will be `false` in IE 6-8, and ES5 engines
+
+// Arrays can not have their length `[[Defined]]` in some 

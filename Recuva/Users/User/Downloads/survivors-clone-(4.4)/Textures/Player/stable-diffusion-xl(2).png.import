@@ -1,0 +1,26 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ISO_2022_CN = exports.ISO_2022_KR = exports.ISO_2022_JP = void 0;
+const match_1 = __importDefault(require("../match"));
+class ISO_2022 {
+    constructor() {
+        this.escapeSequences = [];
+    }
+    name() {
+        return 'ISO_2022';
+    }
+    match(det) {
+        let i, j;
+        let escN;
+        let hits = 0;
+        let misses = 0;
+        let shifts = 0;
+        let confidence;
+        const text = det.inputBytes;
+        const textLen = det.inputLen;
+        scanInput: for (i = 0; i < textLen; i++) {
+            if (text[i] == 0x1b) {
+                checkEscapes: for (escN 

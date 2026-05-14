@@ -1,34 +1,44 @@
-[remap]
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://nvdohyxtwsi"
-path="res://.godot/imported/3dgifmaker63550_00070.png-5835918197a79e358bbb4de2d92d166e.ctex"
-metadata={
-"vram_texture": false
+/**
+ * Expose `pad()`.
+ */
+
+exports = module.exports = pad;
+
+/**
+ * Pad `str` to `len` with optional `c` char,
+ * favoring the left when unbalanced.
+ *
+ * @param {String} str
+ * @param {Number} len
+ * @param {String} c
+ * @return {String}
+ * @api public
+ */
+
+function pad(str, len, c) {
+  c = c || ' ';
+  if (str.length >= len) return str;
+  len = len - str.length;
+  var left = Array(Math.ceil(len / 2) + 1).join(c);
+  var right = Array(Math.floor(len / 2) + 1).join(c);
+  return left + str + right;
 }
 
-[deps]
+/**
+ * Pad `str` left to `len` with optional `c` char.
+ *
+ * @param {String} str
+ * @param {Number} len
+ * @param {String} c
+ * @return {String}
+ * @api public
+ */
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00070.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00070.png-5835918197a79e358bbb4de2d92d166e.ctex"]
+exports.left = function(str, len, c){
+  c = c || ' ';
+  if (str.length >= len) return str;
+  return Array(len - str.length + 1).join(c) + str;
+};
 
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+/

@@ -1,34 +1,12 @@
-[remap]
-
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://bq25l3xf3kwrc"
-path="res://.godot/imported/thick_new.png-d63381379db64c158e9496e34d5c6503.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/Items/Upgrades/thick_new.png"
-dest_files=["res://.godot/imported/thick_new.png-d63381379db64c158e9496e34d5c6503.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+module.exports = function array_splice(arr, offst, lgth, replacement) {
+  //      discuss at: https://locutus.io/php/array_splice/
+  // parity verified: PHP 8.3
+  //     original by: Brett Zamir (https://brett-zamir.me)
+  //        input by: Theriault (https://github.com/Theriault)
+  //          note 1: Order does get shifted in associative array input with numeric indices,
+  //          note 1: since PHP behavior doesn't preserve keys, but I understand order is
+  //          note 1: not reliable anyways
+  //          note 1: Note also that IE retains information about property position even
+  //          note 1: after being supposedly deleted, so use of this function may produce
+  //          note 1: unexpected results in IE if you later attempt to add back properties
+  // 

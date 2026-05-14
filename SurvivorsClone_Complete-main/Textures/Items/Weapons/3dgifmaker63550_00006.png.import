@@ -1,34 +1,28 @@
-[remap]
+declare namespace matcher {
+	interface Options {
+		/**
+		Treat uppercase and lowercase characters as being the same.
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dxtds3joqyfm6"
-path="res://.godot/imported/3dgifmaker63550_00006.png-08552c0f8d291098c30f8336b2728a32.ctex"
-metadata={
-"vram_texture": false
+		Ensure you use this correctly. For example, files and directories should be matched case-insensitively, while most often, object keys should be matched case-sensitively.
+
+		@default false
+		*/
+		readonly caseSensitive?: boolean;
+	}
 }
 
-[deps]
+declare const matcher: {
+	/**
+	Simple [wildcard](https://en.wikipedia.org/wiki/Wildcard_character) matching.
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00006.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00006.png-08552c0f8d291098c30f8336b2728a32.ctex"]
+	It matches even across newlines. For example, `foo*r` will match `foo\nbar`.
 
-[params]
+	@param inputs - Strings to match.
+	@param patterns - Use `*` to match zero or more characters. A pattern starting with `!` will be negated.
+	@returns The `inputs` filtered based on the `patterns`.
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+	@example
+	```
+	import matcher = require('matcher');
+
+	matcher(['foo', 'bar',

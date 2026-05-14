@@ -1,166 +1,122 @@
-[gd_scene load_steps=18 format=3 uid="uid://crl8sla2ypi1k"]
+#!/usr/bin/env python
+"""Python DB API 2.0 driver compliance unit test suite.
 
-[ext_resource type="Script" uid="uid://dwjmsgpy2wjs1" path="res://Enemy/enemy.gd" id="1_8lyn0"]
-[ext_resource type="Texture2D" uid="uid://du7yujrpnbwyi" path="res://Textures/Enemy/ccfb4d7030b2e98ddbddc716f81a7153-ezgif.com-gif-to-sprite-converter-Photoroom.png" id="2_8lyn0"]
-[ext_resource type="PackedScene" uid="uid://xy3cvpwdy828" path="res://Utility/hurt_box.tscn" id="3_suree"]
-[ext_resource type="PackedScene" uid="uid://uhr6mtuisqm1" path="res://Utility/hit_box.tscn" id="4_xf73d"]
-[ext_resource type="AudioStream" uid="uid://bi7t7cjthnhhc" path="res://Audio/SoundEffect/enemy_hit.ogg" id="5_owvm8"]
+   This software is Public Domain and may be used without restrictions.
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_21oak"]
-radius = 1.0
-height = 7.0
+"Now we have booze and barflies entering the discussion, plus rumours of
+ DBAs on drugs... and I won't tell you what flashes through my mind each
+ time I read the subject line with 'Anal Compliance' in it.  All around
+ this is turning out to be a thoroughly unwholesome unit test."
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_0dbj7"]
-atlas = ExtResource("2_8lyn0")
-region = Rect2(0, 0, 320, 159)
+   -- Ian Bicking
+"""
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_suree"]
-atlas = ExtResource("2_8lyn0")
-region = Rect2(320, 0, 320, 159)
+__version__ = "$Revision: 1.15.0 $"[11:-2]
+__author__ = "Stuart Bishop <stuart@stuartbishop.net>"
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_xf73d"]
-atlas = ExtResource("2_8lyn0")
-region = Rect2(640, 0, 320, 159)
+import time
+import unittest
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_owvm8"]
-atlas = ExtResource("2_8lyn0")
-region = Rect2(960, 0, 320, 159)
+# set this to "True" to follow API 2.0 to the letter
+TEST_FOR_NON_IDEMPOTENT_CLOSE = False
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_2ek0o"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_0dbj7")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_suree")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_xf73d")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_owvm8")
-}],
-"loop": true,
-"name": &"default",
-"speed": 7.0
-}]
+# Revision 1.15  2019/11/22 00:50:00  kf7xm
+# Make Turn off IDEMPOTENT_CLOSE a proper skipTest
 
-[sub_resource type="Animation" id="Animation_0dbj7"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:sprite_frames")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [SubResource("SpriteFrames_2ek0o")]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D:frame")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [0]
-}
+# Revision 1.14  2013/05/20 11:02:05  kf7xm
+# Add a literal string to the format insertion test to catch trivial re-format algorithms
 
-[sub_resource type="Animation" id="Animation_8lyn0"]
-resource_name = "new_animation"
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:sprite_frames")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(),
-"transitions": PackedFloat32Array(),
-"update": 1,
-"values": []
-}
+# Revision 1.13  2013/05/08 14:31:50  kf7xm
+# Quick switch to Turn off IDEMPOTENT_CLOSE test. Also: Silence teardown failure
 
-[sub_resource type="Animation" id="Animation_suree"]
-resource_name = "walk"
-loop_mode = 1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0.0333333, 0.266667, 0.5, 0.766667),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"update": 1,
-"values": [0, 1, 2, 3]
-}
 
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_suree"]
-_data = {
-&"RESET": SubResource("Animation_0dbj7"),
-&"new_animation": SubResource("Animation_8lyn0"),
-&"walk": SubResource("Animation_suree")
-}
+# Revision 1.12  2009/02/06 03:35:11  kf7xm
+# Tested okay with Python 3.0, includes last minute patches from Mark H.
+#
+# Revision 1.1.1.1.2.1  2008/09/20 19:54:59  rupole
+# Include latest changes from main branch
+# Updates for py3k
+#
+# Revision 1.11  2005/01/02 02:41:01  zenzen
+# Update author email address
+#
+# Revision 1.10  2003/10/09 03:14:14  zenzen
+# Add test for DB API 2.0 optional extension, where database exceptions
+# are exposed as attributes on the Connection object.
+#
+# Revision 1.9  2003/08/13 01:16:36  zenzen
+# Minor tweak from Stefan Fleiter
+#
+# Revision 1.8  2003/04/10 00:13:25  zenzen
+# Changes, as per suggestions by M.-A. Lemburg
+# - Add a table prefix, to ensure namespace collisions can always be avoided
+#
+# Revision 1.7  2003/02/26 23:33:37  zenzen
+# Break out DDL into helper functions, as per request by David Rushby
+#
+# Revision 1.6  2003/02/21 03:04:33  zenzen
+# Stuff from Henrik Ekelund:
+#     added test_None
+#     added test_nextset & hooks
+#
+# Revision 1.5  2003/02/17 22:08:43  zenzen
+# Implement suggestions and code from Henrik Eklund - test that cursor.arraysize
+# defaults to 1 & generic cursor.callproc test added
+#
+# Revision 1.4  2003/02/15 00:16:33  zenzen
+# Changes, as per suggestions and bug reports by M.-A. Lemburg,
+# Matthew T. Kromer, Federico Di Gregorio and Daniel Dittmar
+# - Class renamed
+# - Now a subclass of TestCase, to avoid requiring the driver stub
+#   to use multiple inheritance
+# - Reversed the polarity of buggy test in test_description
+# - Test exception hierarchy correctly
+# - self.populate is now self._populate(), so if a driver stub
+#   overrides self.ddl1 this change propogates
+# - VARCHAR columns now have a width, which will hopefully make the
+#   DDL even more portible (this will be reversed if it causes more problems)
+# - cursor.rowcount being checked after various execute and fetchXXX methods
+# - Check for fetchall and fetchmany returning empty lists after results
+#   are exhausted (already checking for empty lists if select retrieved
+#   nothing
+# - Fix bugs in test_setoutputsize_basic and test_setinputsizes
+#
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_qqdhc"]
-size = Vector2(7, 12.3333)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_rkhco"]
-size = Vector2(9.25, 27.75)
+class DatabaseAPI20Test(unittest.TestCase):
+    """Test a database self.driver for DB API 2.0 compatibility.
+    This implementation tests Gadfly, but the TestCase
+    is structured so that other self.drivers can subclass this
+    test case to ensure compiliance with the DB-API. It is
+    expected that this TestCase may be expanded in the future
+    if ambiguities or edge conditions are discovered.
 
-[node name="Bats" type="CharacterBody2D"]
-collision_layer = 2
-motion_mode = 1
-script = ExtResource("1_8lyn0")
+    The 'Optional Extensions' are not yet being tested.
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-scale = Vector2(0.495915, 0.459194)
-texture = ExtResource("2_8lyn0")
-flip_h = true
-hframes = 4
+    self.drivers should subclass this test, overriding setUp, tearDown,
+    self.driver, connect_args and connect_kw_args. Class specification
+    should be as follows:
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(-1, -1)
-scale = Vector2(2, 2)
-shape = SubResource("CapsuleShape2D_21oak")
+    import dbapi20
+    class mytest(dbapi20.DatabaseAPI20Test):
+       [...]
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_suree")
-}
-autoplay = "walk"
+    Don't 'import DatabaseAPI20Test from dbapi20', or you will
+    confuse the unit tester - just 'import dbapi20'.
+    """
 
-[node name="HurtBox" parent="." instance=ExtResource("3_suree")]
-collision_mask = 4
-HurtBoxType = 1
+    # The self.driver module. This should be the module where the 'connect'
+    # method is to be found
+    driver = None
+    connect_args = ()  # List of arguments to pass to connect
+    connect_kw_args = {}  # Keyword arguments for connect
+    table_prefix = "dbapi20test_"  # If you need to specify a prefix for tables
 
-[node name="CollisionShape2D" parent="HurtBox" index="0"]
-position = Vector2(-0.999998, 1)
-scale = Vector2(3, 3)
-shape = SubResource("RectangleShape2D_qqdhc")
+    ddl1 = "create table %sbooze (name varchar(20))" % table_prefix
+    ddl2 = "create table %sbarflys (name varchar(20), drink varchar(30))" % table_prefix
+    xddl1 = "drop table %sbooze" % table_prefix
+    xddl2 = "drop table %sbarflys" % table_prefix
 
-[node name="HitBox" parent="." instance=ExtResource("4_xf73d")]
-collision_layer = 2
+    lowerfunc = "lower"  # Name of stored procedure to convert string->lowercase
 
-[node name="CollisionShape2D" parent="HitBox" index="0"]
-position = Vector2(-1, 0)
-shape = SubResource("RectangleShape2D_rkhco")
-
-[node name="snd_hit" type="AudioStreamPlayer2D" parent="."]
-position = Vector2(-1, 1)
-stream = ExtResource("5_owvm8")
-volume_db = -20.0
-
-[connection signal="hurt" from="HurtBox" to="." method="_on_hurt_box_hurt"]
-
-[editable path="HurtBox"]
-[editable path="HitBox"]
+    # Some drivers may need to override these helpers, for example add

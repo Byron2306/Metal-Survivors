@@ -1,0 +1,31 @@
+ {
+					return true;
+				}
+			}
+
+			if (/(?:g|s)etters|methods$/iu.test(kind)) {
+				if (
+					(node.parent.decorators?.length &&
+						allow.includes("decoratedFunctions")) ||
+					(node.parent.override && allow.includes("overrideMethods"))
+				) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		/**
+		 * Reports a given function node if the node matches the following patterns.
+		 *
+		 * - Not allowed by options.
+		 * - The body is empty.
+		 * - The body doesn't have any comments.
+		 * @param {ASTNode} node A function node to report. This is one of
+		 *      an ArrowFunctionExpression, a FunctionDeclaration, or a
+		 *      FunctionExpression.
+		 * @returns {void}
+		 */
+		function reportIfEmpty(node) {
+			const name = astUtils.getFunctionNameWithKind(node

@@ -1,0 +1,33 @@
+is required if, for example, you want to cache client
+     * and regular functions of the same file.
+     *
+     * Requires `filename` to be set. Only works with rendering function.
+     *
+     * @default false
+     */
+    cache?: boolean | undefined;
+
+    /**
+     * The Object to which `this` is set during rendering.
+     *
+     * @default this
+     */
+    context?: any;
+
+    /**
+     * Whether or not to create an async function instead of a regular function.
+     * This requires language support.
+     *
+     * @default false
+     */
+    async?: boolean | undefined;
+
+    /**
+     * Make sure to set this to 'false' in order to skip UglifyJS parsing,
+     * when using ES6 features (`const`, etc) as UglifyJS doesn't understand them.
+     * @default true
+     */
+    beautify?: boolean | undefined;
+
+    /**
+     * Name to use for the objec

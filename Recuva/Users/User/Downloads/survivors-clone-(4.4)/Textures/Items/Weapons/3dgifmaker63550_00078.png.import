@@ -1,0 +1,51 @@
+/**
+Directory for user-specific data files.
+
+@example
+```
+import {xdgData} from 'xdg-basedir';
+
+console.log(xdgData);
+//=> '/home/sindresorhus/.local/share'
+```
+*/
+export const xdgData: string | undefined;
+
+/**
+Directory for user-specific configuration files.
+
+@example
+```
+import {xdgConfig} from 'xdg-basedir';
+
+console.log(xdgConfig);
+//=> '/home/sindresorhus/.config'
+```
+*/
+export const xdgConfig: string | undefined;
+
+/**
+Directory for user-specific state files.
+
+@example
+```
+import {xdgState} from 'xdg-basedir';
+
+console.log(xdgState);
+//=> '/home/sindresorhus/.local/state'
+```
+*/
+export const xdgState: string | undefined;
+
+/**
+Directory for user-specific non-essential data files.
+
+@example
+```
+import {xdgCache} from 'xdg-basedir';
+
+console.log(xdgCache);
+//=> '/home/sindresorhus/.cache'
+```
+*/
+export cons

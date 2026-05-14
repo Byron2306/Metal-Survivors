@@ -1,34 +1,30 @@
-[remap]
+validate-npm-package-license
+============================
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://c82pgmi0j3wda"
-path="res://.godot/imported/DAGRONS5.png-94df9683ec1b93684291523d8d09a925.ctex"
-metadata={
-"vram_texture": false
-}
+Give me a string and I'll tell you if it's a valid npm package license string.
 
-[deps]
+```javascript
+var valid = require('validate-npm-package-license');
+```
 
-source_file="res://Textures/Enemy/DAGRONS5.png"
-dest_files=["res://.godot/imported/DAGRONS5.png-94df9683ec1b93684291523d8d09a925.ctex"]
+SPDX license identifiers are valid license strings:
 
-[params]
+```javascript
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+var assert = require('assert');
+var validSPDXExpression = {
+  validForNewPackages: true,
+  validForOldPackages: true,
+  spdx: true
+};
+
+assert.deepEqual(valid('MIT'), validSPDXExpression);
+assert.deepEqual(valid('BSD-2-Clause'), validSPDXExpression);
+assert.deepEqual(valid('Apache-2.0'), validSPDXExpression);
+assert.deepEqual(valid('ISC'), validSPDXExpression);
+```
+The function will return a warning and suggestion for nearly-correct license identifiers:
+
+```javascript
+assert.deepEqual(
+  va

@@ -1,0 +1,209 @@
+qt9lFodwQtPDM8HzTePkdtJ0O\r\nS9Fsd0ynmVyBMusKc09ZPE8mfhCZDqcN8zv2hl/PqHBuxqZlQbcFTvenIQuV\r\nNgI7GOoMgOozsuv/Tu+JU/qFaHHp2iSa9H/F1FSt56ZhVytohCoHMI2KAiUe\r\niUMheHsfz7Ego3FqTWh7pJ+vc3jVKUx5x+tqQ1Rg6HfKqUI72O87CDdOEC8p\r\nkTSkhBbEShvw5YsQf5j/oc0W3gyiWLWawb7BhQ2WIAfdNvu/0JqKiy17+vMZ\r\nUlseyYXPPJZOG5e4m564MxqyLv8vjeEO1H+xC08IRG1cK3kW2bxMvH3I3q2+\r\nuUMRptb2nBBLp++Vfq4cahtd8O0xbjmABoyVu0GDCrlsor3ntUNWyPg+nwoW\r\ndsDp0xkrZYD7vh50KAxfqjP68Pm10J6vONFlApiglDLcrGtIzkQeSHLTbPsy\r\nC3CCzfk3m4JHWszKOTKUerZSOeJ9Sv3SZtU=\r\n=oyQz\r\n-----END PGP SIGNATURE-----\r\n"},"main":"./lib/index.js","engines":{"node":"^14.17.0 || ^16.13.0 || >=18.0.0"},"gitHead":"042cff721108a0c1d8a831ba9fa8dca2e5e390da","scripts":{"lint":"eslint \"**/*.js\"","snap":"tap","test":"tap","lintfix":"npm run lint -- --fix","postlint":"template-oss-check","posttest":"npm run lint","template-oss-apply":"template-oss-apply --force"},"_npmUser":{"name":"npm-cli-ops","email":"npm-cli+bot@github.com"},"repository":{"url":"git+https://github.com/npm/write-file-atomic.git","type":"git"},"_npmVersion":"9.6.5","description":"Write files in an atomic fashion w/configurable ownership","directories":{},"templateOSS":{"publish":"true","version":"4.14.1","windowsCI":false,"//@npmcli/template-oss":"This file is partially managed by @npmcli/template-oss. Edits may be overwritten."},"_nodeVersion":"18.16.0","dependencies":{"imurmurhash":"^0.1.4","signal-exit":"^4.0.1"},"_hasShrinkwrap":false,"devDependencies":{"tap":"^16.0.1","@npmcli/template-oss":"4.14.1","@npmcli/eslint-config":"^4.0.0"},"_npmOperationalInternal":{"tmp":"tmp/write-file-atomic_5.0.1_1682537338540_0.8323328526091589","host":"s3://npm-registry-packages"}},"6.0.0":{"name":"write-file-atomic","version":"6.0.0","keywords":["writeFile","atomic"],"author":{"name":"GitHub Inc."},"license":"ISC","_id":"write-file-atomic@6.0.0","maintainers":[{"name":"hashtagchris","email":"hashtagchris@github.com"},{"name":"reggi","email":"reggi@github.com"},{"name":"npm-cli-ops","email":"npm-cli+bot@github.com"},{"name":"saquibkhan","email":"saquibkhan@github.com"},{"name":"fritzy","email":"fritzy@github.com"},{"name":"gar","email":"gar+npm@danger.computer"}],"homepage":"https://github.com/npm/write-file-atomic","bugs":{"url":"https://github.com/npm/write-file-atomic/issues"},"tap":{"nyc-arg":["--exclude","tap-snapshots/**"]},"dist":{"shasum":"e9c89c8191b3ef0606bc79fb92681aa1aa16fa93","tarball":"https://registry.npmjs.org/write-file-atomic/-/write-file-atomic-6.0.0.tgz","fileCount":4,"integrity":"sha512-GmqrO8WJ1NuzJ2DrziEI2o57jKAVIQNf8a18W3nCYU3H7PNWqCCVTeH6/NQE93CIllIgQS98rrmVkYgTX9fFJQ==","signatures":[{"sig":"MEUCIHRVsY6kOqYyc5+lzTFlZ3XeUCFCezFPnZzqsK5HVEuxAiEAncU2Wq7vuEmGjBtWbUc7oI+mavj8AzUhEHXn8/YYtvk=","keyid":"SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA"}],"attestations":{"url":"https://registry.npmjs.org/-/npm/v1/attestations/write-file-atomic@6.0.0","provenance":{"predicateType":"https://slsa.dev/provenance/v1"}},"unpackedSize":12202},"main":"./lib/index.js","engines":{"node":"^18.17.0 || >=20.5.0"},"gitHead":"9fcd4021b8a0c86bf54deded4905aec68d968161","scripts":{"lint":"npm run eslint","snap":"tap","test":"tap","eslint":"eslint \"**/*.{js,cjs,ts,mjs,jsx,tsx}\"","lintfix":"npm run eslint -- --fix","postlint":"template-oss-check","posttest":"npm run lint","template-oss-apply":"template-oss-apply --force"},"_npmUser":{"name":"npm-cli-ops","email":"npm-cli+bot@github.com"},"repository":{"url":"git+https://github.com/npm/write-file-atomic.git","type":"git"},"_npmVersion":"10.8.3","description":"Write files in an atomic fashion w/configurable ownership","directories":{},"templateOSS":{"publish":"true","version":"4.23.3","windowsCI":false,"//@npmcli/template-oss":"This file is partially managed by @npmcli/template-oss. Edits may be overwritten."},"_nodeVersion":"22.9.0","dependencies":{"imurmurhash":"^0.1.4","signal-exit":"^4.0.1"},"_hasShrinkwrap":false,"devDependencies":{"tap":"^16.0.1","@npmcli/template-oss":"4.23.3","@npmcli/eslint-config":"^5.0.0"},"_npmOperationalInternal":{"tmp":"tmp/write-file-atomic_6.0.0_1727285807414_0.2588495531603523","host":"s3://npm-registry-packages"}},"7.0.0":{"name":"write-file-atomic","version":"7.0.0","description":"Write files in an atomic fashion w/configurable ownership","main":"./lib/index.js","scripts":{"test":"tap","posttest":"npm run lint","lint":"npm run eslint","postlint":"template-oss-check","lintfix":"npm run eslint -- --fix","snap":"tap","template-oss-apply":"template-oss-apply --force","eslint":"eslint \"**/*.{js,cjs,ts,mjs,jsx,tsx}\""},"repository":{"type":"git","url":"git+https://github.com/npm/write-file-atomic.git"},"keywords":["writeFile","atomic"],"author":{"name":"GitHub Inc."},"license":"ISC","bugs":{"url":"https://github.com/npm/write-file-atomic/issues"},"homepage":"https://github.com/npm/write-file-atomic","dependencies":{"imurmurhash":"^0.1.4","signal-exit":"^4.0.1"},"devDependencies":{"@npmcli/eslint-config":"^5.0.0","@npmcli/template-oss":"4.27.1","tap":"^16.0.1"},"engines":{"node":"^20.17.0 || >=22.9.0"},"templateOSS":{"//@npmcli/template-oss":"This file is partially managed by @npmcli/template-oss. Edits may be overwritten.","windowsCI":false,"version":"4.27.1","publish":"true"},"tap":{"nyc-arg":["--exclude","tap-snapshots/**"]},"gitHead":"2d6070a12d9880c95d17d11617a9f0d357a0e106","_id":"write-file-atomic@7.0.0","_nodeVersion":"22.20.0","_npmVersion":"11.6.2","dist":{"integrity":"sha512-YnlPC6JqnZl6aO4uRc+dx5PHguiR9S6WeoLtpxNT9wIG+BDya7ZNE1q7KOjVgaA73hKhKLpVPgJ5QA9THQ5BRg==","shasum":"f89def4f223e9bf8b06cc6fdb12bda3a917505c7","tarball":"https://registry.npmjs.org/write-file-atomic/-/write-file-atomic-7.0.0.tgz","fileCount":4,"unpackedSize":12202,"attestations":{"url":"https://registry.npmjs.org/-/npm/v1/attestations/write-file-atomic@7.0.0","provenance":{"predicateType":"https://slsa.dev/provenance/v1"}},"signatures":[{"keyid":"SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U","sig":"MEYCIQCRefcf/GE1/cjJKIdjD18TsoYciEWdybk6yGvUmVXYAAIhAIKjs5nG2vEy8UUDnLMMkWlXlq4UmRlKr0eXl/hvc7Np"}]},"_npmUser":{"name":"GitHub Actions","email":"npm-oidc-no-reply@github.com","trustedPublisher":{"id":"github","oidcConfigId":"oidc:dcdf7563-1273-43ba-a581-b6f34ddaf28e"}},"directories":{},"maintainers":[{"name":"gar","email":"gar+npm@danger.computer"},{"name":"saquibkhan","email":"saquibkhan@github.com"},{"name":"npm-cli-ops","email":"npm-cli+bot@github.com"},{"name":"reggi","email":"reggi@github.com"},{"name":"hashtagchris","email":"hashtagchris@github.com"},{"name":"owlstronaut","email":"owlstronaut@github.com"}],"_npmOperationalInternal":{"host":"s3://npm-registry-packages-npm-production","tmp":"tmp/write-file-atomic_7.0.0_1761146831490_0.5917728277386467"},"_hasShrinkwrap":false}},"time":{"created":"2014-09-10T23:26:27.142Z","modified":"2025-10-22T15:27:12.097Z","1.0.0":"2014-09-10T23:26:27.142Z","1.0.1":"2014-09-10T23:27:54.551Z","1.0.2":"2014-09-11T23:53:33.815Z","1.0.3":"2014-09-15T23:33:40.116Z","1.1.0":"2014-09-19T23:32:52.849Z","1.1.1":"2015-05-22T01:40:50.343Z","1.1.2":"2015-05-22T01:53:50.418Z","1.1.3":"2015-09-08T21:17:40.905Z","1.1.4":"2015-12-03T22:04:24.581Z","1.2.0":"2016-08-18T20:32:52.191Z","1.3.0":"2017-01-06T00:39:35.969Z","1.3.1":"2017-01-07T08:02:24.984Z","1.3.2":"2017-04-21T02:52:18.885Z","1.3.3":"2017-04-22T01:58:28.962Z","1.3.4":"2017-04-26T23:39:58.237Z","2.0.0":"2017-04-26T23:40:28.497Z","2.1.0":"2017-05-13T19:45:53.878Z","2.3.0":"2017-08-18T22:54:58.294Z","2.4.0":"2019-01-22T23:52:33.211Z","2.4.1":"2019-01-23T00:27:34.206Z","2.4.2":"2019-01-23T01:23:41.137Z","2.4.3":"2019-05-24T16:48:52.689Z","3.0.0":"2019-05-24T19:20:20.733Z","3.0.1":"2019-10-16T04:23:05.682Z","3.0.2":"2020-02-24T20:46:06.260Z","3.0.3":"2020-02-24T22:27:04.013Z","4.0.0":"2022-01-18T20:57:49.368Z","4.0.1":"2022-02-10T14:45:53.214Z","4.0.2":"2022-08-16T17:12:53.613Z","5.0.0":"2022-10-14T05:22:38.937Z","5.0.1":"2023-04-26T19:28:58.689Z","6.0.0":"2024-09-25T17:36:47.579Z","7.0.0":"2025-10-22T15:27:11.654Z"},"bugs":{"url":"https://github.com/npm/write-file-atomic/issues"},"author":{"name":"GitHub Inc."},"license":"ISC","homepage":"https://github.com/npm/write-file-atomic","keywords":["writeFile","atomic"],"repository":{"type":"git","url":"git+https://github.com/npm/write-file-atomic.git"},"description":"Write files in an atomic fashion w/configurable ownership","maintainers":[{"name":"gar","email":"gar+npm@danger.computer"},{"name":"saquibkhan","email":"saquibkhan@github.com"},{"name":"npm-cli-ops","email":"npm-cli+bot@github.com"},{"name":"reggi","email":"reggi@github.com"},{"name":"hashtagchris","email":"hashtagchris@github.com"},{"name":"owlstronaut","email":"owlstronaut@github.com"}],"readme":"write-file-atomic\n-----------------\n\nThis is an extension for node's `fs.writeFile` that makes its operation\natomic and allows you set ownership (uid/gid of the file).\n\n### `writeFileAtomic(filename, data, [options], [callback])`\n\n#### Description:\n\nAtomically and asynchronously writes data to a file, replacing the file if it already\nexists.  data can be a string or a buffer.\n\n#### Options:\n* filename **String**\n* data **String** | **Buffer**\n* options **Object** | **String**\n  * chown **Object** default, uid & gid of existing file, if any\n    * uid **Number**\n    * gid **Number**\n  * encoding **String** | **Null** default = 'utf8'\n  * fsync **Boolean** default = true\n  * mode **Number** default, from existing file, if any\n  * tmpfileCreated **Function** called when the tmpfile is created\n* callback **Function**\n\n#### Usage:\n\n```js\nvar writeFileAtomic = require('write-file-atomic')\nwriteFileAtomic(filename, data, [options], [callback])\n```\n\nThe file is initially named `filename + \".\" + murmurhex(__filename, process.pid, ++invocations)`.\nNote that `require('worker_threads').threadId` is used in addition to `process.pid` if running inside of a worker thread.\nIf writeFile completes successfully then, if passed the **chown** option it will change\nthe ownership of the file. Finally it renames the file back to the filename you specified. If\nit encounters errors at any of these steps it will attempt to unlink the temporary file and then\npass the error back to the caller.\nIf multiple writes are concurrently issued to the same file, the write operations are put into a queue and serialized in the order they were called, using Promises. Writes to different files are still executed in parallel.\n\nIf provided, the **chown** option requires both **uid** and **gid** properties or else\nyou'll get an error.  If **chown** is not specified it will default to using\nthe owner of the previous file.  To prevent chown from being ran you can\nalso pass `false`, in which case the file will be created with the current user's credentials.\n\nIf **mode** is not specified, it will default to using the permissions from\nan existing file, if any.  Expicitly setting this to `false` remove this default, resulting\nin a file created with the system default permissions.\n\nIf options is a String, it's assumed to be the **encoding** option. The **encoding** option is ignored if **data** is a buffer. It defaults to 'utf8'.\n\nIf the **fsync** option is **false**, writeFile will skip the final fsync call.\n\nIf the **tmpfileCreated** option is specified it will be called with the name of the tmpfile when created.\n\nExample:\n\n```javascript\nwriteFileAtomic('message.txt', 'Hello Node', {chown:{uid:100,gid:50}}, function (err) {\n  if (err) throw err;\n  console.log('It\\'s saved!');\n});\n```\n\nThis function also supports async/await:\n\n```javascript\n(async () => {\n  try {\n    await writeFileAtomic('message.txt', 'Hello Node', {chown:{uid:100,gid:50}});\n    console.log('It\\'s saved!');\n  } catch (err) {\n    console.error(err);\n    process.exit(1);\n  }\n})();\n```\n\n### `writeFileAtomicSync(filename, data, [options])`\n\n#### Description:\n\nThe synchronous version of **writeFileAtomic**.\n\n#### Usage:\n```js\nvar writeFileAtomicSync = require('write-file-atomic').sync\nwriteFileAtomicSync(filename, data, [options])\n```\n\n","readmeFilename":"README.md","users":{"jden":true,"iarna":true,"ierceg":true,"jsdnxx":true,"monsterkodi":true,"bluejeansandrain":true}}                                                        # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
+
+from __future__ import annotations
+
+from typing_extensions import Literal
+
+import httpx
+
+from .... import _legacy_response
+from ...._types import Body, Omit, Query, Headers, NotGiven, SequenceNotStr, omit, not_given
+from ...._utils import maybe_transform, async_maybe_transform
+from ...._compat import cached_property
+from ...._resource import SyncAPIResource, AsyncAPIResource
+from ...._response import to_streamed_response_wrapper, async_to_streamed_response_wrapper
+from ....pagination import SyncPage, AsyncPage
+from ...._base_client import AsyncPaginator, make_request_options
+from ....types.fine_tuning.checkpoints import permission_create_params, permission_retrieve_params
+from ....types.fine_tuning.checkpoints.permission_create_response import PermissionCreateResponse
+from ....types.fine_tuning.checkpoints.permission_delete_response import PermissionDeleteResponse
+from ....types.fine_tuning.checkpoints.permission_retrieve_response import PermissionRetrieveResponse
+
+__all__ = ["Permissions", "AsyncPermissions"]
+
+
+class Permissions(SyncAPIResource):
+    @cached_property
+    def with_raw_response(self) -> PermissionsWithRawResponse:
+        """
+        This property can be used as a prefix for any HTTP method call to return
+        the raw response object instead of the parsed content.
+
+        For more information, see https://www.github.com/openai/openai-python#accessing-raw-response-data-eg-headers
+        """
+        return PermissionsWithRawResponse(self)
+
+    @cached_property
+    def with_streaming_response(self) -> PermissionsWithStreamingResponse:
+        """
+        An alternative to `.with_raw_response` that doesn't eagerly read the response body.
+
+        For more information, see https://www.github.com/openai/openai-python#with_streaming_response
+        """
+        return PermissionsWithStreamingResponse(self)
+
+    def create(
+        self,
+        fine_tuned_model_checkpoint: str,
+        *,
+        project_ids: SequenceNotStr[str],
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> SyncPage[PermissionCreateResponse]:
+        """
+        **NOTE:** Calling this endpoint requires an [admin API key](../admin-api-keys).
+
+        This enables organization owners to share fine-tuned models with other projects
+        in their organization.
+
+        Args:
+          project_ids: The project identifiers to grant access to.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not fine_tuned_model_checkpoint:
+            raise ValueError(
+                f"Expected a non-empty value for `fine_tuned_model_checkpoint` but received {fine_tuned_model_checkpoint!r}"
+            )
+        return self._get_api_list(
+            f"/fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions",
+            page=SyncPage[PermissionCreateResponse],
+            body=maybe_transform({"project_ids": project_ids}, permission_create_params.PermissionCreateParams),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            model=PermissionCreateResponse,
+            method="post",
+        )
+
+    def retrieve(
+        self,
+        fine_tuned_model_checkpoint: str,
+        *,
+        after: str | Omit = omit,
+        limit: int | Omit = omit,
+        order: Literal["ascending", "descending"] | Omit = omit,
+        project_id: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> PermissionRetrieveResponse:
+        """
+        **NOTE:** This endpoint requires an [admin API key](../admin-api-keys).
+
+        Organization owners can use this endpoint to view all permissions for a
+        fine-tuned model checkpoint.
+
+        Args:
+          after: Identifier for the last permission ID from the previous pagination request.
+
+          limit: Number of permissions to retrieve.
+
+          order: The order in which to retrieve permissions.
+
+          project_id: The ID of the project to get permissions for.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not fine_tuned_model_checkpoint:
+            raise ValueError(
+                f"Expected a non-empty value for `fine_tuned_model_checkpoint` but received {fine_tuned_model_checkpoint!r}"
+            )
+        return self._get(
+            f"/fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions",
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "after": after,
+                        "limit": limit,
+                        "order": order,
+                        "project_id": project_id,
+                    },
+                    permission_retrieve_params.PermissionRetrieveParams,
+                ),
+            ),
+            cast_to=PermissionRetrieveResponse,
+        )
+
+    def delete(
+        self,
+        permission_id: str,
+        *,
+        fine_tuned_model_checkpoint: str,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> PermissionDeleteResponse:
+        """
+        **NOTE:** This endpoint requires an [admin API key](../admin-api-keys).
+
+        Organization owners can use this endpoint to delete a permission for a
+        fine-tuned model checkpoint.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not fine_tuned_model_checkpoint:
+            raise ValueError(
+                f"Expected a non-empty value for `fine_tuned_model_checkpoint` but received {fine_tuned_model_checkpoint!r}"
+            )
+        if not permission_id:
+            raise ValueError(f"Expected a non-empty value for `permission_id` but received {permission_id!r}")
+        return self._delete(
+            f"/fine_tuning/checkpoints/{fine_tuned_model_checkpoint}/permissions/{permission_id}",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=PermissionDeleteResponse,
+        )
+
+
+class AsyncPermissions(AsyncAPIResource):
+    @cached_property
+    def with_raw_response(self) -> AsyncPermissionsWithRawResponse:
+        """
+        This property can be used as a prefix for any HTTP method call to return
+        the raw response object instead of the parsed content.
+
+        For more information, see https://www.github.com/openai/openai-python#accessing-raw-response-data-eg-headers
+        """
+        return AsyncPermissionsWithRawResponse(self)
+
+    @cached_property
+    def with_streaming_response(self) -> AsyncPermissionsWithStreamingResponse:
+        """
+        An alternative to `.with_raw_response` that doesn't eagerly read the response body.
+
+        For more information, see https://www.

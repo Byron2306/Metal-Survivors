@@ -1,24 +1,27 @@
-[remap]
+# Custom kernel config for LuciferOS
+# Optimized for security testing, persistence, and evasion
 
-importer="wav"
-type="AudioStreamWAV"
-uid="uid://ctvpj6opng6gp"
-path="res://.godot/imported/Korpiklaani — Vodka [MIDIfind.com].WAV-27b4fdabc6b5b80385e67b6a9821e345.sample"
+CONFIG_KALLSYMS=y
+CONFIG_KALLSYMS_ALL=y
+CONFIG_DEBUG_INFO=y
+CONFIG_DEBUG_INFO_REDUCED=n
 
-[deps]
+# Rootkit & persistence support
+CONFIG_HAVE_KPROBES=y
+CONFIG_KPROBES=y
+CONFIG_KRETPROBES=y
+CONFIG_FTRACE=y
+CONFIG_DYNAMIC_FTRACE=y
+CONFIG_FUNCTION_TRACER=y
 
-source_file="res://Audio/Music/Korpiklaani — Vodka [MIDIfind.com].WAV"
-dest_files=["res://.godot/imported/Korpiklaani — Vodka [MIDIfind.com].WAV-27b4fdabc6b5b80385e67b6a9821e345.sample"]
+# Process injection support
+CONFIG_HAVE_IOREMAP_PROT=y
+CONFIG_STRICT_KERNEL_RWX=n
+CONFIG_DEBUG_RODATA=n
 
-[params]
+# Memory forensics
+CONFIG_HAVE_MEMBLOCK=y
+CONFIG_MEMBLOCK_VERBOSE=y
 
-force/8_bit=false
-force/mono=false
-force/max_rate=false
-force/max_rate_hz=44100
-edit/trim=false
-edit/normalize=false
-edit/loop_mode=0
-edit/loop_begin=0
-edit/loop_end=-1
-compress/mode=2
+# Network capabilities
+CONFIG_NETFI

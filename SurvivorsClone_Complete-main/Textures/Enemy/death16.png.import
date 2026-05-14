@@ -1,34 +1,19 @@
-[remap]
-
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://duwgn5j4x67bf"
-path="res://.godot/imported/death16.png-b35f54fdf620122af7c79c70c3de214e.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/Enemy/death16.png"
-dest_files=["res://.godot/imported/death16.png-b35f54fdf620122af7c79c70c3de214e.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const env_replace_1 = require("./env-replace");
+const ENV = {
+    foo: 'foo_value',
+    bar: 'bar_value',
+    zoo: '',
+};
+test.each([
+    ['-${foo}-${bar}', '-foo_value-bar_value'],
+    ['\\${foo}', '${foo}'],
+    ['\\${zoo}', '${zoo}'],
+    ['\\\\${foo}', '\\foo_value'],
+    ['-${foo-fallback-value}-${bar:-fallback-value}', '-foo_value-bar_value'],
+    ['-${qar-fallback-value}-${zoo-fallback-value}', '-fallback-value-'],
+    ['-${qar-fallback-value}-${zoo:-fallback-for-empty-value}', '-fallback-value-fallback-for-empty-value']
+])('success %s => %s', (settingValue, expected) => {
+    const actual = (0, env_replace_1.envReplace)(settingValue, ENV);
+    expect(actual).toEqual(expected);

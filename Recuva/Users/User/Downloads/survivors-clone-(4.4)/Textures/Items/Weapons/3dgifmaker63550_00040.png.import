@@ -1,0 +1,39 @@
+type CommonOptions = {
+	/**
+	Working directory.
+
+	@default process.cwd()
+	*/
+	readonly cwd?: string | URL;
+
+	/**
+	The path to the current Node.js executable.
+
+	This can be either an absolute path or a path relative to the `cwd` option.
+
+	@default [process.execPath](https://nodejs.org/api/process.html#processexecpath)
+	*/
+	readonly execPath?: string | URL;
+
+	/**
+	Whether to push the current Node.js executable's directory (`execPath` option) to the front of PATH.
+
+	@default true
+	*/
+	readonly addExecPath?: boolean;
+
+	/**
+	Whether to push the locally installed binaries' directory to the front of PATH.
+
+	@default true
+	*/
+	readonly preferLocal?: boolean;
+};
+
+export type RunPathOptions = CommonOptions & {
+	/**
+	PATH to be appended.
+
+	Set it to an empty string to exclude the default PATH.
+
+	@default [`PATH`](https:

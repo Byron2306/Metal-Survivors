@@ -1,34 +1,28 @@
-[remap]
-
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://ben4cne1ohgc6"
-path="res://.godot/imported/3dgifmaker63550_00063.jpg-d8b3d8f5cf166929e3c37ec847be3c10.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00063.jpg"
-dest_files=["res://.godot/imported/3dgifmaker63550_00063.jpg-d8b3d8f5cf166929e3c37ec847be3c10.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+/**
+ * Inquirer.js
+ * A collection of common interactive command line user interfaces.
+ */
+import { input, select, number, confirm, rawlist, expand, checkbox, password, editor, search, Separator, } from '@inquirer/prompts';
+import PromptsRunner from "./ui/prompt.js";
+const builtInPrompts = {
+    input,
+    select,
+    /** @deprecated `list` is now named `select` */
+    list: select,
+    number,
+    confirm,
+    rawlist,
+    expand,
+    checkbox,
+    password,
+    editor,
+    search,
+};
+/**
+ * Create a new self-contained prompt module.
+ */
+export function createPromptModule(opt) {
+    function promptModule(questions, answers) {
+        const runner = new PromptsRunner(promptModule.prompts, opt);
+        const promptPromise = runner.run(questions, answers);
+        return Object.assign(promptPromise, { ui: runn

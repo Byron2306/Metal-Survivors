@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cedr6de1enct2"
+path="res://.godot/imported/ElevenLabs_2026-01-17T10_01_12_Hip hop_gen_sp100_s50_sb75_v3.mp3-c9321b66b99f77654f596a0eab67a3e1.mp3str"
+
+[deps]
+
+source_file="res://Audio/SoundEffect/ElevenLabs_2026-01-17T10_01_12_Hip hop_gen_sp100_s50_sb75_v3.mp3"
+dest_files=["res://.godot/imported/ElevenLabs_2026-01-17T10_01_12_Hip hop_gen_sp100_s50_sb75_v3.mp3-c9321b66b99f77654f596a0eab67a3e1.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0.0
+bpm=0.0
+beat_count=0
+bar_beats=4

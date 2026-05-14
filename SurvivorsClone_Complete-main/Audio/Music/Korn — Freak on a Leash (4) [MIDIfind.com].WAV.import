@@ -1,24 +1,7 @@
-[remap]
+ rev-parse --show-toplevel): fatal: not a git repository (or any of the parent directories): .git
 
-importer="wav"
-type="AudioStreamWAV"
-uid="uid://dtla52uhtbulr"
-path="res://.godot/imported/Korn — Freak on a Leash (4) [MIDIfind.com].WAV-2f62c0ccf2be875af6180820ae9d0ca0.sample"
+[2026-01-31 16:10:35.049] [GIT          ] [c:\LuciferOS_FULL\ui] git rev-parse --show-toplevel • not a git repository (or any of the parent directories): .git [1161ms] (slow)
 
-[deps]
+2026-01-31 18:10:40.667 [info] [2026-01-31 16:10:40.664] Warning(C:\Program Files\Git\cmd\git.exe -c core.longpaths=true -c core.quotepath=false -c color.ui=false rev-parse --show-toplevel): fatal: not a git repository (or any of the parent directories): .git
 
-source_file="res://Audio/Music/Korn — Freak on a Leash (4) [MIDIfind.com].WAV"
-dest_files=["res://.godot/imported/Korn — Freak on a Leash (4) [MIDIfind.com].WAV-2f62c0ccf2be875af6180820ae9d0ca0.sample"]
-
-[params]
-
-force/8_bit=false
-force/mono=false
-force/max_rate=false
-force/max_rate_hz=44100
-edit/trim=false
-edit/normalize=false
-edit/loop_mode=0
-edit/loop_begin=0
-edit/loop_end=-1
-compress/mode=2
+[2026-01-31 16:10:40.665] [GIT          ] [c:\LuciferOS_FULL\co

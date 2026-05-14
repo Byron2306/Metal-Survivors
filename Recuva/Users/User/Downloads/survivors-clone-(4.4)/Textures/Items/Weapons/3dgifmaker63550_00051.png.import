@@ -1,0 +1,40 @@
+declare namespace npmRunPath {
+	interface RunPathOptions {
+		/**
+		Working directory.
+
+		@default process.cwd()
+		*/
+		readonly cwd?: string;
+
+		/**
+		PATH to be appended. Default: [`PATH`](https://github.com/sindresorhus/path-key).
+
+		Set it to an empty string to exclude the default PATH.
+		*/
+		readonly path?: string;
+
+		/**
+		Path to the Node.js executable to use in child processes if that is different from the current one. Its directory is pushed to the front of PATH.
+
+		This can be either an absolute path or a path relative to the `cwd` option.
+
+		@default process.execPath
+		*/
+		readonly execPath?: string;
+	}
+
+	interface ProcessEnv {
+		[key: string]: string | undefined;
+	}
+
+	interface EnvOptions {
+		/**
+		Working directory.
+
+		@default process.cwd()
+		*/
+		readonly cwd?: string;
+
+		/**
+		Accepts an obje

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://c53uuqmcr8nsd"
+path="res://.godot/imported/laurelie intro.mp3-0ca868cbd3763e8ca1226ad7515a4b53.mp3str"
+
+[deps]
+
+source_file="res://Audio/SoundEffect/laurelie intro.mp3"
+dest_files=["res://.godot/imported/laurelie intro.mp3-0ca868cbd3763e8ca1226ad7515a4b53.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

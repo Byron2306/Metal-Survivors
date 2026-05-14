@@ -1,34 +1,41 @@
-[remap]
+declare const mimicFn: {
+	/**
+	Make a function mimic another one. It will copy over the properties `name`, `length`, `displayName`, and any custom properties you may have set.
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://5qfb1pnxmwb6"
-path="res://.godot/imported/c448f472-d720-4931-bb35-65ff190484bf.jpg-1a524f844ddb9716d5f78812744a30b0.ctex"
-metadata={
-"vram_texture": false
-}
+	@param to - Mimicking function.
+	@param from - Function to mimic.
+	@returns The modified `to` function.
 
-[deps]
+	@example
+	```
+	import mimicFn = require('mimic-fn');
 
-source_file="res://Textures/c448f472-d720-4931-bb35-65ff190484bf.jpg"
-dest_files=["res://.godot/imported/c448f472-d720-4931-bb35-65ff190484bf.jpg-1a524f844ddb9716d5f78812744a30b0.ctex"]
+	function foo() {}
+	foo.unicorn = '🦄';
 
-[params]
+	function wrapper() {
+		return foo();
+	}
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+	console.log(wrapper.name);
+	//=> 'wrapper'
+
+	mimicFn(wrapper, foo);
+
+	console.log(wrapper.name);
+	//=> 'foo'
+
+	console.log(wrapper.unicorn);
+	//=> '🦄'
+	```
+	*/
+	<
+		ArgumentsType extends unknown[],
+		ReturnType,
+		FunctionType extends (...arguments: ArgumentsType) => ReturnType
+	>(
+		to: (...arguments: ArgumentsType) => ReturnType,
+		from: FunctionType
+	): FunctionType;
+
+	// TODO: Remove this for the next major release,

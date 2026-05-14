@@ -1,34 +1,49 @@
-[remap]
+# read-pkg
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://c6i4ek8llcur"
-path="res://.godot/imported/death1.png-0c0b3085c57ce3d6e8c5e43dfeb3f37c.ctex"
-metadata={
-"vram_texture": false
-}
+> Read a package.json file
 
-[deps]
+## Why
 
-source_file="res://Textures/Enemy/death1.png"
-dest_files=["res://.godot/imported/death1.png-0c0b3085c57ce3d6e8c5e43dfeb3f37c.ctex"]
+- [Throws more helpful JSON errors](https://github.com/sindresorhus/parse-json)
+- [Normalizes the data](https://github.com/npm/normalize-package-data#what-normalization-currently-entails)
 
-[params]
+## Install
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+```sh
+npm install read-pkg
+```
+
+## Usage
+
+```js
+import {readPackage} from 'read-pkg';
+
+console.log(await readPackage());
+//=> {name: 'read-pkg', …}
+
+console.log(await readPackage({cwd: 'some-other-directory'}));
+//=> {name: 'unicorn', …}
+```
+
+## API
+
+### readPackage(options?)
+
+Returns a `Promise<object>` with the parsed JSON.
+
+### readPackageSync(options?)
+
+Returns the parsed JSON.
+
+#### options
+
+Type: `object`
+
+##### cwd
+
+Type: `URL | string`\
+Default: `process.cwd()`
+
+Current working directory.
+
+##### norm

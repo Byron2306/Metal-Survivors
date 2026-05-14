@@ -1,34 +1,33 @@
-[remap]
+export type Options = {
+	/**
+	Count [ambiguous width characters](https://www.unicode.org/reports/tr11/#Ambiguous) as having narrow width (count of 1) instead of wide width (count of 2).
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://c2a3m2lru0ug5"
-path="res://.godot/imported/png-transparent-sprite-2d-computer-graphics-mvcode-clubs-monster-role-playing-game-sprite-2d-computer-graphics-super-mario-world-roleplaying-game - Copy.png-f04cae367da9c8dbc477f3f58fd709e8.ctex"
-metadata={
-"vram_texture": false
-}
+	@default true
 
-[deps]
+	> Ambiguous characters behave like wide or narrow characters depending on the context (language tag, script identification, associated font, source of data, or explicit markup; all can provide the context). __If the context cannot be established reliably, they should be treated as narrow characters by default.__
+	> - http://www.unicode.org/reports/tr11/
+	*/
+	readonly ambiguousIsNarrow?: boolean;
 
-source_file="res://Textures/Enemy/png-transparent-sprite-2d-computer-graphics-mvcode-clubs-monster-role-playing-game-sprite-2d-computer-graphics-super-mario-world-roleplaying-game - Copy.png"
-dest_files=["res://.godot/imported/png-transparent-sprite-2d-computer-graphics-mvcode-clubs-monster-role-playing-game-sprite-2d-computer-graphics-super-mario-world-roleplaying-game - Copy.png-f04cae367da9c8dbc477f3f58fd709e8.ctex"]
+	/**
+	Whether [ANSI escape codes](https://en.wikipedia.org/wiki/ANSI_escape_code) should be counted.
 
-[params]
+	@default false
+	*/
+	readonly countAnsiEscapeCodes?: boolean;
+};
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+/**
+Get the visual width of a string - the number of columns required to display it.
+
+Some Unicode characters are [fullwidth](https://en.wikipedia.org/wiki/Halfwidth_and_fullwidth_forms) and use double the normal width. [ANSI escape codes](https://en.wikipedia.org/wiki/ANSI_escape_code) are stripped and doesn't affect the width.
+
+@example
+```
+import stringWidth from 'string-width';
+
+stringWidth('a');
+//=> 1
+
+stringWidth('古');
+/

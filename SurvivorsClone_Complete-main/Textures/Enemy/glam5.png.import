@@ -1,34 +1,39 @@
-[remap]
+# define-lazy-prop
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://cdcu4iut6hjot"
-path="res://.godot/imported/glam5.png-086dacd4a068bc322860dba1ccd94e41.ctex"
-metadata={
-"vram_texture": false
-}
+> Define a [lazily evaluated](https://en.wikipedia.org/wiki/Lazy_evaluation) property on an object
 
-[deps]
+Useful when the value of a property is expensive to generate, so you want to delay the computation until the property is needed. For example, improving startup performance by deferring nonessential operations.
 
-source_file="res://Textures/Enemy/glam5.png"
-dest_files=["res://.godot/imported/glam5.png-086dacd4a068bc322860dba1ccd94e41.ctex"]
+## Install
 
-[params]
+```
+$ npm install define-lazy-prop
+```
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+## Usage
+
+```js
+import defineLazyProperty from 'define-lazy-prop';
+
+const unicorn = {
+	// …
+};
+
+defineLazyProperty(unicorn, 'rainbow', () => expensiveComputation());
+
+app.on('user-action', () => {
+	doSomething(unicorn.rainbow);
+});
+```
+
+## API
+
+### defineLazyProperty(object, propertyName, valueGetter)
+
+#### object
+
+Type: `object`
+
+Object to add the property to.
+
+#### propertyN

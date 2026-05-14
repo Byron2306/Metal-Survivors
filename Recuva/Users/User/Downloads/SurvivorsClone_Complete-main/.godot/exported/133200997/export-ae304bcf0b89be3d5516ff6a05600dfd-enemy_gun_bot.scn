@@ -1,0 +1,112 @@
+ons } = opts
+
+	// Check engines exist
+	if (!engines) {
+		throw detailedError({
+			message: `The edition had no engines to compare against the environment`,
+			code: 'editions-autoloader-invalid-engines',
+		})
+	}
+
+	// Check versions exist
+	if (!versions) {
+		throw detailedError({
+			message: `No versions were supplied to compare the engines against`,
+			code: 'editions-autoloader-invalid-versions',
+			level: 'fatal',
+		})
+	}
+
+	// Check each version
+	let compatible = false
+	for (const key in engines) {
+		if (Object.prototype.hasOwnProperty.call(engines, key)) {
+			// deno's std/node/process provides both `deno` and `node` keys
+			// so we don't won't to compare node when it is actually deno
+			if (key === 'node' && versions.deno) continue
+
+			// prepare
+			const engine = engines[key]
+			const version = versions[key]
+
+			// skip for engines this edition does not care about
+			if (version == null) continue
+
+			// check compatibility against all the provided engines it does care about
+			try {
+				isCompatibleVersion(engine, version, opts)
+				compatible = true
+
+				// if any incompatibility, it is thrown, so no need to set to false
+			} catch (rangeError: unknown) {
+				throw detailedError(
+					{
+						message: `The engine [${key}] range of [${engine}] was not compatible against version [${version}].`,
+						code: 'editions-autoloader-engine-error',
+					},
+					rangeError
+				)
+			}
+		}
+	}
+
+	// if there were no matching engines, then throw
+	if (!compatible) {
+		throw detailedError({
+			message: `There were no supported engines in which this environment provides.`,
+			code: 'editions-autoloader-engine-mismatch',
+		})
+	}
+
+	// valid
+	return true
+}
+
+/**
+ * Checks that the {@link Edition} is compatible against the provided versions.
+ * @param edition - The edition to check for compatibility
+ * @param opts - The version options containing environment versions and range settings
+ * @returns if compatible
+ * @throws if incompatible
+ */
+export function isCompatibleEdition(
+	edition: Edition,
+	opts: VersionOptions
+): true {
+	try {
+		return isCompatibleEngines(edition.engines, opts)
+	} catch (compatibleError: unknown) {
+		throw detailedError(
+			{
+				message: `The edition [${edition.description}] is not compatible with this environment.`,
+				code: 'editions-autoloader-edition-incompatible',
+			},
+			compatibleError
+		)
+	}
+}
+
+/**
+ * Determine which edition should be loaded.
+ * If {@link VersionOptions.broadenRange} is unspecified (the default behavior), then we attempt to determine a suitable edition without broadening the range, and if that fails, then we try again with the range broadened.
+ * @param editions - The array of editions to choose from
+ * @param opts - The version options containing environment versions and range settings
+ * @returns any suitable editions
+ * @throws if no suitable editions
+ */
+export function determineEdition(
+	editions: Editions,
+	opts: VersionOptions
+): Edition {
+	// Prepare
+	assertEditions(editions)
+	const { broadenRange } = opts
+
+	// Cycle through the editions determining the above
+	let failure: unknown = null
+	for (let i = 0; i < editions.length; ++i) {
+		const edition = editions[i]
+		try {
+			assertEdition(edition)
+			isCompatibleEdition(edition, opts)
+			// Success! Return the ed

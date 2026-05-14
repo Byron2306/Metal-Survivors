@@ -1,0 +1,25 @@
+import {codeFrameColumns} from '@babel/code-frame';
+import indexToPosition from 'index-to-position';
+
+const getCodePoint = character => `\\u{${character.codePointAt(0).toString(16)}}`;
+
+export class JSONError extends Error {
+	name = 'JSONError';
+	fileName;
+	#input;
+	#jsonParseError;
+	#message;
+	#codeFrame;
+	#rawCodeFrame;
+
+	constructor(messageOrOptions) {
+		// JSONError constructor used accept string
+		// TODO[>=9]: Remove this `if` on next major version
+		if (typeof messageOrOptions === 'string') {
+			super();
+			this.#message = messageOrOptions;
+		} else {
+			const {jsonParseError, fileName, input} = messageOrOptions;
+			// We cannot pass message to `super()`, otherwise the message accessor will be overridden.
+			// https://262.ecma-international.org/14.0/#sec-error-message
+			super(undefined, {cause: json

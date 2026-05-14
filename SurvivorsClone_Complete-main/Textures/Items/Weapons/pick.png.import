@@ -1,34 +1,45 @@
-[remap]
+# parse-json
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://cgjuhkpoehm5n"
-path="res://.godot/imported/pick.png-113cb6087b9603ca5b09ea51f1af664e.ctex"
-metadata={
-"vram_texture": false
-}
+> Parse JSON with more helpful errors
 
-[deps]
+## Install
 
-source_file="res://Textures/Items/Weapons/pick.png"
-dest_files=["res://.godot/imported/pick.png-113cb6087b9603ca5b09ea51f1af664e.ctex"]
+```sh
+npm install parse-json
+```
 
-[params]
+## Usage
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+```js
+import parseJson, {JSONError} from 'parse-json';
+
+const json = '{\n\t"foo": true,\n}';
+
+
+JSON.parse(json);
+/*
+SyntaxError: Expected double-quoted property name in JSON at position 16 (line 3 column 1)
+*/
+
+
+parseJson(json);
+/*
+JSONError: Expected double-quoted property name in JSON at position 16 (line 3 column 1)
+
+  1 | {
+  2 |   "foo": true,
+> 3 | }
+    | ^
+*/
+
+
+parseJson(json, 'foo.json');
+/*
+JSONError: Expected double-quoted property name in JSON at position 16 (line 3 column 1) in foo.json
+
+  1 | {
+  2 |   "foo": true,
+> 3 | }
+    | ^
+  fileName: 'foo.json',
+  [cause]: SyntaxError: Expected double-quoted property name in JSON at position 16 (

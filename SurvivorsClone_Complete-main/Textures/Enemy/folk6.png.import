@@ -1,34 +1,28 @@
-[remap]
+# aggregate-error
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://07rfx3qljkt7"
-path="res://.godot/imported/folk6.png-d3c199386e1ac265b81df1cc80e4d990.ctex"
-metadata={
-"vram_texture": false
-}
+> Create an error from multiple errors
 
-[deps]
+*Note: With [Node.js 15](https://medium.com/@nodejs/node-js-v15-0-0-is-here-deb00750f278), there's now a built-in [`AggregateError`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AggregateError) type.*
 
-source_file="res://Textures/Enemy/folk6.png"
-dest_files=["res://.godot/imported/folk6.png-d3c199386e1ac265b81df1cc80e4d990.ctex"]
+## Install
 
-[params]
+```
+$ npm install aggregate-error
+```
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+## Usage
+
+```js
+import AggregateError from 'aggregate-error';
+
+const error = new AggregateError([new Error('foo'), 'bar', {message: 'baz'}]);
+
+throw error;
+/*
+AggregateError:
+    Error: foo
+        at Object.<anonymous> (/Users/sindresorhus/dev/aggregate-error/example.js:3:33)
+    Error: bar
+        at Object.<anonymous> (/Users/sindresorhus/dev/aggregate-error/example.js:3:13)
+    Error: baz
+        at Object.<

@@ -1,34 +1,25 @@
-[remap]
+import {codeFrameColumns} from '@babel/code-frame';
+import indexToPosition from 'index-to-position';
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://u0e8mafhvom7"
-path="res://.godot/imported/3dgifmaker63550_00071.png-61728a8abb0e97915f63a48c8b49aa3a.ctex"
-metadata={
-"vram_texture": false
-}
+const getCodePoint = character => `\\u{${character.codePointAt(0).toString(16)}}`;
 
-[deps]
+export class JSONError extends Error {
+	name = 'JSONError';
+	fileName;
+	#input;
+	#jsonParseError;
+	#message;
+	#codeFrame;
+	#rawCodeFrame;
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00071.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00071.png-61728a8abb0e97915f63a48c8b49aa3a.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+	constructor(messageOrOptions) {
+		// JSONError constructor used accept string
+		// TODO[>=9]: Remove this `if` on next major version
+		if (typeof messageOrOptions === 'string') {
+			super();
+			this.#message = messageOrOptions;
+		} else {
+			const {jsonParseError, fileName, input} = messageOrOptions;
+			// We cannot pass message to `super()`, otherwise the message accessor will be overridden.
+			// https://262.ecma-international.org/14.0/#sec-error-message
+			super(undefined, {cause: json

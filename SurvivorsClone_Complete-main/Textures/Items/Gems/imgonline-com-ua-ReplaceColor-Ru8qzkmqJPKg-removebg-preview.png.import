@@ -1,34 +1,67 @@
-[remap]
-
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://xojh3ew4xl2"
-path="res://.godot/imported/imgonline-com-ua-ReplaceColor-Ru8qzkmqJPKg-removebg-preview.png-fa914c798a66d8fa453b7fd7fb08a20c.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/Items/Gems/imgonline-com-ua-ReplaceColor-Ru8qzkmqJPKg-removebg-preview.png"
-dest_files=["res://.godot/imported/imgonline-com-ua-ReplaceColor-Ru8qzkmqJPKg-removebg-preview.png-fa914c798a66d8fa453b7fd7fb08a20c.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+// TODO: Load the spinner names from the JSON file.
+export type SpinnerName =
+	| 'dots'
+	| 'dots2'
+	| 'dots3'
+	| 'dots4'
+	| 'dots5'
+	| 'dots6'
+	| 'dots7'
+	| 'dots8'
+	| 'dots9'
+	| 'dots10'
+	| 'dots11'
+	| 'dots12'
+	| 'dots13'
+	| 'dots14'
+	| 'dots8Bit'
+	| 'dotsCircle'
+	| 'sand'
+	| 'line'
+	| 'line2'
+	| 'rollingLine'
+	| 'pipe'
+	| 'simpleDots'
+	| 'simpleDotsScrolling'
+	| 'star'
+	| 'star2'
+	| 'flip'
+	| 'hamburger'
+	| 'growVertical'
+	| 'growHorizontal'
+	| 'balloon'
+	| 'balloon2'
+	| 'noise'
+	| 'bounce'
+	| 'boxBounce'
+	| 'boxBounce2'
+	| 'binary'
+	| 'triangle'
+	| 'arc'
+	| 'circle'
+	| 'squareCorners'
+	| 'circleQuarters'
+	| 'circleHalves'
+	| 'squish'
+	| 'toggle'
+	| 'toggle2'
+	| 'toggle3'
+	| 'toggle4'
+	| 'toggle5'
+	| 'toggle6'
+	| 'toggle7'
+	| 'toggle8'
+	| 'toggle9'
+	| 'toggle10'
+	| 'toggle11'
+	| 'toggle12'
+	| 'toggle13'
+	| 'arrow'
+	| 'arrow2'
+	| 'arrow3'
+	| 'bouncingBar'
+	| 'bouncingBall'
+	| 'smiley'
+	| 'monkey'
+	| 'hearts'
+	| 'c

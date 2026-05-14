@@ -1,34 +1,22 @@
-[remap]
+export type Options = {
+	/**
+	Store the config at `$CONFIG/package-name/config.json` instead of the default `$CONFIG/configstore/package-name.json`.
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://gkujne0gasie"
-path="res://.godot/imported/mosh_icon.png-7ae5835b896fa04d90a939afcbffa3c8.ctex"
-metadata={
-"vram_texture": false
-}
+	This is not recommended as you might end up conflicting with other tools, rendering the "without having to think" idea moot.
 
-[deps]
+	@default false
+	*/
+	readonly globalConfigPath?: boolean;
 
-source_file="res://Textures/Items/Weapons/mosh_icon.png"
-dest_files=["res://.godot/imported/mosh_icon.png-7ae5835b896fa04d90a939afcbffa3c8.ctex"]
+	/**
+	Set the path of the config file. Overrides the `packageName` and `globalConfigPath` options.
 
-[params]
+	**Please don't use this option unless absolutely necessary and you know what you're doing.**
+	*/
+	readonly configPath?: string;
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+	/**
+	Clear the config file if it contains invalid JSON. If set to `false`, a `SyntaxError` will be thrown instead of clearing the file. This allows you to recover corrupted config files manually.
+
+	@default true
+	*/

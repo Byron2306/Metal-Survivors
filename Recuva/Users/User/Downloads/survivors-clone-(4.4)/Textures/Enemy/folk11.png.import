@@ -1,0 +1,38 @@
+# p-some
+
+> Wait for a specified number of promises to be fulfilled
+
+Useful when you need the fastest of multiple promises.
+
+## Install
+
+```
+$ npm install p-some
+```
+
+## Usage
+
+Checks 4 websites and logs the 2 fastest.
+
+```js
+import got from 'got';
+import pSome from 'p-some';
+
+const input = [
+	got.head('github.com').then(() => 'github'),
+	got.head('google.com').then(() => 'google'),
+	got.head('twitter.com').then(() => 'twitter'),
+	got.head('medium.com').then(() => 'medium')
+];
+
+const [first, second] = await pSome(input, {count: 2});
+
+console.log(first, second);
+//=> 'google twitter'
+```
+
+## API
+
+### pSome(input, options)
+
+Returns a [cancelable `Promise`](https://github.com/sindresorhus/p-cancelable) that is fulfilled when `count` promises from `input` are f

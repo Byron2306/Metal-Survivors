@@ -1,0 +1,38 @@
+ds to be reported
+					debugging: detailedError({
+						message: `The edition ${broadenedEdition.description} was selected to be force loaded as its range was broadened.`,
+						code: 'editions-autoloader-attempt-broadened',
+					}),
+				}
+			} catch (error: unknown) {
+				throw detailedError(
+					{
+						message: `Unable to determine a suitable edition, even after broadening.`,
+						code: 'editions-autoloader-none-broadened',
+					},
+					error
+				)
+			}
+
+		// fail
+		throw detailedError(
+			{
+				message: `Unable to determine a suitable edition, as none were suitable.`,
+				code: 'editions-autoloader-none-suitable',
+			},
+			failure
+		)
+	}
+
+	// this should never reach here
+	throw detailedError({
+		message: `Unable to determine a suitable edition, as an unexpected pathway occurred.`,
+		code: 'editions-autoloader-never',
+	})
+}
+
+/**
+ * Determine which edition should be loaded, and attempt to load it.
+ * @param editions - The array of editions to choose from
+ * @param opts - The solicit options containing loader, versions, and path configurations
+ * @returns the loaded result of th

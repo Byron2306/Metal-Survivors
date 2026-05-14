@@ -1,34 +1,24 @@
-[remap]
+export type Options = {
+	/**
+	Count [ambiguous width characters](https://www.unicode.org/reports/tr11/#Ambiguous) as having narrow width (count of 1) instead of wide width (count of 2).
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://espmwdf671cf"
-path="res://.godot/imported/orbital.png-9852e1632dba9404893557c100e49c1b.ctex"
-metadata={
-"vram_texture": false
-}
+	@default true
+	*/
+	readonly ambiguousIsNarrow?: boolean;
 
-[deps]
+	/**
+	Whether [ANSI escape codes](https://en.wikipedia.org/wiki/ANSI_escape_code) should be counted.
 
-source_file="res://Textures/Items/Weapons/orbital.png"
-dest_files=["res://.godot/imported/orbital.png-9852e1632dba9404893557c100e49c1b.ctex"]
+	@default false
+	*/
+	readonly countAnsiEscapeCodes?: boolean;
+};
 
-[params]
+/**
+Get the visual width of a string - the number of columns required to display it.
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+Some Unicode characters are [fullwidth](https://en.wikipedia.org/wiki/Halfwidth_and_fullwidth_forms) and use double the normal width. [ANSI escape codes](https://en.wikipedia.org/wiki/ANSI_escape_code) are stripped and doesn't affect the width.
+
+@example
+```
+import stringWidth

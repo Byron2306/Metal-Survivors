@@ -1,34 +1,22 @@
-[remap]
+This package parses [SPDX license expression](https://spdx.org/spdx-specification-21-web-version#h.jxpfx0ykyb60) strings describing license terms, like [package.json license strings](https://docs.npmjs.com/files/package.json#license), into consistently structured ECMAScript objects.  The npm command-line interface depends on this package, as do many automatic license-audit tools.
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dvlj3pop4guif"
-path="res://.godot/imported/indus18.png-6797118b0b89d322a17c9b87e7c31675.ctex"
-metadata={
-"vram_texture": false
-}
+In a nutshell:
 
-[deps]
+```javascript
+var parse = require('spdx-expression-parse')
+var assert = require('assert')
 
-source_file="res://Textures/Enemy/indus18.png"
-dest_files=["res://.godot/imported/indus18.png-6797118b0b89d322a17c9b87e7c31675.ctex"]
+assert.deepEqual(
+  // Licensed under the terms of the Two-Clause BSD License.
+  parse('BSD-2-Clause'),
+  {license: 'BSD-2-Clause'}
+)
 
-[params]
+assert.throws(function () {
+  // An invalid SPDX license expression.
+  // Should be `Apache-2.0`.
+  parse('Apache 2')
+})
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+assert.deepEqual(
+  //

@@ -1,34 +1,32 @@
-[remap]
+egex scans throught the above, it will see the following
+at the end of both the `number` and `regex` rows:
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://c85k4p2ytmgol"
-path="res://.godot/imported/folk3.png-cb401f07ba988cc9e50cce3978c34af9.ctex"
-metadata={
-"vram_texture": false
-}
+```js
+/ 2/g
+```
 
-[deps]
+It is then impossible to know if that is a regex literal, or part of an
+expression dealing with division.
 
-source_file="res://Textures/Enemy/folk3.png"
-dest_files=["res://.godot/imported/folk3.png-cb401f07ba988cc9e50cce3978c34af9.ctex"]
+Here is a similar case:
 
-[params]
+```js
+foo /= 2/g
+foo(/= 2/g)
+```
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+The first line divides the `foo` variable with `2/g`. The second line calls the
+`foo` function with the regex literal `/= 2/g`. Again, since `jsTokens` only
+sees forwards, it cannot tell the two cases apart.
+
+There are some cases where we _can_ tell division and regex literals apart,
+though.
+
+First off, we have the simple cases where there’s only one slash in the line:
+
+```js
+var foo = 2/g
+foo /= 2
+```
+
+Regex literals cannot contain newlines, so the above cases are c

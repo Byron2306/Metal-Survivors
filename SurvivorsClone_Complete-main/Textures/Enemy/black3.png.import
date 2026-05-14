@@ -1,34 +1,20 @@
-[remap]
+st-glob#options-3) in addition to the ones in this package.
+@returns A filter function indicating whether a given path is ignored via the ignore files.
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://cscncnmw8rdyo"
-path="res://.godot/imported/black3.png-2df8fa30487a82cb541d57cef111f099.ctex"
-metadata={
-"vram_texture": false
-}
+This is a more generic form of the `isGitIgnored` function, allowing you to find ignore files with a [compatible syntax](http://git-scm.com/docs/gitignore). For instance, this works with Babel's `.babelignore`, Prettier's `.prettierignore`, or ESLint's `.eslintignore` files.
 
-[deps]
+@see {@link isIgnoredByIgnoreFiles}
 
-source_file="res://Textures/Enemy/black3.png"
-dest_files=["res://.godot/imported/black3.png-2df8fa30487a82cb541d57cef111f099.ctex"]
+@example
+```
+import {isIgnoredByIgnoreFilesSync} from 'globby';
 
-[params]
+const isIgnored = isIgnoredByIgnoreFilesSync('**\/.gitignore');
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+console.log(isIgnored('some/file'));
+```
+*/
+export function isIgnoredByIgnoreFilesSync(
+	patterns: string | readonly string[],
+	options?: Options
+): GlobbyFilterFunction;

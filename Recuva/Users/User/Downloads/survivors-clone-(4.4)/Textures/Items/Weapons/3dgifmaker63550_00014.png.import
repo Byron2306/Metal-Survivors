@@ -1,0 +1,23 @@
+import type { ProjectServiceOptions } from '@typescript-eslint/types';
+import type * as ts from 'typescript/lib/tsserverlibrary';
+/**
+ * Shortcut type to refer to TypeScript's server ProjectService.
+ */
+export type TypeScriptProjectService = ts.server.ProjectService;
+/**
+ * A created Project Service instance, as well as metadata on its creation.
+ */
+export interface ProjectServiceAndMetadata {
+    /**
+     * Files allowed to be loaded from the default project, if any were specified.
+     */
+    allowDefaultProject: string[] | undefined;
+    /**
+     * The performance.now() timestamp of the last reload of the project service.
+     */
+    lastReloadTimestamp: number;
+    /**
+     * The maximum number of files that can be matched by the default project.
+     */
+    maximumDefaultProjectFileMatchCount: number;
+ 

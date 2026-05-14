@@ -1,34 +1,33 @@
-[remap]
+import {Except} from './except';
+import {ConditionalKeys} from './conditional-keys';
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://2kjb1yai5rn5"
-path="res://.godot/imported/ice_circle.png-3d1b66feda2867f7b8f6bce2b09a5c8a.ctex"
-metadata={
-"vram_texture": false
+/**
+Exclude keys from a shape that matches the given `Condition`.
+
+This is useful when you want to create a new type with a specific set of keys from a shape. For example, you might want to exclude all the primitive properties from a class and form a new shape containing everything but the primitive properties.
+
+@example
+```
+import {Primitive, ConditionalExcept} from 'type-fest';
+
+class Awesome {
+	name: string;
+	successes: number;
+	failures: bigint;
+
+	run() {}
 }
 
-[deps]
+type ExceptPrimitivesFromAwesome = ConditionalExcept<Awesome, Primitive>;
+//=> {run: () => void}
+```
 
-source_file="res://Textures/Items/Weapons/ice_circle.png"
-dest_files=["res://.godot/imported/ice_circle.png-3d1b66feda2867f7b8f6bce2b09a5c8a.ctex"]
+@example
+```
+import {ConditionalExcept} from 'type-fest';
 
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+interface Example {
+	a: string;
+	b: string | number;
+	c: () => void;
+	d

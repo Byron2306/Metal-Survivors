@@ -1,34 +1,3 @@
-[remap]
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://5c4rojyw0ff4"
-path="res://.godot/imported/4.png-352134ccf44954619410b58ec193bd16.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/4.png"
-dest_files=["res://.godot/imported/4.png-352134ccf44954619410b58ec193bd16.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+9e79a46c63ece3d9c162204c0f9b020852f3f0f9	{"key":"make-fetch-happen:request-cache:https://registry.npmjs.org/find-up-simple/-/find-up-simple-1.0.1.tgz","integrity":"sha512-afd4O7zpqHeRyg4PfDQsXmlDe2PfdHtJt6Akt8jOWaApLOZk5JXs6VMR29lz03pRe9mpykrRCYIYxaJYcfpncQ==","time":1769878005321,"size":2645,"metadata":{"time":1769878004266,"url":"https://registry.npmjs.org/find-up-simple/-/find-up-simple-1.0.1.tgz","reqHeaders":{},"resHeaders":{"cache-control":"public, immutable, max-age=31557600","content-type":"application/octet-stream","date":"Sat, 31 Jan 2026 16:46:45 GMT","etag":"\"55b5a9c3ff0546bbd8dd70be6abfb692\"","last-modified":"Sat, 01 Mar 2025 09:15:34 GMT","vary":"Accept-Encoding"},"options":{"compress":true}}}
+7f44a57adebcd0fc1b4099dda

@@ -1,34 +1,27 @@
-[remap]
+<'xYz'>;  // 'aBxYz'
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://0hahw87sw1yb"
-path="res://.godot/imported/3dgifmaker63550_00078.jpg-19178c24da7085e519ffa772e4f6c620.ctex"
-metadata={
-"vram_texture": false
-}
+	type T5 = Uncapitalize<string>;  // string
+	type T6 = Uncapitalize<any>;  // any
+	type T7 = Uncapitalize<never>;  // never
+	type T8 = Uncapitalize<42>;  // Error, type 'number' does not satisfy the constraint 'string'
+	```
+	</details>
 
-[deps]
+You can find some examples in the [TypeScript docs](https://www.typescriptlang.org/docs/handbook/utility-types.html).
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00078.jpg"
-dest_files=["res://.godot/imported/3dgifmaker63550_00078.jpg-19178c24da7085e519ffa772e4f6c620.ctex"]
+## Maintainers
 
-[params]
+- [Sindre Sorhus](https://github.com/sindresorhus)
+- [Haozheng Li](https://github.com/Emiyaaaaa)
+- [Som Shekhar Mukherjee](https://github.com/som-sm)
+- [Jarek Radosz](https://github.com/CvX)
+- [Dimitri Benin](https://github.com/BendingBender)
+- [Pelle Wessman](https://github.com/voxpelli)
+- [Sébastien Mischler](https://github.com/skarab42)
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+## License
+
+- [MIT](license-mit)
+- [CC0-1.0](license-cc0)
+
+SPDX-License-Identifie

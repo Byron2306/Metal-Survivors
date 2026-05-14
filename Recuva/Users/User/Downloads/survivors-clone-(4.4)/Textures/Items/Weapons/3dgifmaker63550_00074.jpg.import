@@ -1,0 +1,29 @@
+// ## twig.compiler.js
+//
+// This file handles compiling templates into JS
+module.exports = function (Twig) {
+    /**
+     * Namespace for compilation.
+     */
+    Twig.compiler = {
+        module: {}
+    };
+
+    // Compile a Twig Template to output.
+    Twig.compiler.compile = function (template, options) {
+        // Get tokens
+        const tokens = JSON.stringify(template.tokens);
+        const {id} = template;
+        let output = null;
+
+        if (options.module) {
+            if (Twig.compiler.module[options.module] === undefined) {
+                throw new Twig.Error('Unable to find module type ' + options.module);
+            }
+
+            output = Twig.compiler.module[options.module](id, tokens, options.twig);
+        } else {
+            output = Twig.compiler.wrap(id, tokens);
+        }
+
+     

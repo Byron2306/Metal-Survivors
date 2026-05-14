@@ -1,101 +1,79 @@
-[gd_scene load_steps=12 format=3 uid="uid://bfxkh7fch8axf"]
+# File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-[ext_resource type="Script" uid="uid://dwjmsgpy2wjs1" path="res://Enemy/enemy.gd" id="1_r0rjb"]
-[ext_resource type="Texture2D" uid="uid://c62y4b2i0pgha" path="res://Textures/Enemy/indus3.png" id="2_r0rjb"]
-[ext_resource type="PackedScene" uid="uid://xy3cvpwdy828" path="res://Utility/hurt_box.tscn" id="3_ahyvm"]
-[ext_resource type="PackedScene" uid="uid://uhr6mtuisqm1" path="res://Utility/hit_box.tscn" id="4_2h72v"]
-[ext_resource type="AudioStream" uid="uid://bi7t7cjthnhhc" path="res://Audio/SoundEffect/enemy_hit.ogg" id="5_pjb7v"]
+from __future__ import annotations
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_enemy1"]
-radius = 3.0
-height = 12.0
+from typing_extensions import Literal
 
-[sub_resource type="Animation" id="Animation_reset"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [0]
-}
+import httpx
 
-[sub_resource type="Animation" id="Animation_walk"]
-resource_name = "walk"
-length = 0.6
-loop_mode = 1
-step = 0.1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
-"update": 1,
-"values": [0, 1, 2, 3, 4, 5]
-}
+from ... import _legacy_response
+from ...types import container_list_params, container_create_params
+from ..._types import Body, Omit, Query, Headers, NoneType, NotGiven, SequenceNotStr, omit, not_given
+from ..._utils import maybe_transform, async_maybe_transform
+from ..._compat import cached_property
+from ..._resource import SyncAPIResource, AsyncAPIResource
+from ..._response import to_streamed_response_wrapper, async_to_streamed_response_wrapper
+from .files.files import (
+    Files,
+    AsyncFiles,
+    FilesWithRawResponse,
+    AsyncFilesWithRawResponse,
+    FilesWithStreamingResponse,
+    AsyncFilesWithStreamingResponse,
+)
+from ...pagination import SyncCursorPage, AsyncCursorPage
+from ..._base_client import AsyncPaginator, make_request_options
+from ...types.container_list_response import ContainerListResponse
+from ...types.container_create_response import ContainerCreateResponse
+from ...types.container_retrieve_response import ContainerRetrieveResponse
 
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_enemy1"]
-_data = {
-&"RESET": SubResource("Animation_reset"),
-&"walk": SubResource("Animation_walk")
-}
+__all__ = ["Containers", "AsyncContainers"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
-size = Vector2(19, 26)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
-size = Vector2(12, 21)
+class Containers(SyncAPIResource):
+    @cached_property
+    def files(self) -> Files:
+        return Files(self._client)
 
-[node name="enemy3" type="CharacterBody2D"]
-collision_layer = 2
-motion_mode = 1
-script = ExtResource("1_r0rjb")
+    @cached_property
+    def with_raw_response(self) -> ContainersWithRawResponse:
+        """
+        This property can be used as a prefix for any HTTP method call to return
+        the raw response object instead of the parsed content.
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(10, -2)
-scale = Vector2(0.218119, 0.269962)
-texture = ExtResource("2_r0rjb")
-hframes = 6
+        For more information, see https://www.github.com/openai/openai-python#accessing-raw-response-data-eg-headers
+        """
+        return ContainersWithRawResponse(self)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 2)
-shape = SubResource("CapsuleShape2D_enemy1")
+    @cached_property
+    def with_streaming_response(self) -> ContainersWithStreamingResponse:
+        """
+        An alternative to `.with_raw_response` that doesn't eagerly read the response body.
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_enemy1")
-}
-autoplay = "walk"
+        For more information, see https://www.github.com/openai/openai-python#with_streaming_response
+        """
+        return ContainersWithStreamingResponse(self)
 
-[node name="HurtBox" parent="." instance=ExtResource("3_ahyvm")]
-collision_mask = 4
-HurtBoxType = 1
+    def create(
+        self,
+        *,
+        name: str,
+        expires_after: container_create_params.ExpiresAfter | Omit = omit,
+        file_ids: SequenceNotStr[str] | Omit = omit,
+        memory_limit: Literal["1g", "4g", "16g", "64g"] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> ContainerCreateResponse:
+        """
+        Create Container
 
-[node name="CollisionShape2D" parent="HurtBox" index="0"]
-position = Vector2(0.5, 3)
-shape = SubResource("RectangleShape2D_hurt")
+        Args:
+          name: Name of the container to create.
 
-[node name="HitBox" parent="." instance=ExtResource("4_2h72v")]
-collision_layer = 2
+          expires_after: Container expiration time in seconds relative to the 'anchor' time.
 
-[node name="CollisionShape2D" parent="HitBox" index="0"]
-position = Vector2(0, 3.5)
-shape = SubResource("RectangleShape2D_hit")
-
-[node name="snd_hit" type="AudioStreamPlayer2D" parent="."]
-stream = ExtResource("5_pjb7v")
-volume_db = -20.0
-
-[connection signal="hurt" from="HurtBox" to="." method="_on_hurt_box_hurt"]
-
-[editable path="HurtBox"]
-[editable path="HitBox"]
+          file_ids: IDs of files to copy 

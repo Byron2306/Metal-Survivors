@@ -1,0 +1,20 @@
+# Installation
+> `npm install --save @types/normalize-package-data`
+
+# Summary
+This package contains type definitions for normalize-package-data (https://github.com/npm/normalize-package-data#readme).
+
+# Details
+Files were exported from https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/normalize-package-data.
+## [index.d.ts](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/normalize-package-data/index.d.ts)
+````ts
+export = normalize;
+
+declare function normalize(data: normalize.Input, warn?: normalize.WarnFn, strict?: boolean): void;
+declare function normalize(data: normalize.Input, strict?: boolean): void;
+
+declare namespace normalize {
+    type WarnFn = (msg: string) => void;
+    interface Input {
+        [k: string]: any;
+    

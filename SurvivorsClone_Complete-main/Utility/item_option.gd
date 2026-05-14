@@ -1,32 +1,47 @@
-extends ColorRect
+# isBinaryFile
 
-@onready var lblName = $lbl_name
-@onready var lblDescription = $lbl_description
-@onready var lblLevel = $lbl_level
-@onready var itemIcon = $ColorRect/ItemIcon
+Detects if a file is binary in Node.js using ✨promises✨. Similar to [Perl's `-B` switch](http://stackoverflow.com/questions/899206/how-does-perl-know-a-file-is-binary), in that:
+- it reads the first few thousand bytes of a file
+- checks for a `null` byte; if it's found, it's binary
+- flags non-ASCII characters. After a certain number of "weird" characters, the file is flagged as binary
 
-var mouse_over = false
-var item = null
-@onready var player = get_tree().get_first_node_in_group("player")
+Much of the logic is pretty much ported from [ag](https://github.com/ggreer/the_silver_searcher).
 
-signal selected_upgrade(upgrade)
+Note: if the file doesn't exist or is a directory, an error is thrown.
 
-func _ready():
-	connect("selected_upgrade",Callable(player,"upgrade_character"))
-	if item == null:
-		item = "food"
-	lblName.text = UpgradeDb.UPGRADES[item]["displayname"]
-	lblDescription.text = UpgradeDb.UPGRADES[item]["details"]
-	lblLevel.text = UpgradeDb.UPGRADES[item]["level"]
-	itemIcon.texture = load(UpgradeDb.UPGRADES[item]["icon"])
-	
-func _input(event):
-	if event.is_action("click"):
-		if mouse_over:
-			emit_signal("selected_upgrade",item)
+## Installation
 
-func _on_mouse_entered():
-	mouse_over = true
+```
+npm install isbinaryfile
+```
 
-func _on_mouse_exited():
-	mouse_over = false
+## Usage
+
+Returns `Promise<boolean>` (or just `boolean` for `*Sync`). `true` if the file is binary, `false` otherwise.
+
+### isBinaryFile(filepath)
+
+* `filepath` -  a `string` indicating the path to the file.
+
+### isBinaryFile(bytes[, size])
+
+* `bytes` - a `Buffer` of the file's contents.
+* `size` - an optional `number` indicating the file size.
+
+### isBinaryFileSync(filepath)
+
+* `filepath` - a `string` indicating the path to the file.
+
+
+### isBinaryFileSync(bytes[, size])
+
+* `bytes` - a `Buffer` of the file's contents.
+* `size` - an optional `number` indicating the file size.
+
+### Examples
+
+Here's an arbitrary usage:
+
+```javascript
+const isBinaryFile = require("isbinaryfile").isBinaryFile;
+const 

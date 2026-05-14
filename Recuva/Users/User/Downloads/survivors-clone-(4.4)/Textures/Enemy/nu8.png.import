@@ -1,0 +1,29 @@
+export interface Options {
+	/**
+	Prettify the file paths in the stack:
+
+	`/Users/sindresorhus/dev/clean-stack/unicorn.js:2:15` → `~/dev/clean-stack/unicorn.js:2:15`
+
+	@default false
+	*/
+	readonly pretty?: boolean;
+
+	/**
+	Remove the given base path from stack trace file paths, effectively turning absolute paths into relative ones.
+
+	Example with `'/Users/sindresorhus/dev/clean-stack/'` as `basePath`:
+
+	`/Users/sindresorhus/dev/clean-stack/unicorn.js:2:15` → `unicorn.js:2:15`
+	*/
+	readonly basePath?: string;
+}
+
+/**
+Clean up error stack traces. Removes the mostly unhelpful internal Node.js entries.
+
+@param stack - The `stack` property of an `Error`.
+@returns The cleaned stack or `undefined` if the given `stack` is `undefined`.
+
+@example
+```
+import

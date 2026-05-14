@@ -1,24 +1,1 @@
-[remap]
-
-importer="wav"
-type="AudioStreamWAV"
-uid="uid://c0rqm130pjxdc"
-path="res://.godot/imported/Eluveitie ‚Äî Inis Mona [MIDIfind.com].WAV-e2be80668174f1406af9639084f362a6.sample"
-
-[deps]
-
-source_file="res://Audio/Music/Eluveitie ‚Äî Inis Mona [MIDIfind.com].WAV"
-dest_files=["res://.godot/imported/Eluveitie ‚Äî Inis Mona [MIDIfind.com].WAV-e2be80668174f1406af9639084f362a6.sample"]
-
-[params]
-
-force/8_bit=false
-force/mono=false
-force/max_rate=false
-force/max_rate_hz=44100
-edit/trim=false
-edit/normalize=false
-edit/loop_mode=0
-edit/loop_begin=0
-edit/loop_end=-1
-compress/mode=2
+0.46-py313haa95532_0\Lib\site-packages\botocore\data\marketplace-deployment\2023-01-25\paginators-1.jsonÅÇ	ÆC:\Users\User\anaconda\pkgs\botocore-1.40.46-py313haa95532_0\Lib\site-packages\botocore\data\marketplace-deployment\2023-01-25ÆÆ‡=ä5lw‹	Æ-Æapplication/jsonÆ,Æ]ùûÊ?WÏ‡FÚ∂TÁ∆ùE4Æ\*mÆS@@w!=ÆQendpoint-rule-set-1.json!=ÆMendpoint-rule-set-1.jsonÆ?.jsonÅÇ5Æ<endpoint-rule-set-1 (C:\Users\User\anaconda\pkgs\botocore-1.40.46-py313haa95532_0\Lib\site-packages\botocore\data\marketplac

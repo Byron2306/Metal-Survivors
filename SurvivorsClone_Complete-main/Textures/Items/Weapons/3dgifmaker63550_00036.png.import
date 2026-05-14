@@ -1,34 +1,29 @@
-[remap]
+import assignValue from './_assignValue.js';
+import castPath from './_castPath.js';
+import isIndex from './_isIndex.js';
+import isObject from './isObject.js';
+import toKey from './_toKey.js';
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://c8e7a0uu5mo8p"
-path="res://.godot/imported/3dgifmaker63550_00036.png-bb2b5002411822f479e83d9282ba019a.ctex"
-metadata={
-"vram_texture": false
-}
+/**
+ * The base implementation of `_.set`.
+ *
+ * @private
+ * @param {Object} object The object to modify.
+ * @param {Array|string} path The path of the property to set.
+ * @param {*} value The value to set.
+ * @param {Function} [customizer] The function to customize path creation.
+ * @returns {Object} Returns `object`.
+ */
+function baseSet(object, path, value, customizer) {
+  if (!isObject(object)) {
+    return object;
+  }
+  path = castPath(path, object);
 
-[deps]
+  var index = -1,
+      length = path.length,
+      lastIndex = length - 1,
+      nested = object;
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00036.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00036.png-bb2b5002411822f479e83d9282ba019a.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+  while (nested != null && ++index < length) {
+    var key = toKey

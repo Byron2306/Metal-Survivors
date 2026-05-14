@@ -1,34 +1,29 @@
-[remap]
-
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://bt65vosgqu0ow"
-path="res://.godot/imported/3dgifmaker63550_00051.jpg-ff8b30e4ff38b75fa9926470ed4ff89f.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00051.jpg"
-dest_files=["res://.godot/imported/3dgifmaker63550_00051.jpg-ff8b30e4ff38b75fa9926470ed4ff89f.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+,
+    smiley: '☺',
+    mustache: '┌─┐',
+    star: '✶',
+    play: '►',
+    nodejs: '♦',
+    oneSeventh: '1/7',
+    oneNinth: '1/9',
+    oneTenth: '1/10',
+};
+export const mainSymbols = {
+    ...common,
+    ...specialMainSymbols,
+};
+export const fallbackSymbols = {
+    ...common,
+    ...specialFallbackSymbols,
+};
+const shouldUseMain = isUnicodeSupported();
+const figures = shouldUseMain
+    ? mainSymbols
+    : fallbackSymbols;
+export default figures;
+const replacements = Object.entries(specialMainSymbols);
+// On terminals which do not support Unicode symbols, substitute them to other symbols
+export const replaceSymbols = (string, { useFallback = !shouldUseMain } = {}) => {
+    if (useFallback) {
+        for (const [key, mainSymbol] of replacements) {
+            const fallbackSymbol = fallbackSymbol

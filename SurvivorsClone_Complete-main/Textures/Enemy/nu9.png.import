@@ -1,34 +1,24 @@
-[remap]
+/**
+Create an error from multiple errors.
+*/
+export default class AggregateError<T extends Error = Error> extends Error {
+	readonly name: 'AggregateError';
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dxedgpe4cip1h"
-path="res://.godot/imported/nu9.png-49dfdfb5db50549398d133a7005b421a.ctex"
-metadata={
-"vram_texture": false
-}
+	readonly errors: readonly [T];
 
-[deps]
+	/**
+	@param errors - If a string, a new `Error` is created with the string as the error message. If a non-Error object, a new `Error` is created with all properties from the object copied over.
 
-source_file="res://Textures/Enemy/nu9.png"
-dest_files=["res://.godot/imported/nu9.png-49dfdfb5db50549398d133a7005b421a.ctex"]
+	@example
+	```
+	import AggregateError from 'aggregate-error';
 
-[params]
+	const error = new AggregateError([new Error('foo'), 'bar', {message: 'baz'}]);
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+	throw error;
+
+	// AggregateError:
+	//	Error: foo
+	//		at Object.<anonymous> (/Users/sindresorhus/dev/aggregate-error/example.js:3:33)
+	//	Error: bar
+	//		at Object.<anonymous> (/Users/sindresorhus/dev/aggregate-error/example.js

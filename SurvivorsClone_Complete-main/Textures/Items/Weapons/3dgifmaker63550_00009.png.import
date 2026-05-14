@@ -1,34 +1,19 @@
-[remap]
-
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://c3yrv826ncxjg"
-path="res://.godot/imported/3dgifmaker63550_00009.png-155a8a16bbb4f56e67f0307761496191.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00009.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00009.png-155a8a16bbb4f56e67f0307761496191.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+code: 'editions-autoloader-engine-unsupported',
+        });
+    if (range === true)
+        return true;
+    // original range
+    try {
+        if (matchRange(version, range))
+            return true;
+    }
+    catch (error) {
+        throw detailedError({
+            message: `The range [${range}] was invalid, something is wrong with the Editions definition.`,
+            code: 'editions-autoloader-invalid-range',
+            level: 'fatal',
+        }, error);
+    }
+    // broadened range
+    // https://github.com/bevry/editions/blob/master/HISTORY.md#v210-2018-november-15
+    // If none of the editions for a package match the current node version, editions will try to find a compatible package by converting strict version ranges likes 4 || 6 || 8 || 10 to looser ones like >=4, and if that fails, then it wi

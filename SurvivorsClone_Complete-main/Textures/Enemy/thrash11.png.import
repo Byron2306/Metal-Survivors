@@ -1,34 +1,18 @@
-[remap]
+import type {If} from './if.d.ts';
+import type {CollapseRestElement} from './internal/array.d.ts';
+import type {ApplyDefaultOptions} from './internal/object.d.ts';
+import type {IfNotAnyOrNever, Not} from './internal/type.d.ts';
+import type {IsAny} from './is-any.d.ts';
+import type {IsNever} from './is-never.d.ts';
+import type {Or} from './or.d.ts';
+import type {UnknownArray} from './unknown-array.d.ts';
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dr4dvrkqj8q7y"
-path="res://.godot/imported/thrash11.png-d3c1a56c5fb626f9ed939466a920624b.ctex"
-metadata={
-"vram_texture": false
-}
+/**
+@see {@link AllExtend}
+*/
+export type AllExtendOptions = {
+	/**
+	Consider `never` elements to match the target type only if the target type itself is `never` (or `any`).
 
-[deps]
-
-source_file="res://Textures/Enemy/thrash11.png"
-dest_files=["res://.godot/imported/thrash11.png-d3c1a56c5fb626f9ed939466a920624b.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+	- When set to `true` (default), `never` is _not_ treated as a bottom type, instead, it is treated as a type that matches only itself (or `any`).
+	- When set to `false`, `never` is treated a

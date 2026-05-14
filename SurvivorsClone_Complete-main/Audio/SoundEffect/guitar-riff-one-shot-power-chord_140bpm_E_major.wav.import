@@ -1,24 +1,5 @@
-[remap]
-
-importer="wav"
-type="AudioStreamWAV"
-uid="uid://by1kx1aq52xpe"
-path="res://.godot/imported/guitar-riff-one-shot-power-chord_140bpm_E_major.wav-9d67b767e5658d59a62e0da435607fd2.sample"
-
-[deps]
-
-source_file="res://Audio/SoundEffect/guitar-riff-one-shot-power-chord_140bpm_E_major.wav"
-dest_files=["res://.godot/imported/guitar-riff-one-shot-power-chord_140bpm_E_major.wav-9d67b767e5658d59a62e0da435607fd2.sample"]
-
-[params]
-
-force/8_bit=false
-force/mono=false
-force/max_rate=false
-force/max_rate_hz=44100
-edit/trim=false
-edit/normalize=false
-edit/loop_mode=0
-edit/loop_begin=0
-edit/loop_end=-1
-compress/mode=0
+2026-01-31T16:10:08.356533+02:00 0x00006140 <INFO> SingleThreadedWorkerWin: Waiting for Work on worker thread: TelemetryServiceWorker
+2026-01-31T16:10:08.672184+02:00 0x00002690 <INFO> TelemetryService: Sampling rules from previous session recovered
+2026-01-31T16:10:08.758206+02:00 0x00002690 <INFO> TelemetryService: InitOfficeDiagnosticLevel to OfficeDiagnosticLevel::Unset
+2026-01-31T16:10:08.758206+02:00 0x00002690 <INFO> BackgroundTaskBase: Registering msteamsupdate.exe as bgtask com server for task: TeamsTfwEcsTask
+2026-01-31T16:10:08.852049+02:00 0x00003fac <INFO> EcsBackgroundTask: Starting ecs backg

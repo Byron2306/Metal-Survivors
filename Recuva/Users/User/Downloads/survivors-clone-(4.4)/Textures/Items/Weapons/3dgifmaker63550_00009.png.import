@@ -1,0 +1,19 @@
+code: 'editions-autoloader-engine-unsupported',
+        });
+    if (range === true)
+        return true;
+    // original range
+    try {
+        if (matchRange(version, range))
+            return true;
+    }
+    catch (error) {
+        throw detailedError({
+            message: `The range [${range}] was invalid, something is wrong with the Editions definition.`,
+            code: 'editions-autoloader-invalid-range',
+            level: 'fatal',
+        }, error);
+    }
+    // broadened range
+    // https://github.com/bevry/editions/blob/master/HISTORY.md#v210-2018-november-15
+    // If none of the editions for a package match the current node version, editions will try to find a compatible package by converting strict version ranges likes 4 || 6 || 8 || 10 to looser ones like >=4, and if that fails, then it wi

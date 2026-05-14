@@ -1,34 +1,40 @@
-[remap]
+declare namespace npmRunPath {
+	interface RunPathOptions {
+		/**
+		Working directory.
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://cxnjy7q1kq1l6"
-path="res://.godot/imported/3dgifmaker63550_00051.png-a8737ee5dd409e4518f64028223cb4d3.ctex"
-metadata={
-"vram_texture": false
-}
+		@default process.cwd()
+		*/
+		readonly cwd?: string;
 
-[deps]
+		/**
+		PATH to be appended. Default: [`PATH`](https://github.com/sindresorhus/path-key).
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00051.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00051.png-a8737ee5dd409e4518f64028223cb4d3.ctex"]
+		Set it to an empty string to exclude the default PATH.
+		*/
+		readonly path?: string;
 
-[params]
+		/**
+		Path to the Node.js executable to use in child processes if that is different from the current one. Its directory is pushed to the front of PATH.
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+		This can be either an absolute path or a path relative to the `cwd` option.
+
+		@default process.execPath
+		*/
+		readonly execPath?: string;
+	}
+
+	interface ProcessEnv {
+		[key: string]: string | undefined;
+	}
+
+	interface EnvOptions {
+		/**
+		Working directory.
+
+		@default process.cwd()
+		*/
+		readonly cwd?: string;
+
+		/**
+		Accepts an obje

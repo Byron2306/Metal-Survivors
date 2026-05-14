@@ -1,0 +1,22 @@
+export type Options = {
+	/**
+	Store the config at `$CONFIG/package-name/config.json` instead of the default `$CONFIG/configstore/package-name.json`.
+
+	This is not recommended as you might end up conflicting with other tools, rendering the "without having to think" idea moot.
+
+	@default false
+	*/
+	readonly globalConfigPath?: boolean;
+
+	/**
+	Set the path of the config file. Overrides the `packageName` and `globalConfigPath` options.
+
+	**Please don't use this option unless absolutely necessary and you know what you're doing.**
+	*/
+	readonly configPath?: string;
+
+	/**
+	Clear the config file if it contains invalid JSON. If set to `false`, a `SyntaxError` will be thrown instead of clearing the file. This allows you to recover corrupted config files manually.
+
+	@default true
+	*/

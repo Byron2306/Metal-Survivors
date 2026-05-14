@@ -1,34 +1,24 @@
-[remap]
+ true if the given `string` contains the given pattern. Similar to [.isMatch](#isMatch) but the pattern can match any part of the string.
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dedxu2sak46t5"
-path="res://.godot/imported/3dgifmaker63550_00029.png-84a3da7ba696948b1ddac4d8e695ef18.ctex"
-metadata={
-"vram_texture": false
-}
+**Params**
 
-[deps]
+* `str` **{String}**: The string to match.
+* `patterns` **{String|Array}**: Glob pattern to use for matching.
+* `options` **{Object}**: See available [options](#options) for changing how matches are performed
+* `returns` **{Boolean}**: Returns true if any of the patterns matches any part of `str`.
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00029.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00029.png-84a3da7ba696948b1ddac4d8e695ef18.ctex"]
+**Example**
 
-[params]
+```js
+var mm = require('micromatch');
+// mm.contains(string, pattern[, options]);
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+console.log(mm.contains('aa/bb/cc', '*b'));
+//=> true
+console.log(mm.contains('aa/bb/cc', '*d'));
+//=> false
+```
+
+### [.matchKeys](index.js#L235)
+
+Filter the keys of the given object with the given `glob` pattern and `options`. Does not attempt to match nested keys. If you

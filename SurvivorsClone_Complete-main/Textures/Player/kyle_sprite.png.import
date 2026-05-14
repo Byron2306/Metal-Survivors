@@ -1,34 +1,28 @@
-[remap]
+const maxDistance = 3;
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://csu23p2l1ujq2"
-path="res://.godot/imported/kyle_sprite.png-6ba2fbb81ce4183b3a7daff3852fd080.ctex"
-metadata={
-"vram_texture": false
-}
+function editDistance(a, b) {
+  // https://en.wikipedia.org/wiki/Damerau–Levenshtein_distance
+  // Calculating optimal string alignment distance, no substring is edited more than once.
+  // (Simple implementation.)
 
-[deps]
+  // Quick early exit, return worst case.
+  if (Math.abs(a.length - b.length) > maxDistance)
+    return Math.max(a.length, b.length);
 
-source_file="res://Textures/Player/kyle_sprite.png"
-dest_files=["res://.godot/imported/kyle_sprite.png-6ba2fbb81ce4183b3a7daff3852fd080.ctex"]
+  // distance between prefix substrings of a and b
+  const d = [];
 
-[params]
+  // pure deletions turn a into empty string
+  for (let i = 0; i <= a.length; i++) {
+    d[i] = [i];
+  }
+  // pure insertions turn empty string into b
+  for (let j = 0; j <= b.length; j++) {
+    d[0][j] = j;
+  }
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+  // fill matrix
+  for (let j = 1; j <= b.length; j++) {
+    for (let i = 1; i <= a.length; i++) {
+      let cost = 1;
+      

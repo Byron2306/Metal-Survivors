@@ -1,0 +1,23 @@
+${spec}`);
+                },
+            };
+        });
+    }
+}
+let defaultRepository = new FlyRepository(defaultConfig);
+export const resetConfig = () => {
+    Object.assign(defaultConfig, { repositoryPath: DEFAULT_REPOSITORY_PATH, arboristConfig: undefined });
+    defaultRepository = new FlyRepository(defaultConfig);
+};
+export const defineConfig = (config) => {
+    if (config.repositoryPath) {
+        defaultConfig.repositoryPath = config.repositoryPath;
+    }
+    if (config.arboristConfig) {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        defaultConfig.arboristConfig = config.arboristConfig;
+    }
+    defaultRepository = new FlyRepository(defaultConfig);
+};
+export const getConfig = () => ({ ...defaultConfig });
+export const getDefaultRepository = () => defaultRepository

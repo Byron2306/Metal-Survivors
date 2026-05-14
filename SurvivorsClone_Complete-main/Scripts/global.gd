@@ -1,18 +1,40 @@
-extends Node
+'use strict'
 
-# Default to Axel’s gameplay sprite
-var selected_character = "res://Textures/Player/axel_sprite.png"
+var licenses = []
+  .concat(require('spdx-license-ids'))
+  .concat(require('spdx-license-ids/deprecated'))
+var exceptions = require('spdx-exceptions')
 
-# Add Xavier’s sprite to the roster
-var valid_characters = [
-	"res://Textures/Player/axel_sprite.png",
-	"res://Textures/Player/lucias_sprite.png",
-	"res://Textures/Player/brutus_sprite.png",
-	"res://Textures/Player/aiden_sprite.png",
-	"res://Textures/Player/doug_sprite.png",
-	"res://Textures/Player/jesse_sprite.png",
-	"res://Textures/Player/malcolm_sprite.png",
-	"res://Textures/Player/xavier_sprite.png",
-	"res://Textures/Player/stryker_sprite.png",
-	"res://Textures/Player/kyle_sprite.png"
-]
+module.exports = function (source) {
+  var index = 0
+
+  function hasMore () {
+    return index < source.length
+  }
+
+  // `value` can be a regexp or a string.
+  // If it is recognized, the matching source string is returned and
+  // the index is incremented. Otherwise `undefined` is returned.
+  function read (value) {
+    if (value instanceof RegExp) {
+      var chars = source.slice(index)
+      var match = chars.match(value)
+      if (match) {
+        index += match[0].length
+        return match[0]
+      }
+    } else {
+      if (source.indexOf(value, index) === index) {
+        index += value.length
+        return value
+      }
+    }
+  }
+
+  function skipWhitespace () {
+    read(/[ ]*/)
+  }
+
+  function operator () {
+    var string
+    var possibilities = ['WITH', 'AND', 

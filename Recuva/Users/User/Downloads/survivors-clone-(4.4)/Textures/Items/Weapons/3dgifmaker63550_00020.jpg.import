@@ -1,0 +1,23 @@
+    workspaceRoot,
+            packageManagerField,
+        };
+    }
+    return undefined;
+};
+export const detectPackageStructure = async ({ cwd = process.cwd() }) => {
+    const packageJsonFile = join(cwd, 'package.json');
+    const hasPackageJson = await isFile(join(packageJsonFile));
+    let packageManagerField;
+    if (hasPackageJson) {
+        const packageJson = await getPackageJson(packageJsonFile);
+        packageManagerField = getPackageManagerField(packageJson);
+        const lockFile = await findLockFile(cwd);
+        if (lockFile) {
+            return {
+                lockFile,
+                compatiblePackageManager: [lockFile],
+                packageManagerField,
+            };
+        }
+        const detectWorkspace = await checkWorkspaceRoot(cwd, packageJson);
+        if (detectWorkspace.is

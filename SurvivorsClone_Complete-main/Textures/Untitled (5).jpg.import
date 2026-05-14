@@ -1,34 +1,3 @@
-[remap]
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://uc4l511rq3yc"
-path="res://.godot/imported/Untitled (5).jpg-c6eb437eb7ce150d0c28ec89195184d3.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/Untitled (5).jpg"
-dest_files=["res://.godot/imported/Untitled (5).jpg-c6eb437eb7ce150d0c28ec89195184d3.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+397000ebf0e7eba830a9abe7bfaf4b4540c12f41	{"key":"make-fetch-happen:request-cache:https://registry.npmjs.org/unicorn-magic/-/unicorn-magic-0.3.0.tgz","integrity":"sha512-+QBBXBCvifc56fsbuxZQ6Sic3wqqc3WWaqxs58gvJrcOuN83HGTCwz3oS5phzU9LthRNE9VrJCFCLUgHeeFnfA==","time":1769878005417,"size":3098,"metadata":{"time":1769878004262,"url":"https://registry.npmjs.org/unicorn-magic/-/unicorn-magic-0.3.0.tgz","reqHeaders":{},"resHeaders":{"cache-control":"public, immutable, max-age=31557600","content-type":"application/octet-stream","date":"Sat, 31 Jan 2026 16:46:45 GMT","etag":"\"183042835171112b471f49bcc24e0f54\"","last-modified":"Thu, 25 Jul 2024 16:24:36 GMT","vary":"Accept-Encoding"},"options":{"compress":true}}}
+688e1b8b4f22ed481f6edbba38533c85611841f8	{"key":"make-fetch-ha

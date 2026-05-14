@@ -1,0 +1,23 @@
+import { createPrompt, useMemo, useState, useKeypress, usePrefix, isEnterKey, makeTheme, Separator, } from '@inquirer/core';
+import colors from 'yoctocolors-cjs';
+function normalizeChoices(choices) {
+    return choices.map((choice) => {
+        if (Separator.isSeparator(choice)) {
+            return choice;
+        }
+        const name = 'name' in choice ? choice.name : String(choice.value);
+        const value = 'value' in choice ? choice.value : name;
+        return {
+            value: value,
+            name,
+            key: choice.key.toLowerCase(),
+        };
+    });
+}
+const helpChoice = {
+    key: 'h',
+    name: 'Help, list all options',
+    value: undefined,
+};
+export default createPrompt((config, done) => {
+    const { default: defaultKey = 'h' } = config;

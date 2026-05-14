@@ -1,0 +1,24 @@
+#!/bin/bash
+# OpenClaw Integration for LuciferOS
+
+echo "[+] Installing OpenClaw..."
+cd /opt
+git clone https://github.com/openclaw/openclaw.git
+
+cd openclaw
+pip3 install -r requirements.txt
+
+# Create wrapper for LILITH integration
+cat > /opt/openclaw/lilith_bridge.py << 'OPENCLAW_BRIDGE'
+#!/usr/bin/env python3
+import openclaw
+import requests
+import json
+
+class LILITHOpenClawBridge:
+    def __init__(self):
+        self.oc = openclaw.OpenClaw()
+        self.hf_token = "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"
+    
+    def analyze_with_lilith(self, target, attack_type):
+        '''Get LIL

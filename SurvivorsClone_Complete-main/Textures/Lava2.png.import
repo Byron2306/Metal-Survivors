@@ -1,34 +1,22 @@
-[remap]
-
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://ddvjn7c52h2lm"
-path="res://.godot/imported/Lava2.png-6bb40bdeb0d8eb9eaa0d7fd93eefda5a.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/Lava2.png"
-dest_files=["res://.godot/imported/Lava2.png-6bb40bdeb0d8eb9eaa0d7fd93eefda5a.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+/**
+ * The `node:crypto` module provides cryptographic functionality that includes a
+ * set of wrappers for OpenSSL's hash, HMAC, cipher, decipher, sign, and verify
+ * functions.
+ *
+ * ```js
+ * const { createHmac } = await import('node:crypto');
+ *
+ * const secret = 'abcdefg';
+ * const hash = createHmac('sha256', secret)
+ *                .update('I love cupcakes')
+ *                .digest('hex');
+ * console.log(hash);
+ * // Prints:
+ * //   c0fa1bc00531bd78ef38c628449c5102aeabd49b5dc3a2a516ea6ea959d6658e
+ * ```
+ * @see [source](https://github.com/nodejs/node/blob/v25.x/lib/crypto.js)
+ */
+declare module "node:crypto" {
+    import { NonSharedBuffer } from "node:buffer";
+    import * as stream from "node:stream";
+    import { PeerCertificate } from "

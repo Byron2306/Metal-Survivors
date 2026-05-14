@@ -1,34 +1,39 @@
-[remap]
+type CommonOptions = {
+	/**
+	Working directory.
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://c43tgxju4mbam"
-path="res://.godot/imported/3dgifmaker63550_00040.png-7eec50ae79d98d07394432d4cf79d4ae.ctex"
-metadata={
-"vram_texture": false
-}
+	@default process.cwd()
+	*/
+	readonly cwd?: string | URL;
 
-[deps]
+	/**
+	The path to the current Node.js executable.
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00040.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00040.png-7eec50ae79d98d07394432d4cf79d4ae.ctex"]
+	This can be either an absolute path or a path relative to the `cwd` option.
 
-[params]
+	@default [process.execPath](https://nodejs.org/api/process.html#processexecpath)
+	*/
+	readonly execPath?: string | URL;
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+	/**
+	Whether to push the current Node.js executable's directory (`execPath` option) to the front of PATH.
+
+	@default true
+	*/
+	readonly addExecPath?: boolean;
+
+	/**
+	Whether to push the locally installed binaries' directory to the front of PATH.
+
+	@default true
+	*/
+	readonly preferLocal?: boolean;
+};
+
+export type RunPathOptions = CommonOptions & {
+	/**
+	PATH to be appended.
+
+	Set it to an empty string to exclude the default PATH.
+
+	@default [`PATH`](https:

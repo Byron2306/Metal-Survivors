@@ -1,34 +1,45 @@
-[remap]
+# mem [![Build Status](https://travis-ci.org/sindresorhus/mem.svg?branch=master)](https://travis-ci.org/sindresorhus/mem)
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dtsaujbvcio6a"
-path="res://.godot/imported/3dgifmaker63550_00060.png-78fa309d11ddc6f9b54056deedc92537.ctex"
-metadata={
-"vram_texture": false
-}
+> [Memoize](https://en.wikipedia.org/wiki/Memoization) functions - An optimization used to speed up consecutive function calls by caching the result of calls with identical input
 
-[deps]
+Memory is automatically released when an item expires.
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00060.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00060.png-78fa309d11ddc6f9b54056deedc92537.ctex"]
 
-[params]
+## Install
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+```
+$ npm install mem
+```
+
+
+## Usage
+
+```js
+const mem = require('mem');
+
+let i = 0;
+const counter = () => ++i;
+const memoized = mem(counter);
+
+memoized('foo');
+//=> 1
+
+// Cached as it's the same arguments
+memoized('foo');
+//=> 1
+
+// Not cached anymore as the arguments changed
+memoized('bar');
+//=> 2
+
+memoized('bar');
+//=> 2
+```
+
+##### Works fine with promise returning functions
+
+```js
+const mem = require('mem');
+
+let i = 0;
+const counter = asyn

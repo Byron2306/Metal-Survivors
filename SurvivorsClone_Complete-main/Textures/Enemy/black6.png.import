@@ -1,34 +1,19 @@
-[remap]
+## @npmcli/agent
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://oy6erpnqf20r"
-path="res://.godot/imported/black6.png-ae684bbc77d2eae4b9d6121fe8c30df9.ctex"
-metadata={
-"vram_texture": false
-}
+A pair of Agent implementations for nodejs that provide consistent keep-alives, granular timeouts, dns caching, and proxy support.
 
-[deps]
+### Usage
 
-source_file="res://Textures/Enemy/black6.png"
-dest_files=["res://.godot/imported/black6.png-ae684bbc77d2eae4b9d6121fe8c30df9.ctex"]
+```js
+const { getAgent, HttpAgent } = require('@npmcli/agent')
+const fetch = require('minipass-fetch')
 
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+const main = async () => {
+    // if you know what agent you need, you can create one directly
+    const agent = new HttpAgent(agentOptions)
+    // or you can use the getAgent helper, it will determine and create an Agent
+    // instance for you as well as reuse that agent for new requests as appropriate
+    const agent = getAgent('https://registry.npmjs.org/npm', agentOptions)
+    // minipass-fetch is just an example, this will work for any http client that
+    // supports node's Agents
+    cons

@@ -1,34 +1,35 @@
-[remap]
+'use strict';
+const mimicFn = require('mimic-fn');
+const isPromise = require('p-is-promise');
+const mapAgeCleaner = require('map-age-cleaner');
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://cvx78vfu7e1ht"
-path="res://.godot/imported/power7.png-e6ac7743687483ad9067ae26c5ca20f5.ctex"
-metadata={
-"vram_texture": false
-}
+const cacheStore = new WeakMap();
 
-[deps]
+const defaultCacheKey = (...arguments_) => {
+	if (arguments_.length === 0) {
+		return '__defaultKey';
+	}
 
-source_file="res://Textures/Enemy/power7.png"
-dest_files=["res://.godot/imported/power7.png-e6ac7743687483ad9067ae26c5ca20f5.ctex"]
+	if (arguments_.length === 1) {
+		const [firstArgument] = arguments_;
+		const isObject = typeof firstArgument === 'object' && firstArgument !== null;
+		const isPrimitive = !isObject;
+		if (isPrimitive) {
+			return firstArgument;
+		}
+	}
 
-[params]
+	return JSON.stringify(arguments_);
+};
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+const mem = (fn, {
+	cacheKey = defaultCacheKey,
+	cache = new Map(),
+	cachePromiseRejection = true,
+	maxAge
+} = {}) => {
+	if (typeof maxAge === 'number') {
+		mapAgeCleaner(cache);
+	}
+
+	const memoized = fun

@@ -500,9 +500,9 @@ func _input(event: InputEvent) -> void:
     if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
         if event.is_pressed() and not event.is_echo():
             _transition_to_level()
-            # Accept the event to prevent it from propagating
-            if tree:
-                tree.set_input_as_handled()
+            # Mark the event handled to prevent propagation (guard method existence)
+            if event and typeof(event) == TYPE_OBJECT and event.has_method("set_handled"):
+                event.set_handled()
 
 func _transition_to_level() -> void:
     set_process(false)

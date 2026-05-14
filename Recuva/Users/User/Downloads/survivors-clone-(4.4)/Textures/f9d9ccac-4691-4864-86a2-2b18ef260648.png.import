@@ -1,0 +1,23 @@
+# treeverse
+
+Walk any kind of tree structure depth- or breadth-first. Supports promises
+and advanced map-reduce operations with a very small API.
+
+Treeverse does not care what kind of tree it is, it will traverse it for
+you just fine.  It does the right thing with functions that return
+Promises, and returns a non-Promise value if your functions don't return
+Promises.
+
+Rather than imposing a specific structure, like requiring you to have child
+nodes stored in a `children` array, it calls the supplied `getChildren()`
+function, so the children can be anywhere (or not even exist yet!)  This
+makes it suitable for _creating_ an optimized tree from a set of dependency
+manifests, for example.
+
+## USAGE
+
+```js
+const {depth, breadth} = require('treeverse')
+
+// depth-first traversal
+// returns a promise if any visit/leave function returns a promise

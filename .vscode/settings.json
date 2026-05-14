@@ -1,0 +1,11 @@
+{
+    "serverpulse.ai.enabled": true,
+    "serverpulse.ai.optInShown": true,
+    "DockerRun.DisableDockerrc": true,
+    "git.ignoreLimitWarning": true,
+    "cmake.sourceDirectory": "C:/Users/User/Documents/GitHub/Metal-Survivors/GodotPckTool",
+    "security.workspace.trust.startInRestrictedMode": true,
+    "window.openFilesInNewWindow": "off",
+    "window.openWithoutArgumentsInNewWindow": "off",
+    "window.restoreWindows": "none"
+}

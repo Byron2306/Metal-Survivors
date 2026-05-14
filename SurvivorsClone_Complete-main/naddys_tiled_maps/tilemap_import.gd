@@ -1,63 +1,47 @@
-@tool
-extends EditorImportPlugin
+/**
+ * A wrapper around a third-party child process worker pool implementation.
+ * Used by {@link module:buffered-runner}.
+ * @private
+ * @module buffered-worker-pool
+ */
 
-enum Presets { DEFAULT, PIXEL_ART }
+'use strict';
 
-func _get_importer_name():
-	return "naddys.tiled_tilemap"
-	
-func _get_visible_name():
-	return "Naddys Tiled Tilemap"
+/**
+ * @typedef {import('workerpool').WorkerPoolOptions} WorkerPoolOptions
+ * @typedef {import('../types.d.ts').MochaOptions} MochaOptions
+ * @typedef {import('../types.d.ts').SerializedWorkerResult} SerializedWorkerResult
+ */
 
-func _get_recognized_extensions():
-	return ["tmx"]
+const serializeJavascript = require('serialize-javascript');
+const workerpool = require('workerpool');
+const {deserialize} = require('./serializer');
+const debug = require('debug')('mocha:parallel:buffered-worker-pool');
+const {createInvalidArgumentTypeError} = require('../errors');
 
-func _get_save_extension():
-	return "scn"
+const WORKER_PATH = require.resolve('./worker.js');
 
-func _get_resource_type():
-	return "PackedScene"
+/**
+ * A mapping of Mocha `Options` objects to serialized values.
+ *
+ * This is helpful because we tend to same the same options over and over
+ * over IPC.
+ * @type {WeakMap<MochaOptions,string>}
+ */
+let optionsCache = new WeakMap();
 
-func _get_priority():
-	return 1
+/**
+ * These options are passed into the [workerpool](https://npm.im/workerpool) module.
+ * @type {Partial<WorkerPoolOptions>}
+ */
+const WORKER_POOL_DEFAULT_OPTS = {
+  // use child processes, not worker threads!
+  workerType: 'process',
+  // ensure the same flags sent to `node` for this `mocha` invocation are passed
+  // along to children
+  forkOpts: {execArgv: process.execArgv},
+  maxWorkers: workerpool.cpus - 1
+};
 
-func _get_preset_count():
-	return Presets.size()
-
-func _get_preset_name(preset_index):
-	match preset_index:
-		Presets.DEFAULT: return "Default"
-		Presets.PIXEL_ART: return "PixelArt"
-		_: return "Unknown"
-
-func _get_import_options(path, preset_index):
-	match preset_index:
-		Presets.DEFAULT:
-			return []
-		Presets.PIXEL_ART:
-			return []
-		_:
-			return []
-
-func _get_import_order():
-	return 99
-
-func _get_option_visibility(path, option_name, options):
-	return true
-
-func _import(source_file, save_path, options, platform_variants, gen_files):
-	#print("import tilemap")
-	#print(source_file)
-	if !FileAccess.file_exists(source_file):
-		return "No File found"
-	
-	var tilemap_creator = load("res://addons/naddys_tiled_maps/tilemap_creator.gd").new()
-	var tilemap = tilemap_creator.create_from_file(source_file)
-	if typeof(tilemap) != TYPE_OBJECT:
-		# Error happened
-		#print(tilemap)
-		return tilemap
-	#print (tilemap)
-	var packed_scene = PackedScene.new()
-	packed_scene.pack(tilemap)
-	return ResourceSaver.save(packed_scene, "%s.%s" % [save_path, _get_save_extension()])
+/**
+ * A wrapper around a t

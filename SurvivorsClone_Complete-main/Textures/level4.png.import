@@ -1,34 +1,26 @@
-[remap]
+'use strict';
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://br0osv70ignif"
-path="res://.godot/imported/level4.png-eae3c37afbc1cfe28de26153c313ad05.ctex"
-metadata={
-"vram_texture": false
-}
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
 
-[deps]
+var _applyEach = require('./internal/applyEach.js');
 
-source_file="res://Textures/level4.png"
-dest_files=["res://.godot/imported/level4.png-eae3c37afbc1cfe28de26153c313ad05.ctex"]
+var _applyEach2 = _interopRequireDefault(_applyEach);
 
-[params]
+var _mapSeries = require('./mapSeries.js');
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+var _mapSeries2 = _interopRequireDefault(_mapSeries);
+
+function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+/**
+ * The same as [`applyEach`]{@link module:ControlFlow.applyEach} but runs only a single async operation at a time.
+ *
+ * @name applyEachSeries
+ * @static
+ * @memberOf module:ControlFlow
+ * @method
+ * @see [async.applyEach]{@link module:ControlFlow.applyEach}
+ * @category Control Flow
+ * @param {Array|Iterable|AsyncIterable|Object} fns - A collection of {@link AsyncF

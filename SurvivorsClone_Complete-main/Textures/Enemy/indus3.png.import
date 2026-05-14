@@ -1,34 +1,42 @@
-[remap]
+# Change Log
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://c62y4b2i0pgha"
-path="res://.godot/imported/indus3.png-1c4efe0a0cd6df1bc0124845554db7ed.ctex"
-metadata={
-"vram_texture": false
-}
+All notable changes will be documented in this file.
 
-[deps]
+## [5.1.1] - 2026-01-15
 
-source_file="res://Textures/Enemy/indus3.png"
-dest_files=["res://.godot/imported/indus3.png-1c4efe0a0cd6df1bc0124845554db7ed.ctex"]
+### Changes
 
-[params]
+- Upgrade @pnpm/npm-conf to latest version (Phill Garrett)
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+## [5.1.0] - 2025-02-07
+
+### Changes
+
+- Use WHATWG URL instead of legacy APIs, silencing errors in Bun etc (fisker Cheung)
+
+## [5.0.3] - 2024-11-27
+
+### Changes
+
+- Make all arguments optional in type definitions (Mattias Leino)
+
+## [5.0.2] - 2023-03-05
+
+### Changes
+
+- Prevent crashing on invalid npmrc files (Espen Hovlandsdal)
+
+## [5.0.0] - 2022-06-16
+
+### BREAKING
+
+- Require node version 14 or above (Espen Hovlandsdal)
+
+### Added
+
+- Add typescript definitions (Espen Hovlandsdal)
+
+### Changes
+
+- Replace outdated `rc` dependency with `@pnpm/npm-conf` (Kyler Nelson)
+- Fix incorrect usage informat

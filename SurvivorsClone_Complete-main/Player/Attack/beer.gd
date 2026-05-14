@@ -1,98 +1,149 @@
-extends Area2D
+# File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-@export var beer_sprite: Texture2D
-@export var broken_sprite: Texture2D
+from __future__ import annotations
 
-var level: int = 1
-var damage: int = 5
-var speed: float = 200.0
-var rotation_speed: float = 360.0
-var direction: Vector2 = Vector2.UP
-var horizontal_velocity: float = 0.0
-var is_broken: bool = false
-var viewport_bottom: float = 0.0
-var hit_enemies: Array = []  # track which foes you’ve already hit
+from typing import Dict, Union, Iterable, Optional
+from typing_extensions import Literal, Required, TypeAlias, TypedDict
 
-@onready var sprite: Sprite2D = $Sprite2D
-@onready var collision_shape: CollisionShape2D = $CollisionShape2D
-@onready var break_sound: AudioStreamPlayer = $snd_break
-@onready var break_timer: Timer = $BreakTimer
-@onready var player = get_tree().get_first_node_in_group("player")
+from ..._types import SequenceNotStr
+from .easy_input_message_param import EasyInputMessageParam
+from .response_output_message_param import ResponseOutputMessageParam
+from .response_reasoning_item_param import ResponseReasoningItemParam
+from .response_custom_tool_call_param import ResponseCustomToolCallParam
+from .response_computer_tool_call_param import ResponseComputerToolCallParam
+from .response_function_tool_call_param import ResponseFunctionToolCallParam
+from .response_function_web_search_param import ResponseFunctionWebSearchParam
+from .response_compaction_item_param_param import ResponseCompactionItemParamParam
+from .response_file_search_tool_call_param import ResponseFileSearchToolCallParam
+from .response_custom_tool_call_output_param import ResponseCustomToolCallOutputParam
+from .response_code_interpreter_tool_call_param import ResponseCodeInterpreterToolCallParam
+from .response_input_message_content_list_param import ResponseInputMessageContentListParam
+from .response_function_call_output_item_list_param import ResponseFunctionCallOutputItemListParam
+from .response_function_shell_call_output_content_param import ResponseFunctionShellCallOutputContentParam
+from .response_computer_tool_call_output_screenshot_param import ResponseComputerToolCallOutputScreenshotParam
 
-signal remove_from_array(object)
+__all__ = [
+    "ResponseInputItemParam",
+    "Message",
+    "ComputerCallOutput",
+    "ComputerCallOutputAcknowledgedSafetyCheck",
+    "FunctionCallOutput",
+    "ImageGenerationCall",
+    "LocalShellCall",
+    "LocalShellCallAction",
+    "LocalShellCallOutput",
+    "ShellCall",
+    "ShellCallAction",
+    "ShellCallOutput",
+    "ApplyPatchCall",
+    "ApplyPatchCallOperation",
+    "ApplyPatchCallOperationCreateFile",
+    "ApplyPatchCallOperationDeleteFile",
+    "ApplyPatchCallOperationUpdateFile",
+    "ApplyPatchCallOutput",
+    "McpListTools",
+    "McpListToolsTool",
+    "McpApprovalRequest",
+    "McpApprovalResponse",
+    "McpCall",
+    "ItemReference",
+]
 
-func _ready() -> void:
-	add_to_group("beer")
-	sprite.texture = beer_sprite
 
-	var viewport_rect: Rect2 = get_viewport_rect()
-	var camera = get_tree().get_first_node_in_group("camera")
-	if camera != null:
-		viewport_bottom = camera.global_position.y + viewport_rect.size.y / 2.0
-	else:
-		viewport_bottom = global_position.y + viewport_rect.size.y / 2.0
+class Message(TypedDict, total=False):
+    """
+    A message input to the model with a role indicating instruction following
+    hierarchy. Instructions given with the `developer` or `system` role take
+    precedence over instructions given with the `user` role.
+    """
 
-	# proper GDScript ternary for random horizontal drift
-	horizontal_velocity = randf_range(50.0, 100.0) * (-1 if randi() % 2 == 0 else 1)
+    content: Required[ResponseInputMessageContentListParam]
+    """
+    A list of one or many input items to the model, containing different content
+    types.
+    """
 
-	_apply_level_stats()
+    role: Required[Literal["user", "system", "developer"]]
+    """The role of the message input. One of `user`, `system`, or `developer`."""
 
-	get_tree().node_removed.connect(_on_node_removed)
+    status: Literal["in_progress", "completed", "incomplete"]
+    """The status of item.
 
-func _apply_level_stats() -> void:
-	match level:
-		1:
-			damage = 5
-			speed = 200.0
-		2:
-			damage = 7
-			speed = 220.0
-		3:
-			damage = 7
-			speed = 240.0
-		4:
-			damage = 10
-			speed = 260.0
+    One of `in_progress`, `completed`, or `incomplete`. Populated when items are
+    returned via API.
+    """
 
-func increase_damage(amount: int) -> void:
-	damage += amount
-	print("Beer damage now:", damage)
+    type: Literal["message"]
+    """The type of the message input. Always set to `message`."""
 
-func _physics_process(delta: float) -> void:
-	if not is_broken:
-		sprite.rotation_degrees += rotation_speed * delta
-		var vel: Vector2 = direction * speed
-		vel.x += horizontal_velocity
-		global_position += vel * delta
 
-		# simple gravity
-		direction.y += 2.0 * delta
+class ComputerCallOutputAcknowledgedSafetyCheck(TypedDict, total=False):
+    """A pending safety check for the computer call."""
 
-		if global_position.y >= viewport_bottom:
-			break_bottle()
+    id: Required[str]
+    """The ID of the pending safety check."""
 
-func break_bottle() -> void:
-	if not is_broken:
-		is_broken = true
-		sprite.texture = broken_sprite
-		sprite.rotation_degrees = 0
-		collision_shape.disabled = true
-		break_sound.play()
-		break_timer.start()
+    code: Optional[str]
+    """The type of the pending safety check."""
 
-func _on_area_entered(area: Area2D) -> void:
-	var enemy = area.get_parent()
-	if not is_broken and enemy.is_in_group("enemy") and enemy.has_method("_on_hurt_box_hurt"):
-		if hit_enemies.find(enemy) == -1:
-			var angle = global_position.direction_to(enemy.global_position)
-			enemy._on_hurt_box_hurt(damage, angle, 0)
-			hit_enemies.append(enemy)
+    message: Optional[str]
+    """Details about the pending safety check."""
 
-func _on_break_timer_timeout() -> void:
-	emit_signal("remove_from_array", self)
-	queue_free()
 
-func _on_node_removed(node: Node) -> void:
-	if node == self:
-		emit_signal("remove_from_array", self)
-		queue_free()
+class ComputerCallOutput(TypedDict, total=False):
+    """The output of a computer tool call."""
+
+    call_id: Required[str]
+    """The ID of the computer tool call that produced the output."""
+
+    output: Required[ResponseComputerToolCallOutputScreenshotParam]
+    """A computer screenshot image used with the computer use tool."""
+
+    type: Required[Literal["computer_call_output"]]
+    """The type of the computer tool call output. Always `computer_call_output`."""
+
+    id: Optional[str]
+    """The ID of the computer tool call output."""
+
+    acknowledged_safety_checks: Optional[Iterable[ComputerCallOutputAcknowledgedSafetyCheck]]
+    """
+    The safety checks reported by the API that have been acknowledged by the
+    developer.
+    """
+
+    status: Optional[Literal["in_progress", "completed", "incomplete"]]
+    """The status of the message input.
+
+    One of `in_progress`, `completed`, or `incomplete`. Populated when input items
+    are returned via API.
+    """
+
+
+class FunctionCallOutput(TypedDict, total=False):
+    """The output of a function tool call."""
+
+    call_id: Required[str]
+    """The unique ID of the function tool call generated by the model."""
+
+    output: Required[Union[str, ResponseFunctionCallOutputItemListParam]]
+    """Text, image, or file output of the function tool call."""
+
+    type: Required[Literal["function_call_output"]]
+    """The type of the function tool call output. Always `function_call_output`."""
+
+    id: Optional[str]
+    """The unique ID of the function tool call output.
+
+    Populated when this item is returned via API.
+    """
+
+    status: Optional[Literal["in_progress", "completed", "incomplete"]]
+    """The status of the item.
+
+    One of `in_progress`, `completed`, or `incomplete`. Populated when items are
+    returned via API.
+    """
+
+
+class ImageGenerationCall(TypedDict, total=False):
+    """An image gen

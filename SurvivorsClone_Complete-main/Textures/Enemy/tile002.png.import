@@ -1,34 +1,31 @@
-[remap]
+var colors = require('./colors'),
+    styles = require('./styles');
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dn5afhre668jb"
-path="res://.godot/imported/tile002.png-1e77c61e3153d87e4b916c046d49da0d.ctex"
-metadata={
-"vram_texture": false
-}
+module['exports'] = function () {
 
-[deps]
+  //
+  // Extends prototype of native string object to allow for "foo".red syntax
+  //
+  var addProperty = function (color, func) {
+    String.prototype.__defineGetter__(color, func);
+  };
 
-source_file="res://Textures/Enemy/tile002.png"
-dest_files=["res://.godot/imported/tile002.png-1e77c61e3153d87e4b916c046d49da0d.ctex"]
+  var sequencer = function sequencer (map, str) {
+      return function () {
+        var exploded = this.split(""), i = 0;
+        exploded = exploded.map(map);
+        return exploded.join("");
+      }
+  };
 
-[params]
+  var stylize = function stylize (str, style) {
+    return styles[style].open + str + styles[style].close;
+  }
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+  addProperty('strip', function () {
+    return colors.strip(this);
+  });
+
+  addProperty('stripColors', function () {
+    return colors.strip(this);
+  });

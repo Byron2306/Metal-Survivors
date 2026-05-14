@@ -1,34 +1,18 @@
-[remap]
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.HASHEDREKORD_API_VERSION_V1 = void 0;
+exports.verifyHashedRekordTLogBody = verifyHashedRekordTLogBody;
+exports.verifyHashedRekordTLogBodyV2 = verifyHashedRekordTLogBodyV2;
+/*
+Copyright 2025 The Sigstore Authors.
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dhgkhaxykp5pd"
-path="res://.godot/imported/nu18.png-1ac7f11f48840fbe3739c512381b202e.ctex"
-metadata={
-"vram_texture": false
-}
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
 
-[deps]
+    http://www.apache.org/licenses/LICENSE-2.0
 
-source_file="res://Textures/Enemy/nu18.png"
-dest_files=["res://.godot/imported/nu18.png-1ac7f11f48840fbe3739c512381b202e.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific langu

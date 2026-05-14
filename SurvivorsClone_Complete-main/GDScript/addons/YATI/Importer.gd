@@ -1,142 +1,217 @@
-# MIT License
-#
-# Copyright (c) 2023-2025 Roland Helmerichs
-#
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
-#
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
-#
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+# rc
 
-@tool
-extends EditorImportPlugin
+The non-configurable configuration loader for lazy people.
 
-func _get_importer_name() -> String:
-	return "YATI"
+## Usage
 
-func _get_visible_name() -> String:
-	return "Import from Tiled"
+The only option is to pass rc the name of your app, and your default configuration.
 
-func _get_recognized_extensions() -> PackedStringArray:
-	return PackedStringArray(["tmx", "tmj"])
+```javascript
+var conf = require('rc')(appname, {
+  //defaults go here.
+  port: 2468,
 
-func _get_resource_type() -> String:
-	return "PackedScene"
+  //defaults which are objects will be merged, not replaced
+  views: {
+    engine: 'jade'
+  }
+});
+```
 
-func _get_save_extension() -> String:
-	return "tscn"
-	
-func _get_priority() -> float:
-	return 0.1
-	
-func _get_preset_count() -> int:
-	return 0
+`rc` will return your configuration options merged with the defaults you specify.
+If you pass in a predefined defaults object, it will be mutated:
 
-func _get_preset_name(preset_index: int) -> String:
-	return ""
+```javascript
+var conf = {};
+require('rc')(appname, conf);
+```
 
-func _get_import_options(path: String, preset_index: int) -> Array:
-	return [
-		{ "name": "use_default_filter", "default_value": false },
-		{ "name": "add_class_as_metadata", "default_value": false },
-		{ "name": "add_id_as_metadata", "default_value": false },
-		{ "name": "no_alternative_tiles", "default_value": false },
-		{ "name": "map_wangset_to_terrain", "default_value": false },
-		{ "name": "custom_data_prefix", "default_value": "data_" },
-		{ "name": "tiled_project_file", "default_value": "", "property_hint": PROPERTY_HINT_FILE, "hint_string": "*.tiled-project;Project File" },
-		{ "name": "post_processor", "default_value": "", "property_hint": PROPERTY_HINT_FILE, "hint_string": "*.gd;GDScript" },
-		{ "name": "save_tileset_to", "default_value": "", "property_hint": PROPERTY_HINT_SAVE_FILE, "hint_string": "*.tres;Resource File" }
-	]
+If `rc` finds any config files for your app, the returned config object will have
+a `configs` array containing their paths:
 
-func _get_import_order() -> int:
-	return 99
+```javascript
+var appCfg = require('rc')(appname, conf);
+appCfg.configs[0] // /etc/appnamerc
+appCfg.configs[1] // /home/dominictarr/.config/appname
+appCfg.config // same as appCfg.configs[appCfg.configs.length - 1]
+```
 
-func _get_option_visibility(path: String, option_name: StringName, options: Dictionary) -> bool:
-	return true
+## Standards
 
-func _import(source_file: String, save_path: String, options: Dictionary, platform_variants: Array, gen_files: Array):
-	print("Import file '" + source_file + "'")
-	if !FileAccess.file_exists(source_file):
-		printerr("Import file '" + source_file + "' not found!")
-		return ERR_FILE_NOT_FOUND
+Given your application name (`appname`), rc will look in all the obvious places for configuration.
 
-	CommonUtils.error_count = 0
-	CommonUtils.warning_count = 0
+  * command line arguments, parsed by minimist _(e.g. `--foo baz`, also nested: `--foo.bar=baz`)_
+  * environment variables prefixed with `${appname}_`
+    * or use "\_\_" to indicate nested properties <br/> _(e.g. `appname_foo__bar__baz` => `foo.bar.baz`)_
+  * if you passed an option `--config file` then from that file
+  * a local `.${appname}rc` or the first found looking in `./ ../ ../../ ../../../` etc.
+  * `$HOME/.${appname}rc`
+  * `$HOME/.${appname}/config`
+  * `$HOME/.config/${appname}`
+  * `$HOME/.config/${appname}/config`
+  * `/etc/${appname}rc`
+  * `/etc/${appname}/config`
+  * the defaults object you passed in.
 
-	var ct: CustomTypes = null
-	var tilemapCreator = preload("TilemapCreator.gd").new()
-	if options["use_default_filter"] == true:
-		tilemapCreator.set_use_default_filter(true)
-	if options["add_class_as_metadata"] == true:
-		tilemapCreator.set_add_class_as_metadata(true)
-	if options["add_id_as_metadata"] == true:
-		tilemapCreator.set_add_id_as_metadata(true)
-	if options["no_alternative_tiles"] == true:
-		tilemapCreator.set_no_alternative_tiles(true)
-	if options["map_wangset_to_terrain"] == true:
-		tilemapCreator.set_map_wangset_to_terrain(true)
-	if options["custom_data_prefix"] != "":
-		tilemapCreator.set_custom_data_prefix(options["custom_data_prefix"])
-	if options.has("tiled_project_file") and options["tiled_project_file"] != "":
-		ct = CustomTypes.new()
-		ct.load_custom_types(options["tiled_project_file"])
-		tilemapCreator.set_custom_types(ct)
-	if options.has("save_tileset_to") and options["save_tileset_to"] != "":
-		tilemapCreator.set_save_tileset_to(options["save_tileset_to"])
+All configuration sources that were found will be flattened into one object,
+so that sources **earlier** in this list override later ones.
 
-	var node2D = tilemapCreator.create(source_file)
-	if node2D == null:
-		return FAILED
 
-	var errors = CommonUtils.error_count
-	var warnings = CommonUtils.warning_count
+## Configuration File Formats
 
-	var post_proc_error = false
-	if options.has("post_processor") and options["post_processor"] != "":
-		var post_proc = preload("PostProcessing.gd").new()
-		node2D = post_proc.call_post_process(node2D, options["post_processor"])
-		post_proc_error = post_proc.get_error() != OK
+Configuration files (e.g. `.appnamerc`) may be in either [json](http://json.org/example) or [ini](http://en.wikipedia.org/wiki/INI_file) format. **No** file extension (`.json` or `.ini`) should be used. The example configurations below are equivalent:
 
-	var packed_scene = PackedScene.new()
-	packed_scene.pack(node2D)
-	# return ResourceSaver.save(packed_scene, source_file.get_basename() + "." + _get_save_extension())
-	var ret = ResourceSaver.save(packed_scene, save_path + "." + _get_save_extension())
-	# v1.5.3: Copying no longer necessary, leave that to Godot's "Please confirm..." dialog box
-	#if ret == OK:
-	#	var dir = DirAccess.open(source_file.get_basename().get_base_dir())
-	#	ret = dir.copy(save_path + "." + _get_save_extension(), source_file.get_basename() + "." + _get_save_extension())
-	if ret == OK:
-		var final_message_string = "Import succeeded."
-		if post_proc_error:
-			final_message_string = "Import finished."
-		if errors > 0 or warnings > 0:
-			final_message_string = "Import finished with "
-			if errors > 0:
-				final_message_string += str(errors) + " error"
-			if errors > 1:
-				final_message_string += "s"
-			if warnings > 0:
-				if errors > 0:
-					final_message_string += " and "
-				final_message_string += str(warnings) + " warning"
-				if warnings > 1:
-					final_message_string += "s"
-			final_message_string += "."
-		print(final_message_string)
-		if post_proc_error:
-			print("Postprocessing was skipped due to some error.")
-		if ct != null:
-			ct.unload_custom_types()
-	return ret
+
+#### Formatted as `ini`
+
+```
+; You can include comments in `ini` format if you want.
+
+dependsOn=0.10.0
+
+
+; `rc` has built-in support for ini sections, see?
+
+[commands]
+  www     = ./commands/www
+  console = ./commands/repl
+
+
+; You can even do nested sections
+
+[generators.options]
+  engine  = ejs
+
+[generators.modules]
+  new     = generate-new
+  engine  = generate-backend
+
+```
+
+#### Formatted as `json`
+
+```javascript
+{
+  // You can even comment your JSON, if you want
+  "dependsOn": "0.10.0",
+  "commands": {
+    "www": "./commands/www",
+    "console": "./commands/repl"
+  },
+  "generators": {
+    "options": {
+      "engine": "ejs"
+    },
+    "modules": {
+      "new": "generate-new",
+      "backend": "generate-backend"
+    }
+  }
+}
+```
+
+Comments are stripped from JSON config via [strip-json-comments](https://github.com/sindresorhus/strip-json-comments).
+
+> Since ini, and env variables do not have a standard for types, your application needs be prepared for strings.
+
+To ensure that string representations of booleans and numbers are always converted into their proper types (especially useful if you intend to do strict `===` comparisons), consider using a module such as [parse-strings-in-object](https://github.com/anselanza/parse-strings-in-object) to wrap the config object returned from rc.
+
+
+## Simple example demonstrating precedence
+Assume you have an application like this (notice the hard-coded defaults passed to rc):
+```
+const conf = require('rc')('myapp', {
+    port: 12345,
+    mode: 'test'
+});
+
+console.log(JSON.stringify(conf, null, 2));
+```
+You also have a file `config.json`, with these contents:
+```
+{
+  "port": 9000,
+  "foo": "from config json",
+  "something": "else"
+}
+```
+And a file `.myapprc` in the same folder, with these contents:
+```
+{
+  "port": "3001",
+  "foo": "bar"
+}
+```
+Here is the expected output from various commands:
+
+`node .`
+```
+{
+  "port": "3001",
+  "mode": "test",
+  "foo": "bar",
+  "_": [],
+  "configs": [
+    "/Users/stephen/repos/conftest/.myapprc"
+  ],
+  "config": "/Users/stephen/repos/conftest/.myapprc"
+}
+```
+*Default `mode` from hard-coded object is retained, but port is overridden by `.myapprc` file (automatically found based on appname match), and `foo` is added.*
+
+
+`node . --foo baz`
+```
+{
+  "port": "3001",
+  "mode": "test",
+  "foo": "baz",
+  "_": [],
+  "configs": [
+    "/Users/stephen/repos/conftest/.myapprc"
+  ],
+  "config": "/Users/stephen/repos/conftest/.myapprc"
+}
+```
+*Same result as above but `foo` is overridden because command-line arguments take precedence over `.myapprc` file.*
+
+`node . --foo barbar --config config.json`
+```
+{
+  "port": 9000,
+  "mode": "test",
+  "foo": "barbar",
+  "something": "else",
+  "_": [],
+  "config": "config.json",
+  "configs": [
+    "/Users/stephen/repos/conftest/.myapprc",
+    "config.json"
+  ]
+}
+```
+*Now the `port` comes from the `config.json` file specified (overriding the value from `.myapprc`), and `foo` value is overriden by command-line despite also being specified in the `config.json` file.*
+ 
+
+
+## Advanced Usage
+
+#### Pass in your own `argv`
+
+You may pass in your own `argv` as the third argument to `rc`.  This is in case you want to [use your own command-line opts parser](https://github.com/dominictarr/rc/pull/12).
+
+```javascript
+require('rc')(appname, defaults, customArgvParser);
+```
+
+## Pass in your own parser
+
+If you have a special need to use a non-standard parser,
+you can do so by passing in the parser as the 4th argument.
+(leave the 3rd as null to get the default args parser)
+
+```javascript
+require('rc')(appname, defaults, null, parser);
+```
+
+This may also be used to force a more stri

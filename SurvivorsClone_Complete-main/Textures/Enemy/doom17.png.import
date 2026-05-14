@@ -1,34 +1,23 @@
-[remap]
+1.1.1 / 2019-04-06
+=================
+  * [Fix] exclude deprecated Firefox keys (#53)
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dog0dmpbvddgm"
-path="res://.godot/imported/doom17.png-1bcde6e0153454a896a0fb4f5f4eeeb5.ctex"
-metadata={
-"vram_texture": false
-}
+1.1.0 / 2019-02-10
+=================
+  * [New] [Refactor] move full implementation to `implementation` entry point
+  * [Refactor] only evaluate the implementation if `Object.keys` is not present
+  * [Tests] up to `node` `v11.8`, `v10.15`, `v8.15`, `v6.16`
+  * [Tests] remove jscs
+  * [Tests] switch to `npm audit` from `nsp`
 
-[deps]
+1.0.12 / 2018-06-18
+=================
+  * [Fix] avoid accessing `window.applicationCache`, to avoid issues with latest Chrome on HTTP (#46)
 
-source_file="res://Textures/Enemy/doom17.png"
-dest_files=["res://.godot/imported/doom17.png-1bcde6e0153454a896a0fb4f5f4eeeb5.ctex"]
+1.0.11 / 2016-07-05
+=================
+  * [Fix] exclude keys regarding the style (eg. `pageYOffset`) on `window` to avoid reflow (#32)
 
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+1.0.10 / 2016-07-04
+=================
+  * [Fix] exclude `height` and `width` k

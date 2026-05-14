@@ -1,11 +1,43 @@
-[gd_scene load_steps=7 format=3 uid="uid://dcyka5e06knff"]
+[gd_scene load_steps=9 format=3 uid="uid://dcyka5e06knff"]
 
 [ext_resource type="Script" uid="uid://c11sbswhyxu1r" path="res://World/menu.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://c8ggvwd6626s4" path="res://Textures/title_bg.png" id="2_0eg15"]
 [ext_resource type="FontFile" uid="uid://dswwdd2mbn85d" path="res://Font/metal lord.otf" id="3"]
-[ext_resource type="PackedScene" uid="uid://b7c7gsdx2rkjm" path="res://Utility/basic_button.tscn" id="4"]
-[ext_resource type="PackedScene" uid="uid://duh05sv0j8i46" path="res://Objects/gold_counter_ui.tscn" id="5"]
+[ext_resource type="AudioStream" uid="uid://btrhrmmag5kph" path="res://heavy_metal_themed_v_#3-1776438776670.wav" id="5_0eg15"]
 [ext_resource type="AudioStream" uid="uid://cjrcmrnbv1y33" path="res://Audio/Music/annihilation-a-thrash-metal-anthem-403010.mp3" id="6_dsl36"]
+[ext_resource type="Texture2D" path="res://Textures/fire_sheet.png" id="7"]
+[ext_resource type="Script" uid="uid://goa55f3nl3dr" path="res://Utility/basic_button.gd" id="8_button"]
+[ext_resource type="AudioStream" uid="uid://bwahs2mtjus02" path="res://Audio/GUI/hover.wav" id="9_hover"]
+[ext_resource type="AudioStream" uid="uid://gnbidrsvf5nu" path="res://Audio/SoundEffect/hard-electric-rock-guitar-short-strum.wav" id="10_click"]
+
+[sub_resource type="Shader" id="Shader_1"]
+code = "shader_type canvas_item;
+uniform int h_frames = 8;
+uniform int v_frames = 8;
+uniform float fps = 50.0;
+uniform int total_frames = 59;
+
+void fragment() {
+    float frame_time = floor(TIME * fps);
+    int frame        = int(mod(frame_time, float(total_frames)));
+    int row          = frame / h_frames;
+    int col          = frame % h_frames;
+
+    vec2 cell_uv  = UV / vec2(float(h_frames), float(v_frames));
+    cell_uv      += vec2(float(col) / float(h_frames), float(row) / float(v_frames));
+
+    vec4 c = texture(TEXTURE, cell_uv);
+
+    // Use the brightest channel as alpha — fire is orange/red/white,
+    // background is black. No smoothstep threshold needed, so no flickering.
+    float brightness = max(max(c.r, c.g), c.b);
+    c.a = brightness;
+    COLOR = c * COLOR;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
+shader = SubResource("Shader_1")
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -25,67 +57,137 @@ offset_bottom = 361.0
 texture = ExtResource("2_0eg15")
 expand_mode = 1
 
-[node name="Control" type="Control" parent="ColorRect"]
+[node name="TitleContainer" type="Control" parent="."]
 clip_contents = true
 anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+offset_top = 20.0
+offset_right = 640.0
+offset_bottom = 200.0
 
-[node name="Label" type="Label" parent="."]
+[node name="FireBG" type="TextureRect" parent="TitleContainer"]
+material = SubResource("ShaderMaterial_1")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("7")
+stretch_mode = 4
+
+[node name="TitleTop" type="Label" parent="TitleContainer"]
 layout_mode = 0
-offset_left = -22.0
-offset_top = -1.0
-offset_right = 678.0
-offset_bottom = 89.0
+offset_left = -220.0
+offset_top = 2.0
+offset_right = 480.0
+offset_bottom = 91.0
 theme_override_colors/font_color = Color(1, 1, 0, 1)
 theme_override_colors/font_outline_color = Color(0.537255, 0, 0, 1)
 theme_override_constants/outline_size = 16
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 71
-text = "Metal Survivors"
+text = "METAL"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="btn_play" parent="." instance=ExtResource("4")]
+[node name="TitleBottom" type="Label" parent="TitleContainer"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 8.0
+offset_right = 780.0
+offset_bottom = 97.0
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0.537255, 0, 0, 1)
+theme_override_constants/outline_size = 16
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 71
+text = "SURVIVORS"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="SlamSFX" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_0eg15")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_dsl36")
+
+[node name="btn_play" type="Button" parent="."]
+custom_minimum_size = Vector2(80, 30)
 layout_mode = 0
 offset_left = 280.0
 offset_top = 220.0
 offset_right = 360.0
 offset_bottom = 250.0
+theme_type_variation = &"theme"
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0.537255, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 18
 text = "Play"
+script = ExtResource("8_button")
 
-[node name="btn_upgrade" parent="." instance=ExtResource("4")]
+[node name="snd_hover" type="AudioStreamPlayer" parent="btn_play"]
+stream = ExtResource("9_hover")
+
+[node name="snd_click" type="AudioStreamPlayer" parent="btn_play"]
+stream = ExtResource("10_click")
+
+[node name="btn_upgrade" type="Button" parent="."]
+custom_minimum_size = Vector2(80, 30)
 layout_mode = 0
 offset_left = 280.0
 offset_top = 260.0
 offset_right = 360.0
 offset_bottom = 290.0
+theme_type_variation = &"theme"
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0.537255, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 18
 text = "Upgrades"
+script = ExtResource("8_button")
 
-[node name="btn_exit" parent="." instance=ExtResource("4")]
+[node name="snd_hover" type="AudioStreamPlayer" parent="btn_upgrade"]
+stream = ExtResource("9_hover")
+
+[node name="snd_click" type="AudioStreamPlayer" parent="btn_upgrade"]
+stream = ExtResource("10_click")
+
+[node name="btn_exit" type="Button" parent="."]
+custom_minimum_size = Vector2(80, 30)
 layout_mode = 0
 offset_left = 280.0
 offset_top = 300.0
 offset_right = 360.0
 offset_bottom = 330.0
+theme_type_variation = &"theme"
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0.537255, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 18
 text = "Exit"
+script = ExtResource("8_button")
 
-[node name="GoldCounterUI" parent="." instance=ExtResource("5")]
-layout_mode = 1
-anchors_preset = 1
-offset_left = -164.0
-offset_top = 71.0
-offset_right = -14.0
-offset_bottom = 119.0
-grow_vertical = 1
+[node name="snd_hover" type="AudioStreamPlayer" parent="btn_exit"]
+stream = ExtResource("9_hover")
 
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("6_dsl36")
-autoplay = true
+[node name="snd_click" type="AudioStreamPlayer" parent="btn_exit"]
+stream = ExtResource("10_click")
+
+[connection signal="mouse_entered" from="btn_play" to="btn_play" method="_on_mouse_entered"]
+[connection signal="pressed" from="btn_play" to="btn_play" method="_on_pressed"]
+[connection signal="finished" from="btn_play/snd_click" to="btn_play" method="_on_snd_click_finished"]
+[connection signal="mouse_entered" from="btn_upgrade" to="btn_upgrade" method="_on_mouse_entered"]
+[connection signal="pressed" from="btn_upgrade" to="btn_upgrade" method="_on_pressed"]
+[connection signal="finished" from="btn_upgrade/snd_click" to="btn_upgrade" method="_on_snd_click_finished"]
+[connection signal="mouse_entered" from="btn_exit" to="btn_exit" method="_on_mouse_entered"]
+[connection signal="pressed" from="btn_exit" to="btn_exit" method="_on_pressed"]
+[connection signal="finished" from="btn_exit/snd_click" to="btn_exit" method="_on_snd_click_finished"]
 
 [connection signal="click_end" from="btn_play" to="." method="_on_btn_play_click_end"]
 [connection signal="click_end" from="btn_upgrade" to="." method="_on_btn_upgrade_click_end"]

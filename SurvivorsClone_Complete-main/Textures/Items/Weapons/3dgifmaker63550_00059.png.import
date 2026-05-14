@@ -1,34 +1,32 @@
-[remap]
+// @flow
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://cgca1pv2031y0"
-path="res://.godot/imported/3dgifmaker63550_00059.png-5843804593629e5056a39bec6fd3190c.ctex"
-metadata={
-"vram_texture": false
-}
+import {
+  logLevels,
+} from '../constants';
+import type {
+  LoggerType,
+  MessageContextType,
+  MessageEventHandlerType,
+  TranslateMessageFunctionType,
+} from '../types';
 
-[deps]
+const createMockLogger = (onMessage: MessageEventHandlerType, parentContext?: MessageContextType): LoggerType => {
+  // eslint-disable-next-line id-length, unicorn/prevent-abbreviations, no-unused-vars
+  const log = (a, b, c, d, e, f, g, h, i, k) => {
+    //
+  };
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00059.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00059.png-5843804593629e5056a39bec6fd3190c.ctex"]
+  log.adopt = async (routine) => {
+    return routine();
+  };
 
-[params]
+  // eslint-disable-next-line no-unused-vars
+  log.child = (context: TranslateMessageFunctionType | MessageContextType): LoggerType => {
+    return createMockLogger(onMessage, parentContext);
+  };
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+  log.getContext = (): MessageContextType => {
+    return {};
+  };
+
+  for (const logLevel of Object.keys(logLe

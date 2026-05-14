@@ -1,0 +1,31 @@
+g = sourceCode.isSpaceBetweenTokens(
+				leftToken,
+				rightToken,
+			);
+
+			if (hasSpacing && functionConfig === "never") {
+				context.report({
+					node,
+					loc: {
+						start: leftToken.loc.end,
+						end: rightToken.loc.start,
+					},
+					messageId: "unexpectedSpace",
+					fix(fixer) {
+						const comments =
+							sourceCode.getCommentsBefore(rightToken);
+
+						// Don't fix anything if there's a single line comment between the left and the right token
+						if (comments.some(comment => comment.type === "Line")) {
+							return null;
+						}
+						return fixer.replaceTextRange(
+							[leftToken.range[1], rightToken.range[0]],
+							comments.reduce(
+								(text, comment) =>
+									text + sourceCode.getText(comment),
+								"",
+							),
+						);
+					},
+				});

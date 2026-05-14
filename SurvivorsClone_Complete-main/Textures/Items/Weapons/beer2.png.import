@@ -1,34 +1,24 @@
-[remap]
+import os from 'node:os';
+import {onExit} from 'signal-exit';
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://bbj8l5yqxd2x8"
-path="res://.godot/imported/beer2.png-3dc7aa7db5a57343b09e1d2931128289.ctex"
-metadata={
-"vram_texture": false
-}
+const DEFAULT_FORCE_KILL_TIMEOUT = 1000 * 5;
 
-[deps]
+// Monkey-patches `childProcess.kill()` to add `forceKillAfterTimeout` behavior
+export const spawnedKill = (kill, signal = 'SIGTERM', options = {}) => {
+	const killResult = kill(signal);
+	setKillTimeout(kill, signal, options, killResult);
+	return killResult;
+};
 
-source_file="res://Textures/Items/Weapons/beer2.png"
-dest_files=["res://.godot/imported/beer2.png-3dc7aa7db5a57343b09e1d2931128289.ctex"]
+const setKillTimeout = (kill, signal, options, killResult) => {
+	if (!shouldForceKill(signal, options, killResult)) {
+		return;
+	}
 
-[params]
+	const timeout = getForceKillAfterTimeout(options);
+	const t = setTimeout(() => {
+		kill('SIGKILL');
+	}, timeout);
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+	// Guarded because there's no `.unref()` when `execa` is used in the renderer
+	// process in Electron. This cannot be tested since we don't run tests i

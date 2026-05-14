@@ -1,34 +1,23 @@
-[remap]
+# -------------------------------------------------------------------------
+# Copyright (c) Microsoft Corporation. All rights reserved.
+# Licensed under the MIT License. See License.txt in the project root for
+# license information.
+# --------------------------------------------------------------------------
+# pylint: disable=docstring-keyword-should-match-keyword-only
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://b4n8ewo8pw56r"
-path="res://.godot/imported/3dgifmaker63550_00039.jpg-8ee21f67503087539b3f7d141f54277e.ctex"
-metadata={
-"vram_texture": false
-}
+import uuid
 
-[deps]
+from typing import Any, Optional, Union, TYPE_CHECKING
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00039.jpg"
-dest_files=["res://.godot/imported/3dgifmaker63550_00039.jpg-8ee21f67503087539b3f7d141f54277e.ctex"]
+from azure.core.exceptions import HttpResponseError
+from azure.core.tracing.decorator import distributed_trace
 
-[params]
+from ._shared.response_handlers import process_storage_error, return_response_headers
+from ._serialize import get_modify_conditions
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+if TYPE_CHECKING:
+    from azure.storage.blob import BlobClient, ContainerClient
+    from datetime import datetime
+
+
+class BlobLeaseC

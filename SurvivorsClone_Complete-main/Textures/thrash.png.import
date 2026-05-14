@@ -1,34 +1,30 @@
-[remap]
+temitter)
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://bm6tqj34el0bb"
-path="res://.godot/imported/thrash.png-93694bcc9ec7bff71beff2011c34c93f.ctex"
-metadata={
-"vram_texture": false
-}
+It has all the methods from both, and except where noted, they are
+unchanged.
 
-[deps]
+### LET IT BE KNOWN THAT chain IS AN INSTANCE OF ConfigChain.
 
-source_file="res://Textures/thrash.png"
-dest_files=["res://.godot/imported/thrash.png-93694bcc9ec7bff71beff2011c34c93f.ctex"]
+## chain.sources
 
-[params]
+A list of all the places where it got stuff.  The keys are the names
+passed to addFile or addUrl etc, and the value is an object with some
+info about the data source.
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+## chain.addFile(filename, type, [name=filename])
+
+Filename is the name of the file.  Name is an arbitrary string to be
+used later if you desire.  Type is either 'ini' or 'json', and will
+try to guess intelligently if omitted.
+
+Loaded files can be saved later.
+
+## chain.addUrl(url, type, [name=url])
+
+Same as the filename thing, but with a url.
+
+Can't be saved later.
+
+## chain.addEnv(prefix, env, [name='env'])
+
+Add all 

@@ -1,34 +1,21 @@
-[remap]
+exports = module.exports = stringify
+exports.getSerialize = serializer
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://bef6b43bj00ds"
-path="res://.godot/imported/doom2.png-0286105ad147a8b5c527c91b1b38d32c.ctex"
-metadata={
-"vram_texture": false
+function stringify(obj, replacer, spaces, cycleReplacer) {
+  return JSON.stringify(obj, serializer(replacer, cycleReplacer), spaces)
 }
 
-[deps]
+function serializer(replacer, cycleReplacer) {
+  var stack = [], keys = []
 
-source_file="res://Textures/Enemy/doom2.png"
-dest_files=["res://.godot/imported/doom2.png-0286105ad147a8b5c527c91b1b38d32c.ctex"]
+  if (cycleReplacer == null) cycleReplacer = function(key, value) {
+    if (stack[0] === value) return "[Circular ~]"
+    return "[Circular ~." + keys.slice(0, stack.indexOf(value)).join(".") + "]"
+  }
 
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+  return function(key, value) {
+    if (stack.length > 0) {
+      var thisPos = stack.indexOf(this)
+      ~thisPos ? stack.splice(thisPos + 1) : stack.push(this)
+      ~thisPos ? keys.splice(thisPos, Infinity, key) : keys.push(key)
+      if (~stack.indexOf(value)) value = cycl

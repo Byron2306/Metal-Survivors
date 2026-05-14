@@ -1,298 +1,346 @@
-[gd_scene load_steps=53 format=3 uid="uid://bv1o8a4qr5w78"]
+'use strict';
 
-[ext_resource type="Texture2D" uid="uid://chtm1en5rns7" path="res://Textures/c7ed4c35-8f70-4dbe-87e4-a8d207ab50541.png" id="1_lo5ox"]
-[ext_resource type="Script" uid="uid://ug882shm0fa8" path="res://Scripts/StageDebug.gd" id="1_yfuda"]
-[ext_resource type="PackedScene" uid="uid://dncgepmkc4jf4" path="res://World/player.tscn" id="2_40uwv"]
-[ext_resource type="PackedScene" uid="uid://ba2claihwes2y" path="res://Utility/enemy_spawner.tscn" id="3_p01g4"]
-[ext_resource type="PackedScene" uid="uid://dwwe6yu3qse0i" path="res://Enemy/death1.tscn" id="4_dg1ng"]
-[ext_resource type="Script" uid="uid://cu4uf4inyl6p3" path="res://Utility/spawn_info.gd" id="5_jj7s8"]
-[ext_resource type="PackedScene" uid="uid://c727h5t5ijciq" path="res://Enemy/death2.tscn" id="5_yfuda"]
-[ext_resource type="PackedScene" uid="uid://h6e4fe4iuks3" path="res://Enemy/death3.tscn" id="6_i8dl0"]
-[ext_resource type="PackedScene" uid="uid://cuwuj5d04pvbo" path="res://Enemy/death4.tscn" id="7_jf64p"]
-[ext_resource type="PackedScene" uid="uid://d2nvrueta4kem" path="res://Enemy/death5.tscn" id="8_rw02v"]
-[ext_resource type="PackedScene" uid="uid://csoxt7xylaan7" path="res://Enemy/death6.tscn" id="9_3sd22"]
-[ext_resource type="AudioStream" uid="uid://1vvybf6ih5lr" path="res://Audio/Music/03 8 Bit Mixtapes - Entombed - Left Hand Path.mp3" id="10_ku36i"]
-[ext_resource type="PackedScene" uid="uid://qv841lwxfpwb" path="res://Enemy/death7.tscn" id="10_s5a7k"]
-[ext_resource type="PackedScene" uid="uid://jjrrmsvxa3a8" path="res://Enemy/death8.tscn" id="11_koyeq"]
-[ext_resource type="PackedScene" uid="uid://caoxagy0g1034" path="res://Enemy/death9.tscn" id="12_3ql07"]
-[ext_resource type="AudioStream" uid="uid://jghsnniypxuo" path="res://Audio/Music/death.WAV" id="12_h2aik"]
-[ext_resource type="AudioStream" uid="uid://bvbodxklpdnd1" path="res://Audio/Music/death2.WAV" id="13_0wqet"]
-[ext_resource type="PackedScene" uid="uid://dvu2vrlofxia0" path="res://Enemy/death10.tscn" id="13_w08tj"]
-[ext_resource type="PackedScene" uid="uid://d2j3umacvw04e" path="res://Enemy/death12.tscn" id="14_spf4h"]
-[ext_resource type="PackedScene" uid="uid://o3vw0bqdvg4v" path="res://Enemy/death11.tscn" id="15_or3hn"]
-[ext_resource type="PackedScene" uid="uid://d0jqnvsy66ho8" path="res://Enemy/death13.tscn" id="16_6gebr"]
-[ext_resource type="PackedScene" uid="uid://jqo53okb7fbu" path="res://Enemy/death14.tscn" id="17_84yts"]
-[ext_resource type="PackedScene" uid="uid://4efp3bfwchhw" path="res://Enemy/death15.tscn" id="18_15i7j"]
-[ext_resource type="PackedScene" uid="uid://dyvi7pgs856su" path="res://Enemy/death16.tscn" id="19_yxuth"]
-[ext_resource type="PackedScene" uid="uid://bt0v6eni0a7g7" path="res://Enemy/death17.tscn" id="20_05jqx"]
-[ext_resource type="PackedScene" uid="uid://qxnru22xkh56" path="res://Enemy/death18.tscn" id="21_s5cut"]
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+exports.doDuring = exports.during = exports.wrapSync = undefined;
+exports.selectSeries = exports.selectLimit = exports.select = exports.foldr = exports.foldl = exports.inject = exports.forEachOfLimit = exports.forEachOfSeries = exports.forEachOf = exports.forEachLimit = exports.forEachSeries = exports.forEach = exports.flatMapSeries = exports.flatMapLimit = exports.flatMap = exports.findSeries = exports.findLimit = exports.find = exports.anySeries = exports.anyLimit = exports.any = exports.allSeries = exports.allLimit = exports.all = exports.whilst = exports.waterfall = exports.until = exports.unmemoize = exports.tryEach = exports.transform = exports.timesSeries = exports.timesLimit = exports.times = exports.timeout = exports.sortBy = exports.someSeries = exports.someLimit = exports.some = exports.setImmediate = exports.series = exports.seq = exports.retryable = exports.retry = exports.rejectSeries = exports.rejectLimit = exports.reject = exports.reflectAll = exports.reflect = exports.reduceRight = exports.reduce = exports.race = exports.queue = exports.priorityQueue = exports.parallelLimit = exports.parallel = exports.nextTick = exports.memoize = exports.mapValuesSeries = exports.mapValuesLimit = exports.mapValues = exports.mapSeries = exports.mapLimit = exports.map = exports.log = exports.groupBySeries = exports.groupByLimit = exports.groupBy = exports.forever = exports.filterSeries = exports.filterLimit = exports.filter = exports.everySeries = exports.everyLimit = exports.every = exports.ensureAsync = exports.eachSeries = exports.eachOfSeries = exports.eachOfLimit = exports.eachOf = exports.eachLimit = exports.each = exports.doWhilst = exports.doUntil = exports.dir = exports.detectSeries = exports.detectLimit = exports.detect = exports.constant = exports.concatSeries = exports.concatLimit = exports.concat = exports.compose = exports.cargoQueue = exports.cargo = exports.autoInject = exports.auto = exports.asyncify = exports.applyEachSeries = exports.applyEach = exports.apply = undefined;
 
-[sub_resource type="Resource" id="Resource_bcr1u"]
-script = ExtResource("5_jj7s8")
-time_start = 0
-time_end = 180
-enemy = ExtResource("4_dg1ng")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _apply = require('./apply');
 
-[sub_resource type="Resource" id="Resource_cus64"]
-script = ExtResource("5_jj7s8")
-time_start = 0
-time_end = 180
-enemy = ExtResource("5_yfuda")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _apply2 = _interopRequireDefault(_apply);
 
-[sub_resource type="Resource" id="Resource_2rhhc"]
-script = ExtResource("5_jj7s8")
-time_start = 0
-time_end = 180
-enemy = ExtResource("6_i8dl0")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _applyEach = require('./applyEach');
 
-[sub_resource type="Resource" id="Resource_a8nfs"]
-script = ExtResource("5_jj7s8")
-time_start = 180
-time_end = 360
-enemy = ExtResource("7_jf64p")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _applyEach2 = _interopRequireDefault(_applyEach);
 
-[sub_resource type="Resource" id="Resource_5if66"]
-script = ExtResource("5_jj7s8")
-time_start = 180
-time_end = 360
-enemy = ExtResource("6_i8dl0")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _applyEachSeries = require('./applyEachSeries');
 
-[sub_resource type="Resource" id="Resource_d0hgj"]
-script = ExtResource("5_jj7s8")
-time_start = 180
-time_end = 360
-enemy = ExtResource("8_rw02v")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _applyEachSeries2 = _interopRequireDefault(_applyEachSeries);
 
-[sub_resource type="Resource" id="Resource_m81qb"]
-script = ExtResource("5_jj7s8")
-time_start = 360
-time_end = 540
-enemy = ExtResource("7_jf64p")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _asyncify = require('./asyncify');
 
-[sub_resource type="Resource" id="Resource_fpwuy"]
-script = ExtResource("5_jj7s8")
-time_start = 360
-time_end = 540
-enemy = ExtResource("8_rw02v")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _asyncify2 = _interopRequireDefault(_asyncify);
 
-[sub_resource type="Resource" id="Resource_udhae"]
-script = ExtResource("5_jj7s8")
-time_start = 540
-time_end = 720
-enemy = ExtResource("9_3sd22")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _auto = require('./auto');
 
-[sub_resource type="Resource" id="Resource_1aydu"]
-script = ExtResource("5_jj7s8")
-time_start = 540
-time_end = 720
-enemy = ExtResource("10_s5a7k")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _auto2 = _interopRequireDefault(_auto);
 
-[sub_resource type="Resource" id="Resource_gkuqt"]
-script = ExtResource("5_jj7s8")
-time_start = 720
-time_end = 900
-enemy = ExtResource("11_koyeq")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _autoInject = require('./autoInject');
 
-[sub_resource type="Resource" id="Resource_312pw"]
-script = ExtResource("5_jj7s8")
-time_start = 720
-time_end = 900
-enemy = ExtResource("10_s5a7k")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _autoInject2 = _interopRequireDefault(_autoInject);
 
-[sub_resource type="Resource" id="Resource_dcchx"]
-script = ExtResource("5_jj7s8")
-time_start = 720
-time_end = 900
-enemy = ExtResource("12_3ql07")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _cargo = require('./cargo');
 
-[sub_resource type="Resource" id="Resource_6iopg"]
-script = ExtResource("5_jj7s8")
-time_start = 900
-time_end = 1080
-enemy = ExtResource("11_koyeq")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _cargo2 = _interopRequireDefault(_cargo);
 
-[sub_resource type="Resource" id="Resource_ai5rd"]
-script = ExtResource("5_jj7s8")
-time_start = 900
-time_end = 1080
-enemy = ExtResource("13_w08tj")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _cargoQueue = require('./cargoQueue');
 
-[sub_resource type="Resource" id="Resource_jm0p1"]
-script = ExtResource("5_jj7s8")
-time_start = 900
-time_end = 1080
-enemy = ExtResource("14_spf4h")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _cargoQueue2 = _interopRequireDefault(_cargoQueue);
 
-[sub_resource type="Resource" id="Resource_iwi78"]
-script = ExtResource("5_jj7s8")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("15_or3hn")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _compose = require('./compose');
 
-[sub_resource type="Resource" id="Resource_tpuh1"]
-script = ExtResource("5_jj7s8")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("12_3ql07")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _compose2 = _interopRequireDefault(_compose);
 
-[sub_resource type="Resource" id="Resource_sp401"]
-script = ExtResource("5_jj7s8")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("16_6gebr")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _concat = require('./concat');
 
-[sub_resource type="Resource" id="Resource_gxai1"]
-script = ExtResource("5_jj7s8")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("14_spf4h")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _concat2 = _interopRequireDefault(_concat);
 
-[sub_resource type="Resource" id="Resource_erbhh"]
-script = ExtResource("5_jj7s8")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("16_6gebr")
-enemy_num = 3
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _concatLimit = require('./concatLimit');
 
-[sub_resource type="Resource" id="Resource_tg8m8"]
-script = ExtResource("5_jj7s8")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("17_84yts")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _concatLimit2 = _interopRequireDefault(_concatLimit);
 
-[sub_resource type="Resource" id="Resource_r8olj"]
-script = ExtResource("5_jj7s8")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("18_15i7j")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _concatSeries = require('./concatSeries');
 
-[sub_resource type="Resource" id="Resource_x28u6"]
-script = ExtResource("5_jj7s8")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("19_yxuth")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _concatSeries2 = _interopRequireDefault(_concatSeries);
 
-[sub_resource type="Resource" id="Resource_dr2l1"]
-script = ExtResource("5_jj7s8")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("20_05jqx")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _constant = require('./constant');
 
-[sub_resource type="Resource" id="Resource_fqrg8"]
-script = ExtResource("5_jj7s8")
-time_start = 1180
-time_end = 1200
-enemy = ExtResource("21_s5cut")
-enemy_num = 1
-enemy_spawn_delay = 0
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+var _constant2 = _interopRequireDefault(_constant);
 
-[node name="Node2D" type="Node2D"]
-script = ExtResource("1_yfuda")
+var _detect = require('./detect');
 
-[node name="Player" parent="." instance=ExtResource("2_40uwv")]
+var _detect2 = _interopRequireDefault(_detect);
 
-[node name="Loot" type="Node2D" parent="." groups=["loot"]]
+var _detectLimit = require('./detectLimit');
 
-[node name="EnemySpawner2" parent="." instance=ExtResource("3_p01g4")]
-spawns = Array[Resource]([SubResource("Resource_bcr1u"), SubResource("Resource_cus64"), SubResource("Resource_2rhhc"), SubResource("Resource_a8nfs"), SubResource("Resource_5if66"), SubResource("Resource_d0hgj"), SubResource("Resource_m81qb"), SubResource("Resource_fpwuy"), SubResource("Resource_udhae"), SubResource("Resource_1aydu"), SubResource("Resource_gkuqt"), SubResource("Resource_312pw"), SubResource("Resource_dcchx"), SubResource("Resource_6iopg"), SubResource("Resource_ai5rd"), SubResource("Resource_jm0p1"), SubResource("Resource_iwi78"), SubResource("Resource_tpuh1"), SubResource("Resource_sp401"), SubResource("Resource_gxai1"), SubResource("Resource_erbhh"), SubResource("Resource_tg8m8"), SubResource("Resource_r8olj"), SubResource("Resource_x28u6"), SubResource("Resource_dr2l1"), SubResource("Resource_fqrg8")])
+var _detectLimit2 = _interopRequireDefault(_detectLimit);
 
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("10_ku36i")
-autoplay = true
+var _detectSeries = require('./detectSeries');
 
-[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+var _detectSeries2 = _interopRequireDefault(_detectSeries);
 
-[node name="ParallaxLayer" type="ParallaxLayer" parent="ParallaxBackground"]
-texture_repeat = 3
-motion_mirroring = Vector2(1024, 1024)
+var _dir = require('./dir');
 
-[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer"]
-texture_repeat = 2
-texture = ExtResource("1_lo5ox")
-centered = false
+var _dir2 = _interopRequireDefault(_dir);
 
-[node name="AudioStreamPlayer2" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("12_h2aik")
+var _doUntil = require('./doUntil');
 
-[node name="AudioStreamPlayer3" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("13_0wqet")
+var _doUntil2 = _interopRequireDefault(_doUntil);
 
-[connection signal="playerdeath" from="Player" to="Player" method="_on_playerdeath"]
-[connection signal="finished" from="AudioStreamPlayer" to="AudioStreamPlayer2" method="play"]
-[connection signal="finished" from="AudioStreamPlayer2" to="AudioStreamPlayer3" method="play"]
-[connection signal="finished" from="AudioStreamPlayer3" to="AudioStreamPlayer" method="play"]
+var _doWhilst = require('./doWhilst');
+
+var _doWhilst2 = _interopRequireDefault(_doWhilst);
+
+var _each = require('./each');
+
+var _each2 = _interopRequireDefault(_each);
+
+var _eachLimit = require('./eachLimit');
+
+var _eachLimit2 = _interopRequireDefault(_eachLimit);
+
+var _eachOf = require('./eachOf');
+
+var _eachOf2 = _interopRequireDefault(_eachOf);
+
+var _eachOfLimit = require('./eachOfLimit');
+
+var _eachOfLimit2 = _interopRequireDefault(_eachOfLimit);
+
+var _eachOfSeries = require('./eachOfSeries');
+
+var _eachOfSeries2 = _interopRequireDefault(_eachOfSeries);
+
+var _eachSeries = require('./eachSeries');
+
+var _eachSeries2 = _interopRequireDefault(_eachSeries);
+
+var _ensureAsync = require('./ensureAsync');
+
+var _ensureAsync2 = _interopRequireDefault(_ensureAsync);
+
+var _every = require('./every');
+
+var _every2 = _interopRequireDefault(_every);
+
+var _everyLimit = require('./everyLimit');
+
+var _everyLimit2 = _interopRequireDefault(_everyLimit);
+
+var _everySeries = require('./everySeries');
+
+var _everySeries2 = _interopRequireDefault(_everySeries);
+
+var _filter = require('./filter');
+
+var _filter2 = _interopRequireDefault(_filter);
+
+var _filterLimit = require('./filterLimit');
+
+var _filterLimit2 = _interopRequireDefault(_filterLimit);
+
+var _filterSeries = require('./filterSeries');
+
+var _filterSeries2 = _interopRequireDefault(_filterSeries);
+
+var _forever = require('./forever');
+
+var _forever2 = _interopRequireDefault(_forever);
+
+var _groupBy = require('./groupBy');
+
+var _groupBy2 = _interopRequireDefault(_groupBy);
+
+var _groupByLimit = require('./groupByLimit');
+
+var _groupByLimit2 = _interopRequireDefault(_groupByLimit);
+
+var _groupBySeries = require('./groupBySeries');
+
+var _groupBySeries2 = _interopRequireDefault(_groupBySeries);
+
+var _log = require('./log');
+
+var _log2 = _interopRequireDefault(_log);
+
+var _map = require('./map');
+
+var _map2 = _interopRequireDefault(_map);
+
+var _mapLimit = require('./mapLimit');
+
+var _mapLimit2 = _interopRequireDefault(_mapLimit);
+
+var _mapSeries = require('./mapSeries');
+
+var _mapSeries2 = _interopRequireDefault(_mapSeries);
+
+var _mapValues = require('./mapValues');
+
+var _mapValues2 = _interopRequireDefault(_mapValues);
+
+var _mapValuesLimit = require('./mapValuesLimit');
+
+var _mapValuesLimit2 = _interopRequireDefault(_mapValuesLimit);
+
+var _mapValuesSeries = require('./mapValuesSeries');
+
+var _mapValuesSeries2 = _interopRequireDefault(_mapValuesSeries);
+
+var _memoize = require('./memoize');
+
+var _memoize2 = _interopRequireDefault(_memoize);
+
+var _nextTick = require('./nextTick');
+
+var _nextTick2 = _interopRequireDefault(_nextTick);
+
+var _parallel = require('./parallel');
+
+var _parallel2 = _interopRequireDefault(_parallel);
+
+var _parallelLimit = require('./parallelLimit');
+
+var _parallelLimit2 = _interopRequireDefault(_parallelLimit);
+
+var _priorityQueue = require('./priorityQueue');
+
+var _priorityQueue2 = _interopRequireDefault(_priorityQueue);
+
+var _queue = require('./queue');
+
+var _queue2 = _interopRequireDefault(_queue);
+
+var _race = require('./race');
+
+var _race2 = _interopRequireDefault(_race);
+
+var _reduce = require('./reduce');
+
+var _reduce2 = _interopRequireDefault(_reduce);
+
+var _reduceRight = require('./reduceRight');
+
+var _reduceRight2 = _interopRequireDefault(_reduceRight);
+
+var _reflect = require('./reflect');
+
+var _reflect2 = _interopRequireDefault(_reflect);
+
+var _reflectAll = require('./reflectAll');
+
+var _reflectAll2 = _interopRequireDefault(_reflectAll);
+
+var _reject = require('./reject');
+
+var _reject2 = _interopRequireDefault(_reject);
+
+var _rejectLimit = require('./rejectLimit');
+
+var _rejectLimit2 = _interopRequireDefault(_rejectLimit);
+
+var _rejectSeries = require('./rejectSeries');
+
+var _rejectSeries2 = _interopRequireDefault(_rejectSeries);
+
+var _retry = require('./retry');
+
+var _retry2 = _interopRequireDefault(_retry);
+
+var _retryable = require('./retryable');
+
+var _retryable2 = _interopRequireDefault(_retryable);
+
+var _seq = require('./seq');
+
+var _seq2 = _interopRequireDefault(_seq);
+
+var _series = require('./series');
+
+var _series2 = _interopRequireDefault(_series);
+
+var _setImmediate = require('./setImmediate');
+
+var _setImmediate2 = _interopRequireDefault(_setImmediate);
+
+var _some = require('./some');
+
+var _some2 = _interopRequireDefault(_some);
+
+var _someLimit = require('./someLimit');
+
+var _someLimit2 = _interopRequireDefault(_someLimit);
+
+var _someSeries = require('./someSeries');
+
+var _someSeries2 = _interopRequireDefault(_someSeries);
+
+var _sortBy = require('./sortBy');
+
+var _sortBy2 = _interopRequireDefault(_sortBy);
+
+var _timeout = require('./timeout');
+
+var _timeout2 = _interopRequireDefault(_timeout);
+
+var _times = require('./times');
+
+var _times2 = _interopRequireDefault(_times);
+
+var _timesLimit = require('./timesLimit');
+
+var _timesLimit2 = _interopRequireDefault(_timesLimit);
+
+var _timesSeries = require('./timesSeries');
+
+var _timesSeries2 = _interopRequireDefault(_timesSeries);
+
+var _transform = require('./transform');
+
+var _transform2 = _interopRequireDefault(_transform);
+
+var _tryEach = require('./tryEach');
+
+var _tryEach2 = _interopRequireDefault(_tryEach);
+
+var _unmemoize = require('./unmemoize');
+
+var _unmemoize2 = _interopRequireDefault(_unmemoize);
+
+var _until = require('./until');
+
+var _until2 = _interopRequireDefault(_until);
+
+var _waterfall = require('./waterfall');
+
+var _waterfall2 = _interopRequireDefault(_waterfall);
+
+var _whilst = require('./whilst');
+
+var _whilst2 = _interopRequireDefault(_whilst);
+
+function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+/**
+ * An "async function" in the context of Async is an asynchronous function with
+ * a variable number of parameters, with the final parameter being a callback.
+ * (`function (arg1, arg2, ..., callback) {}`)
+ * The final callback is of the form `callback(err, results...)`, which must be
+ * called once the function is completed.  The callback should be called with a
+ * Error as its first argument to signal that an error occurred.
+ * Otherwise, if no error occurred, it should be called with `null` as the first
+ * argument, and any additional `result` arguments that may apply, to signal
+ * successful completion.
+ * The callback must be called exactly once, ideally on a later tick of the
+ * JavaScript event loop.
+ *
+ * This type of function is also referred to as a "Node-style async function",
+ * or a "continuation passing-style function" (CPS). Most of the methods of this
+ * library are themselves CPS/Node-style async functions, or functions that
+ * return CPS/Node-style async functions.
+ *
+ * Wherever we accept a Node-style async function, we also directly accept an
+ * [ES2017 `async` function]{@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function}.
+ * In this case, the `async` function will not be passed a final callback
+ * argument, and any thrown error will be used as the `err` argument of the
+ * implicit callback, and the return value will be used as the `result` value.
+ * (i.e. a `rejected` of the returned Promise becomes the `err` callback
+ * argument, and a `resolved` value becomes the `result`.)
+ *
+ * Note, due to JavaScript limitations, we can only detect native `async`
+ * functions and not transpilied implementations.
+ * Your environment must have `async`/`await` support for this to work.
+ * (e.g. Node > v7.6, or a recent version of a modern browser).
+ * If you are using `async` functions through a transpiler (e.g. Babel), you
+ * must still wrap the function with [asyncify]{@link module:Utils.asyncify},

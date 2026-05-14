@@ -1,24 +1,37 @@
-[remap]
+# LuciferOS Theme CSS
 
-importer="wav"
-type="AudioStreamWAV"
-uid="uid://bg7opimxw1p6l"
-path="res://.godot/imported/Opeth — Ghost of Perdition (7) [MIDIfind.com].WAV-68bcd7c72c46bba28e99c8cb32259507.sample"
+* {
+    background-color: #000;
+    color: #0f0;
+    font-family: 'Courier New';
+    border-color: #f00;
+}
 
-[deps]
+QMainWindow {
+    background-color: #000;
+}
 
-source_file="res://Audio/Music/Opeth — Ghost of Perdition (7) [MIDIfind.com].WAV"
-dest_files=["res://.godot/imported/Opeth — Ghost of Perdition (7) [MIDIfind.com].WAV-68bcd7c72c46bba28e99c8cb32259507.sample"]
+QTextEdit {
+    background-color: #0a0a0a;
+    color: #0f0;
+    border: 2px solid #f00;
+    padding: 10px;
+    font-size: 11pt;
+}
 
-[params]
+QPushButton {
+    background-color: #f00;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    font-weight: bold;
+    border-radius: 5px;
+}
 
-force/8_bit=false
-force/mono=false
-force/max_rate=false
-force/max_rate_hz=44100
-edit/trim=false
-edit/normalize=false
-edit/loop_mode=0
-edit/loop_begin=0
-edit/loop_end=-1
-compress/mode=2
+QPushButton:hover {
+    background-color: #ff3333;
+    box-shadow: 0 0 10px #ff0000;
+}
+
+QLineEdit {
+    background-color: 

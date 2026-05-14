@@ -1,34 +1,30 @@
-[remap]
+'use strict';
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dwlckrxaxt6h2"
-path="res://.godot/imported/Centipede_walk.png-d668b85f90848585fe00b45eb4d98e0b.ctex"
-metadata={
-"vram_texture": false
-}
+var keys = require('object-keys');
+var hasSymbols = typeof Symbol === 'function' && typeof Symbol('foo') === 'symbol';
 
-[deps]
+var toStr = Object.prototype.toString;
+var concat = Array.prototype.concat;
+var defineDataProperty = require('define-data-property');
 
-source_file="res://Textures/Enemy/Centipede_walk.png"
-dest_files=["res://.godot/imported/Centipede_walk.png-d668b85f90848585fe00b45eb4d98e0b.ctex"]
+var isFunction = function (fn) {
+	return typeof fn === 'function' && toStr.call(fn) === '[object Function]';
+};
 
-[params]
+var supportsDescriptors = require('has-property-descriptors')();
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+var defineProperty = function (object, name, value, predicate) {
+	if (name in object) {
+		if (predicate === true) {
+			if (object[name] === value) {
+				return;
+			}
+		} else if (!isFunction(predicate) || !predicate()) {
+			return;
+		}
+	}
+
+	if (supportsDescriptors) {
+		defineDataProperty(object, name, value, true);
+	} else {
+		defineDataPro

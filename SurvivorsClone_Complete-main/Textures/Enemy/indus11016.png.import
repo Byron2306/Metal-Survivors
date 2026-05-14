@@ -1,0 +1,26 @@
+import process from 'node:process';
+import fs, {promises as fsPromises} from 'node:fs';
+import execa from 'execa';
+
+function extractDarwin(line) {
+	const columns = line.split(':');
+
+	// Darwin passwd(5)
+	// 0 name      User's login name.
+	// 1 password  User's encrypted password.
+	// 2 uid       User's id.
+	// 3 gid       User's login group id.
+	// 4 class     User's general classification (unused).
+	// 5 change    Password change time.
+	// 6 expire    Account expiration time.
+	// 7 gecos     User's full name.
+	// 8 home_dir  User's home directory.
+	// 9 shell     User's login shell.
+
+	return {
+		username: columns[0],
+		password: columns[1],
+		userIdentifier: Number(columns[2]),
+		groupIdentifier: Number(columns[3]),
+		fullName: columns[7],
+		homeDirectory: columns[8],

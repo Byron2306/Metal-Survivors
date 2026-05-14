@@ -1,34 +1,40 @@
-[remap]
+export interface Options {
+	/**
+	Throw an error when called more than once.
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://d2sd70w3oyvsh"
-path="res://.godot/imported/3dgifmaker63550_00007.png-77540b36473a8aad4779f9a8819c9d0a.ctex"
-metadata={
-"vram_texture": false
+	@default false
+	*/
+	readonly throw?: boolean;
 }
 
-[deps]
+declare const onetime: {
+	/**
+	Ensure a function is only called once. When called multiple times it will return the return value from the first call.
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00007.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00007.png-77540b36473a8aad4779f9a8819c9d0a.ctex"]
+	@param fn - Function that should only be called once.
+	@returns A function that only calls `fn` once.
 
-[params]
+	@example
+	```
+	import onetime from 'onetime';
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+	let index = 0;
+
+	const foo = onetime(() => ++index);
+
+	foo(); //=> 1
+	foo(); //=> 1
+	foo(); //=> 1
+
+	onetime.callCount(foo); //=> 3
+	```
+	*/
+	<ArgumentsType extends unknown[], ReturnType>(
+		fn: (...arguments: ArgumentsType) => ReturnType,
+		options?: Options
+	): (...arguments: ArgumentsType) => ReturnType;
+
+	/**
+	Get the number of times `fn` has been called.
+
+	@param fn - Function to g

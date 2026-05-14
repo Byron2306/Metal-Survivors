@@ -1,24 +1,3 @@
-[remap]
-
-importer="wav"
-type="AudioStreamWAV"
-uid="uid://byaeok2cq88c6"
-path="res://.godot/imported/Rammstein — Du Hast [MIDIfind.com].WAV-cf0977cb3e0116edb4c8317c08579ce2.sample"
-
-[deps]
-
-source_file="res://Audio/Music/Rammstein — Du Hast [MIDIfind.com].WAV"
-dest_files=["res://.godot/imported/Rammstein — Du Hast [MIDIfind.com].WAV-cf0977cb3e0116edb4c8317c08579ce2.sample"]
-
-[params]
-
-force/8_bit=false
-force/mono=false
-force/max_rate=false
-force/max_rate_hz=44100
-edit/trim=false
-edit/normalize=false
-edit/loop_mode=0
-edit/loop_begin=0
-edit/loop_end=-1
-compress/mode=2
+[2026-01-31T16:29:42.898238000Z] {"component":"apiproxy","level":"info","msg":">> GET /v1.52/containers/f4dcd31404a4e41434bc3ce97cb9b468806f69fde50f34920a6c8c3d889dd9a7/stats?stream=false","time":"2026-01-31T18:29:42.889313500+02:00","user_agent":"Docker-Client/29.1.5 (windows)"}
+[2026-01-31T16:29:43.082354300Z] {"component":"apiproxy","level":"info","msg":">> GET /v1.52/containers/e7833322c4e22773c3365e680e3dddd4c221d6d03584ec6f8a6f7fde9a0c7942/stats?stream=false","time":"2026-01-31T18:29:42.890710200+02:00","user_agent":"Docker-Client/29.1.5 (windows)"}
+[2026-01-31T16:2

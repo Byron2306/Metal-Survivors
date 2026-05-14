@@ -1,0 +1,42 @@
+<sup>yoctocolors 🌈</sup>
+
+> The smallest and fastest command-line coloring package on the internet
+
+*Check out [Chalk](https://github.com/chalk/chalk) if you want something more mature and comprehensive.*
+
+## Highlights
+
+- Tiny
+- Fast
+- Handles nested colors
+- Tree-shakeable
+- No dependencies
+- Actively maintained
+
+## Install
+
+```sh
+npm install yoctocolors
+```
+
+## Usage
+
+```js
+import colors from 'yoctocolors';
+
+console.log(colors.red('Yo!'));
+
+console.log(colors.blue(`Welcome to the ${colors.green('yoctocolors')} package!`));
+```
+
+You can also import colors as named imports:
+
+```js
+import {red, blue, green} from 'yoctocolors';
+
+console.log(red('Yo!'));
+
+console.log(blue(`Welcome to the ${green('yoctocolors')} package!`));
+```
+
+*This package supports [basic color detection](https://nodejs.org/api/tty.html#w

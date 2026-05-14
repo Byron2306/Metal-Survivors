@@ -1,34 +1,47 @@
-[remap]
+const envKeyToSetting = require('./envKeyToSetting');
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://cfrlddbbkkfgr"
-path="res://.godot/imported/3dgifmaker63550_00059.jpg-4459a185f98109dad085d7e97eb2ccf4.ctex"
-metadata={
-"vram_texture": false
-}
+const fixtures = [
+	[
+		'FOO',
+		'foo',
+	],
+	[
+		'//npm.pkg.github.com/:_authToken',
+		'//npm.pkg.github.com/:_authToken',
+	],
+	[
+		'_authToken',
+		'_authToken',
+	],
+	[
+		'//npm.pkg.github.com/:_authtoken',
+		'//npm.pkg.github.com/:_authToken',
+	],
+	[
+		'_authtoken',
+		'_authToken',
+	],
+	[
+		'//npm.pkg.github.com/:_auth',
+		'//npm.pkg.github.com/:_auth',
+	],
+	[
+		'_auth',
+		'_auth',
+	],
+	[
+		'//npm.pkg.github.com/:_always_auth',
+		'//npm.pkg.github.com/:_always-auth',
+	],
+	[
+		'_always_auth',
+		'_always-auth',
+	],
+	[
+		'//pkgs.dev.azure.com/azure-devops-org/_packaging/feed-name/npm/registry/:_authtoken',
+		'//pkgs.dev.azure.com/azure-devops-org/_packaging/feed-name/npm/registry/:_authToken',
+	],
+];
 
-[deps]
-
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00059.jpg"
-dest_files=["res://.godot/imported/3dgifmaker63550_00059.jpg-4459a185f98109dad085d7e97eb2ccf4.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+test('envKeyToSetting()', () => {
+	for (const [key, expe

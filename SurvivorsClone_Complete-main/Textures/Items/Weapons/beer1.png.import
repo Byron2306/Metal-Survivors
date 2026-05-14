@@ -1,34 +1,35 @@
-[remap]
+import type {NonRecursiveType, ReadonlyKeysOfUnion, ValueOfUnion} from './internal';
+import type {KeysOfUnion} from './keys-of-union';
+import type {SharedUnionFields} from './shared-union-fields';
+import type {Simplify} from './simplify';
+import type {UnknownArray} from './unknown-array';
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://24gjuadofjw7"
-path="res://.godot/imported/beer1.png-303f9a413239f73de807d5b55bdc1402.ctex"
-metadata={
-"vram_texture": false
-}
+/**
+Create a type with all fields from a union of object types.
 
-[deps]
+Use-cases:
+- You want a safe object type where each key exists in the union object.
 
-source_file="res://Textures/Items/Weapons/beer1.png"
-dest_files=["res://.godot/imported/beer1.png-303f9a413239f73de807d5b55bdc1402.ctex"]
+@example
+```
+import type {AllUnionFields} from 'type-fest';
 
-[params]
+type Cat = {
+	name: string;
+	type: 'cat';
+	catType: string;
+};
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+type Dog = {
+	name: string;
+	type: 'dog';
+	dogType: string;
+};
+
+function displayPetInfo(petInfo: Cat | Dog) {
+	// typeof petInfo =>
+	// {
+	// 	name: string;
+	// 	type: 'cat';
+	// 	catType: string;
+	// } | 

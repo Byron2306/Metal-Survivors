@@ -1,34 +1,51 @@
-[remap]
+/**
+Directory for user-specific data files.
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://c54qb6fm5mf4k"
-path="res://.godot/imported/3dgifmaker63550_00078.png-b888a5979a7ae8f5ef0359a3062a58e2.ctex"
-metadata={
-"vram_texture": false
-}
+@example
+```
+import {xdgData} from 'xdg-basedir';
 
-[deps]
+console.log(xdgData);
+//=> '/home/sindresorhus/.local/share'
+```
+*/
+export const xdgData: string | undefined;
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00078.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00078.png-b888a5979a7ae8f5ef0359a3062a58e2.ctex"]
+/**
+Directory for user-specific configuration files.
 
-[params]
+@example
+```
+import {xdgConfig} from 'xdg-basedir';
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+console.log(xdgConfig);
+//=> '/home/sindresorhus/.config'
+```
+*/
+export const xdgConfig: string | undefined;
+
+/**
+Directory for user-specific state files.
+
+@example
+```
+import {xdgState} from 'xdg-basedir';
+
+console.log(xdgState);
+//=> '/home/sindresorhus/.local/state'
+```
+*/
+export const xdgState: string | undefined;
+
+/**
+Directory for user-specific non-essential data files.
+
+@example
+```
+import {xdgCache} from 'xdg-basedir';
+
+console.log(xdgCache);
+//=> '/home/sindresorhus/.cache'
+```
+*/
+export cons

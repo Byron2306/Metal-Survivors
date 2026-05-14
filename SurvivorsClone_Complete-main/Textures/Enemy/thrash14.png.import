@@ -1,34 +1,29 @@
-[remap]
+# strip-final-newline
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://d1ubye0evfvva"
-path="res://.godot/imported/thrash14.png-27369e509afa7833433131888c4022fa.ctex"
-metadata={
-"vram_texture": false
-}
+> Strip the final [newline character](https://en.wikipedia.org/wiki/Newline) from a string/buffer
 
-[deps]
+Can be useful when parsing the output of, for example, `ChildProcess#execFile`, as [binaries usually output a newline at the end](https://stackoverflow.com/questions/729692/why-should-text-files-end-with-a-newline). Normally, you would use `stdout.trim()`, but that would also remove newlines at the start and whitespace.
 
-source_file="res://Textures/Enemy/thrash14.png"
-dest_files=["res://.godot/imported/thrash14.png-27369e509afa7833433131888c4022fa.ctex"]
+## Install
 
-[params]
+```
+$ npm install strip-final-newline
+```
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+## Usage
+
+```js
+import stripFinalNewline from 'strip-final-newline';
+
+stripFinalNewline('foo\nbar\n\n');
+//=> 'foo\nbar\n'
+
+stripFinalNewline(Buffer.from('foo\nbar\n\n')).toString();
+//=> 'foo\nbar\n'
+```
+
+---
+
+<div align="center">
+	<b>
+		<a href="https://tidelift.com/subs

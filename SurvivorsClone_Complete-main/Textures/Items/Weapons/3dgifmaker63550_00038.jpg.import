@@ -1,34 +1,19 @@
-[remap]
-
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://b1fwputh4i2ev"
-path="res://.godot/imported/3dgifmaker63550_00038.jpg-5e42fc2c3f7b3527949bb1a3a88a8ec1.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00038.jpg"
-dest_files=["res://.godot/imported/3dgifmaker63550_00038.jpg-5e42fc2c3f7b3527949bb1a3a88a8ec1.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+{
+  "name": "@sec-ant/readable-stream",
+  "description": "A tiny, zero-dependency yet spec-compliant asynchronous iterator polyfill/ponyfill for ReadableStreams.",
+  "private": false,
+  "version": "0.4.1",
+  "type": "module",
+  "files": ["./dist"],
+  "main": "./dist/index/index.js",
+  "module": "./dist/index/index.js",
+  "exports": {
+    ".": "./dist/index/index.js",
+    "./asyncIterator": "./dist/index/asyncIterator.js",
+    "./fromAnyIterable": "./dist/index/fromAnyIterable.js",
+    "./ponyfill": "./dist/ponyfill/index.js",
+    "./ponyfill/asyncIterator": "./dist/ponyfill/asyncIterator.js",
+    "./ponyfill/fromAnyIterable": "./dist/ponyfill/fromAnyIterable.js",
+    "./polyfill": "./dist/polyfill/index.js",
+    "./polyfill/asyncIterator": "./dist/polyfill/asyncIterator.js",
+    "./polyfill/fromAnyIterable": 

@@ -1,0 +1,13 @@
+/// <reference types="node" resolution-mode="require"/>
+import { type PipelineOptions, type PipelineSource, type PipelineTransform, type PipelineTransformSource, Transform } from 'node:stream';
+import { type MinimatchOptions } from 'minimatch';
+export { pipeline } from 'node:stream/promises';
+export type File = {
+    path: string;
+    contents: any;
+};
+type TransformFile<F extends File = File> = (this: Transform, file: F) => Promise<F | undefined> | F | undefined;
+type PassthroughFile<F extends File = File> = (file: F) => Promise<void> | void;
+type FilterFile<F extends File = File> = (file: F) => Promise<boolean> | boolean;
+export type FilePipelineTransform<F extends File = File> = PipelineTransform<PipelineTransformSource<F>, F>;
+export declare const filePipeline: <F exte

@@ -1,34 +1,45 @@
-[remap]
+export interface CSPair { // eslint-disable-line @typescript-eslint/naming-convention
+	/**
+	The ANSI terminal control sequence for starting this style.
+	*/
+	readonly open: string;
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dimnnndg8vxp6"
-path="res://.godot/imported/3dgifmaker63550_00048.png-a8838e28057a03828510a4c4c2b379eb.ctex"
-metadata={
-"vram_texture": false
+	/**
+	The ANSI terminal control sequence for ending this style.
+	*/
+	readonly close: string;
 }
 
-[deps]
+export interface ColorBase {
+	/**
+	The ANSI terminal control sequence for ending this color.
+	*/
+	readonly close: string;
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00048.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00048.png-a8838e28057a03828510a4c4c2b379eb.ctex"]
+	ansi(code: number): string;
 
-[params]
+	ansi256(code: number): string;
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+	ansi16m(red: number, green: number, blue: number): string;
+}
+
+export interface Modifier {
+	/**
+	Resets the current color chain.
+	*/
+	readonly reset: CSPair;
+
+	/**
+	Make text bold.
+	*/
+	readonly bold: CSPair;
+
+	/**
+	Emitting only a small amount of light.
+	*/
+	readonly dim: CSPair;
+
+	/**
+	Make text italic. (Not widely supported)
+	*/
+	readonly italic: CSPai

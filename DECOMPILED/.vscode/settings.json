@@ -1,0 +1,7 @@
+{
+    "DockerRun.DisableDockerrc": true,
+    "security.workspace.trust.startInRestrictedMode": true,
+    "window.openFilesInNewWindow": "off",
+    "window.openWithoutArgumentsInNewWindow": "off",
+    "window.restoreWindows": "none"
+}

@@ -1,0 +1,39 @@
+# figures
+
+> Unicode symbols with fallbacks for older terminals
+
+[![](screenshot.png)](index.js)
+
+[*and more...*](index.js)
+
+Terminals such as Windows Console Host (and CMD) only support a [limited character set](http://en.wikipedia.org/wiki/Code_page_437).
+
+## Install
+
+```sh
+npm install figures
+```
+
+## Usage
+
+```js
+import figures, {mainSymbols, fallbackSymbols, replaceSymbols} from 'figures';
+
+console.log(figures.tick);
+// On terminals with Unicode symbols:  ✔
+// On other terminals:                 √
+
+console.log(mainSymbols.tick);
+// On all terminals:  ✔
+
+console.log(fallbackSymbols.tick);
+// On all terminals:  √
+
+console.log(replaceSymbols('✔ check'));
+// On terminals with Unicode symbols:  ✔ check
+// On other terminals:                 √ check
+```
+
+## API
+
+#

@@ -1,24 +1,3 @@
-[remap]
-
-importer="wav"
-type="AudioStreamWAV"
-uid="uid://dah7ym4u47spr"
-path="res://.godot/imported/Dream Theater — Pull Me Under (4) [MIDIfind.com].WAV-a203ac13e2dc3c64c61a376264646536.sample"
-
-[deps]
-
-source_file="res://Audio/Music/Dream Theater — Pull Me Under (4) [MIDIfind.com].WAV"
-dest_files=["res://.godot/imported/Dream Theater — Pull Me Under (4) [MIDIfind.com].WAV-a203ac13e2dc3c64c61a376264646536.sample"]
-
-[params]
-
-force/8_bit=false
-force/mono=false
-force/max_rate=false
-force/max_rate_hz=44100
-edit/trim=false
-edit/normalize=false
-edit/loop_mode=0
-edit/loop_begin=0
-edit/loop_end=-1
-compress/mode=2
+91c999486b4989/stats?stream=false","time":"2026-01-31T18:10:43.083060900+02:00","user_agent":"Docker-Client/29.1.5 (windows)"}
+[2026-01-31T16:10:43.133265400Z] {"component":"apiproxy","level":"info","msg":">> GET /v1.52/containers/2c329040dd16e7aa8ea8f9b9658c3384c26747a71bc7b6164b256514756795d7/stats?stream=false","time":"2026-01-31T18:10:43.116352900+02:00","user_agent":"Docker-Client/29.1.5 (windows)"}
+[2026-01-31T16:10:43.251528400Z] {"component":"apiproxy","level":"info","msg":"<< GET /v1.52/containers/9ea44a4b2eedc467c91baa12bdf8388c79c2f1e5ba6e02e5d845a131797d1e2f/stats?stream=false","time":"2026-01-31T18:1

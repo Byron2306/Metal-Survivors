@@ -1,34 +1,29 @@
-[remap]
+'use strict'
+const http = require('http')
+const { STATUS_CODES } = http
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://b0gmqmxfctk8g"
-path="res://.godot/imported/prog9.png-7aea7f91fd2e242d9a4f1e7a2907f4e7.ctex"
-metadata={
-"vram_texture": false
-}
+const Headers = require('./headers.js')
+const Body = require('./body.js')
+const { clone, extractContentType } = Body
 
-[deps]
+const INTERNALS = Symbol('Response internals')
 
-source_file="res://Textures/Enemy/prog9.png"
-dest_files=["res://.godot/imported/prog9.png-7aea7f91fd2e242d9a4f1e7a2907f4e7.ctex"]
+class Response extends Body {
+  constructor (body = null, opts = {}) {
+    super(body, opts)
 
-[params]
+    const status = opts.status || 200
+    const headers = new Headers(opts.headers)
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+    if (body !== null && body !== undefined && !headers.has('Content-Type')) {
+      const contentType = extractContentType(body)
+      if (contentType) {
+        headers.append('Content-Type', contentType)
+      }
+    }
+
+    this[INTERNALS] = {
+      url: opts.url,
+      status,
+      statusText: opts.statusText || STATUS_CODES[status],
+      

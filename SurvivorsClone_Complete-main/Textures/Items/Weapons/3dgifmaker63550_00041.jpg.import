@@ -1,34 +1,25 @@
-[remap]
+export interface Options {
+	/**
+	Skip modifying [non-configurable properties](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertyDescriptor#Description) instead of throwing an error.
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dc5etgkx2bhny"
-path="res://.godot/imported/3dgifmaker63550_00041.jpg-201c9e12479da55f77b767cf09ab10cc.ctex"
-metadata={
-"vram_texture": false
+	@default false
+	*/
+	readonly ignoreNonConfigurable?: boolean;
 }
 
-[deps]
+/**
+Modifies the `to` function to mimic the `from` function. Returns the `to` function.
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00041.jpg"
-dest_files=["res://.godot/imported/3dgifmaker63550_00041.jpg-201c9e12479da55f77b767cf09ab10cc.ctex"]
+`name`, `displayName`, and any other properties of `from` are copied. The `length` property is not copied. Prototype, class, and inherited properties are copied.
 
-[params]
+`to.toString()` will return the same as `from.toString()` but prepended with a `Wrapped with to()` comment.
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+@param to - Mimicking function.
+@param from - Function to mimic.
+@returns The modified `to` function.
+
+@example
+```
+import mimicFunction from 'mimic-fn';
+
+fun

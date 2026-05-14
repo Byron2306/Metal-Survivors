@@ -1,34 +1,32 @@
-[remap]
+# is-stream
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://bx1jk21phh7kr"
-path="res://.godot/imported/3dgifmaker63550_00064.png-2f8b2253ee7e6c35ed276d32712f80ea.ctex"
-metadata={
-"vram_texture": false
-}
+> Check if something is a [Node.js stream](https://nodejs.org/api/stream.html)
 
-[deps]
+## Install
 
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00064.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00064.png-2f8b2253ee7e6c35ed276d32712f80ea.ctex"]
+```sh
+npm install is-stream
+```
 
-[params]
+## Usage
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+```js
+import fs from 'node:fs';
+import {isStream} from 'is-stream';
+
+isStream(fs.createReadStream('unicorn.png'));
+//=> true
+
+isStream({});
+//=> false
+```
+
+## API
+
+### isStream(stream, options?)
+
+Returns a `boolean` for whether it's a [`Stream`](https://nodejs.org/api/stream.html#stream_stream).
+
+### isWritableStream(stream, options?)
+
+Returns a `boolean` for whether it's a [`stream.Writable`](https://nodejs.org/api/stream.html#stream_class_stream_writable), an [`http.OutgoingMessage`](https://nodejs.org/api/http.html#class-httpoutgoingmessage), an [`http.ServerResponse`](https://nodejs.org/api/http.html#class-httpserverresponse) or an [`http.ClientRequest`](https

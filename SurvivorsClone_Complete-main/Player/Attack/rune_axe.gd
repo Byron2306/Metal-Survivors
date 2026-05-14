@@ -1,50 +1,57 @@
-extends Area2D
-class_name RuneAxeSlice
+ata to read into a Buffer**
 
-@export var damage:    int   = 3
-@export var swing_time: float = 0.6
+returns `Buffer`
 
-enum SwingDir { LEFT, RIGHT }
-
-@onready var sprite:    Sprite2D          = $Sprite2D
-@onready var col_shape: CollisionShape2D = $CollisionShape2D
-
-# **Always** use a _pure_ vertical offset here.
-#  X must be zero, Y is how far up from the player's origin you want the blade.
-const AXE_SPAWN_OFFSET := Vector2(0, -40)
-
-func _ready() -> void:
-	# 1) Enable the Area2D to detect bodies
-	monitoring = true
-	# 2) Make sure the CollisionShape2D is active
-	col_shape.disabled = false
-	# 3) Hook up the collision callback
-	connect("body_entered", Callable(self, "_on_body_entered"))
-
-func start_swing(dir: int) -> void:
-	position = AXE_SPAWN_OFFSET
-	var target_angle = PI/2 if dir == SwingDir.RIGHT else -PI/2
-
-	var tw = create_tween()
-	tw.tween_method(
-		Callable(self, "orbit_to_angle"),
-		0.0,
-		target_angle,
-		swing_time
-	)
-	tw.tween_callback(Callable(self, "queue_free"))
-	tw.play()
+> Note: This function uses `slice` to retrieve the Buffer.
 
 
-func orbit_to_angle(a: float) -> void:
-	# 1) Move the slice around that fixed spawn point
-	position = AXE_SPAWN_OFFSET.rotated(a)
-	# 2) Rotate the blade so it always “points” along its path
-	rotation = a
+### SmartBuffer.readBufferNT()
 
-func _on_body_entered(body: Node) -> void:
-	if body.is_in_group("enemy") and body.has_method("_on_hurt_box_hurt"):
-		var dir_vec = (position - AXE_SPAWN_OFFSET).normalized()
-		body._on_hurt_box_hurt(damage, dir_vec, 0)
-	elif body.is_in_group("wall"):
-		queue_free()
+returns `Buffer`
+
+> Note: This reads the next sequence of bytes in the buffer until a null (0x00) value is found. (Null terminated buffer)
+> Note: This function uses `slice` to retrieve the Buffer.
+
+
+## Writing Data
+
+smart-buffer supports all of the common write functions you will find in the vanilla Buffer class. The only difference is, you do not need to specify which location to write to in your Buffer by default. You do however have the option of **inserting** a piece of data into your smart-buffer at a given location. 
+
+
+## Writing Numeric Values
+
+
+For numeric values, you simply need to call the function you want, and the data is written at the end of the internal Buffer's current write position. You can specify a offset/position to **insert** the given value at, but keep in mind this does not override data at the given position. This feature also does not work properly when inserting a value beyond the current internal length of the smart-buffer (length being the .length property of the smart-buffer instance you're writing to)
+
+Supported Operations:
+* writeInt8
+* writeInt16BE
+* writeInt16LE
+* writeInt32BE
+* writeInt32LE
+* writeBigInt64BE
+* writeBigInt64LE
+* writeUInt8
+* writeUInt16BE
+* writeUInt16LE
+* writeUInt32BE
+* writeUInt32LE
+* writeBigUInt64BE
+* writeBigUInt64LE
+* writeFloatBE
+* writeFloatLE
+* writeDoubleBE
+* writeDoubleLE
+
+The following signature is the same for all the above functions:
+
+### SmartBuffer.writeInt8( value, [offset] )
+> `Number` **A valid Int8 number**
+
+> `Number` **The position to insert this value at** 
+
+returns this 
+
+> Note: All write operations return `this` to allow for chaining.
+
+## Writing Stri

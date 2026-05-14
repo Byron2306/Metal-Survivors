@@ -1,0 +1,24 @@
+import platform
+import sys
+
+if sys.platform != "win32":
+    import readline
+
+original_ps1 = ">>> "
+is_wsl = "microsoft-standard-WSL" in platform.release()
+
+
+class REPLHooks:
+    def __init__(self):
+        self.global_exit = None
+        self.failure_flag = False
+        self.original_excepthook = sys.excepthook
+        self.original_displayhook = sys.displayhook
+        sys.excepthook = self.my_excepthook
+        sys.displayhook = self.my_displayhook
+
+    def my_displayhook(self, value):
+        if value is None:
+            self.failure_flag = False
+
+        self.o

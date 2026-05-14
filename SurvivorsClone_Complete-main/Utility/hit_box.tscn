@@ -1,30 +1,33 @@
-[gd_scene load_steps=2 format=3 uid="uid://uhr6mtuisqm1"]
+is required if, for example, you want to cache client
+     * and regular functions of the same file.
+     *
+     * Requires `filename` to be set. Only works with rendering function.
+     *
+     * @default false
+     */
+    cache?: boolean | undefined;
 
-[sub_resource type="GDScript" id="GDScript_dnuma"]
-script/source = "extends Area2D
+    /**
+     * The Object to which `this` is set during rendering.
+     *
+     * @default this
+     */
+    context?: any;
 
-@export var damage = 1
-@onready var collision = $CollisionShape2D
-@onready var disableTimer = $DisableHitBoxTimer
+    /**
+     * Whether or not to create an async function instead of a regular function.
+     * This requires language support.
+     *
+     * @default false
+     */
+    async?: boolean | undefined;
 
-func tempdisable():
-	collision.call_deferred(\"set\",\"disabled\",true)
-	disableTimer.start()
+    /**
+     * Make sure to set this to 'false' in order to skip UglifyJS parsing,
+     * when using ES6 features (`const`, etc) as UglifyJS doesn't understand them.
+     * @default true
+     */
+    beautify?: boolean | undefined;
 
-
-func _on_disable_hit_box_timer_timeout():
-	collision.call_deferred(\"set\",\"disabled\",false)
-"
-
-[node name="HitBox" type="Area2D" groups=["attack"]]
-collision_layer = 0
-collision_mask = 0
-script = SubResource("GDScript_dnuma")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-
-[node name="DisableHitBoxTimer" type="Timer" parent="."]
-wait_time = 0.5
-one_shot = true
-
-[connection signal="timeout" from="DisableHitBoxTimer" to="." method="_on_disable_hit_box_timer_timeout"]
+    /**
+     * Name to use for the objec

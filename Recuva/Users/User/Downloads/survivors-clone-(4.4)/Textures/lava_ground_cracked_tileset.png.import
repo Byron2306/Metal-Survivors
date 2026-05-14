@@ -1,0 +1,37 @@
+{
+  "name": "version-range",
+  "version": "4.15.0",
+  "license": "Artistic-2.0",
+  "description": "Check version ranges like `>=N` and `X || Y || Z` with support for Node.js, Web Browsers, Deno, and TypeScript.",
+  "homepage": "https://github.com/bevry/version-range",
+  "funding": "https://bevry.me/fund",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bevry/version-range.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bevry/version-range/issues"
+  },
+  "keywords": [
+    "browser",
+    "compare",
+    "conditional",
+    "deno",
+    "deno-edition",
+    "deno-entry",
+    "denoland",
+    "es2024",
+    "es5",
+    "export-default",
+    "gte",
+    "module",
+    "node",
+    "node.js",
+    "nodejs",
+    "or",
+    "range",
+    "semver",
+    "typed",
+    "types",
+    "typescript",
+    "version"

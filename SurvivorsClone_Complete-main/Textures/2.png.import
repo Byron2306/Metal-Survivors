@@ -1,34 +1,38 @@
-[remap]
+# config-chain
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dje5qgeacf6mf"
-path="res://.godot/imported/2.png-58b544529b3c8efe890c8b21f147e810.ctex"
-metadata={
-"vram_texture": false
-}
+A module for loading custom configurations
 
-[deps]
+## NOTE: Feature Freeze
 
-source_file="res://Textures/2.png"
-dest_files=["res://.godot/imported/2.png-58b544529b3c8efe890c8b21f147e810.ctex"]
+[![locked](http://badges.github.io/stability-badges/dist/locked.svg)](http://github.com/badges/stability-badges)
 
-[params]
+This module is frozen.
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+In general, we recommend using [rc](https://github.com/dominictarr/rc) instead,
+but as [npm](https://github.com/npmjs/npm) depends on this, it cannot be changed.
+
+
+## Install
+
+```sh 
+yarn add config-chain
+
+# npm users
+npm install --save config-chain
+```
+
+## Usage
+
+```js
+const cc = require('config-chain');
+
+console.log(cc.env('TERM_', process.env));
+/*
+{ SESSION_ID: 'w1:5F38',
+  PROGRAM_VERSION: '3.1.2',
+  PROGRAM: 'iTerm.app' }
+*/
+```
+
+The `.env` function gets all the keys on the provided object which are
+prefixed by 

@@ -1,0 +1,25 @@
+{ Number } The offset to write the value at.
+     *
+     * @return this
+     */
+    writeDoubleBE(value: number, offset?: number): SmartBuffer;
+    /**
+     * Inserts a DoubleBE value at the given offset value.
+     *
+     * @param value { Number } The value to insert.
+     * @param offset { Number } The offset to insert the value at.
+     *
+     * @return this
+     */
+    insertDoubleBE(value: number, offset: number): SmartBuffer;
+    /**
+     * Writes a DoubleLE value to the current write position (or at optional offset).
+     *
+     * @param value { Number } The value to write.
+     * @param offset { Number } The offset to write the value at.
+     *
+     * @return this
+     */
+    writeDoubleLE(value: number, offset?: number): SmartBuffer;
+    /**
+     * Inserts a DoubleLE value at the given offset value.

@@ -1,0 +1,48 @@
+/**
+Check if your code is running as an [npm](https://docs.npmjs.com/misc/scripts) script.
+
+@example
+```
+import {isNpm} from 'is-npm';
+
+if (isNpm) {
+	console.log('Running as an npm script!');
+}
+```
+*/
+export const isNpm: boolean;
+
+/**
+Check if your code is running as a [yarn](https://yarnpkg.com/cli/run) script.
+
+@example
+```
+import {isYarn} from 'is-npm';
+
+if (isYarn) {
+	console.log('Running as a yarn script!');
+}
+```
+*/
+export const isYarn: boolean;
+
+/**
+Check if your code is running as a [pnpm](https://pnpm.io) script.
+
+@example
+```
+import {isPnpm} from 'is-npm';
+
+if (isPnpm) {
+	console.log('Running as a pnpm script!');
+}
+```
+*/
+export const isPnpm: boolean;
+
+/**
+Check if your code is running as a [bun](https://bun.sh) script.
+
+@example
+```
+i

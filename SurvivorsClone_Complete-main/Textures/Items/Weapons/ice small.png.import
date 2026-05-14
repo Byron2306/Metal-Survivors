@@ -1,34 +1,13 @@
-[remap]
-
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://2hc4f85h4mfh"
-path="res://.godot/imported/ice small.png-fa3420da2a00e43a693ab824c7a72b2f.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/Items/Weapons/ice small.png"
-dest_files=["res://.godot/imported/ice small.png-fa3420da2a00e43a693ab824c7a72b2f.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+/// <reference types="node" resolution-mode="require"/>
+import { type PipelineOptions, type PipelineSource, type PipelineTransform, type PipelineTransformSource, Transform } from 'node:stream';
+import { type MinimatchOptions } from 'minimatch';
+export { pipeline } from 'node:stream/promises';
+export type File = {
+    path: string;
+    contents: any;
+};
+type TransformFile<F extends File = File> = (this: Transform, file: F) => Promise<F | undefined> | F | undefined;
+type PassthroughFile<F extends File = File> = (file: F) => Promise<void> | void;
+type FilterFile<F extends File = File> = (file: F) => Promise<boolean> | boolean;
+export type FilePipelineTransform<F extends File = File> = PipelineTransform<PipelineTransformSource<F>, F>;
+export declare const filePipeline: <F exte

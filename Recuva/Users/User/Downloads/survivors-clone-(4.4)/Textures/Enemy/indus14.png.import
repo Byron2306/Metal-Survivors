@@ -1,0 +1,30 @@
+const FS = require('fs');
+
+const sepChr = '/';
+
+exports.relativePath = function (base, file) {
+    let basePath = exports.normalize(base.split(sepChr));
+    const newPath = [];
+    let val;
+
+    // Remove file from url
+    basePath.pop();
+    basePath = basePath.concat(file.split(sepChr));
+
+    while (basePath.length > 0) {
+        val = basePath.shift();
+        if (val === '.') {
+            // Ignore
+        } else if (val === '..' && newPath.length > 0 && newPath[newPath.length - 1] !== '..') {
+            newPath.pop();
+        } else {
+            newPath.push(val);
+        }
+    }
+
+    return newPath.join(sepChr);
+};
+
+exports.findBase = function (file) {
+    const paths = exports.normalize(file.split(sepChr));
+    // We want everything before the file

@@ -1,0 +1,37 @@
+export class MissingValueError extends Error {
+	name: 'MissingValueError';
+	message: string;
+	key: string;
+	constructor(key: string);
+}
+
+export class MissingFilterError extends Error {
+	name: 'MissingFilterError';
+	message: string;
+	filterName: string;
+	constructor(filterName: string);
+}
+
+export type Options = {
+	/**
+	By default, throws a `MissingValueError` when a placeholder resolves to `undefined`. When `true`, ignores missing values and leaves the placeholder as-is.
+
+	@default false
+	*/
+	ignoreMissing?: boolean;
+
+	/**
+	Transform function called for each interpolation.
+
+	@default ({value}) => value
+
+	If it returns `undefined`, behavior depends on the `ignoreMissing` option. Otherwise, the returned value is converted to a string (and HTML-escaped when using double braces).
+	*/
+	transform?: (data: {value: unknown; key: string}) => unknown;
+
+	/**
+	Filters to apply to values.
+
+	Filters can be chained using the pipe syntax: `{name | uppercase | reverse}`.
+
+	@defaul

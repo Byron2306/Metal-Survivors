@@ -1,34 +1,27 @@
-[remap]
+// ## twig.async.js
+//
+// This file handles asynchronous tasks within twig.
+module.exports = function (Twig) {
+    'use strict';
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://yq8siymmg7uo"
-path="res://.godot/imported/tile003.png-8f524b7599d4791b92bc409457af899c.ctex"
-metadata={
-"vram_texture": false
-}
+    const STATE_UNKNOWN = 0;
+    const STATE_RESOLVED = 1;
+    const STATE_REJECTED = 2;
 
-[deps]
+    Twig.ParseState.prototype.parseAsync = function (tokens, context) {
+        return this.parse(tokens, context, true);
+    };
 
-source_file="res://Textures/Enemy/tile003.png"
-dest_files=["res://.godot/imported/tile003.png-8f524b7599d4791b92bc409457af899c.ctex"]
+    Twig.expression.parseAsync = function (tokens, context, tokensAreParameters) {
+        const state = this;
 
-[params]
+        return Twig.expression.parse.call(state, tokens, context, tokensAreParameters, true);
+    };
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+    Twig.logic.parseAsync = function (token, context, chain) {
+        const state = this;
+
+        return Twig.logic.parse.call(state, token, context, chain, true);
+    };
+
+    Twig.Template.prototype.ren

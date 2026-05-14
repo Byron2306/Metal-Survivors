@@ -1,34 +1,22 @@
-[remap]
-
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://bo4ipgsrk2ni3"
-path="res://.godot/imported/black16.png-20ef8438567046d18b8011a585df316c.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/Enemy/black16.png"
-dest_files=["res://.godot/imported/black16.png-20ef8438567046d18b8011a585df316c.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const path_1 = __importDefault(require("path"));
+const ca_file_1 = require("./ca-file");
+it('should read CA file', () => {
+    expect((0, ca_file_1.readCAFileSync)(path_1.default.join(__dirname, 'fixtures/ca-file1.txt'))).toStrictEqual([
+        `-----BEGIN CERTIFICATE-----
+XXXX
+-----END CERTIFICATE-----`,
+        `-----BEGIN CERTIFICATE-----
+YYYY
+-----END CERTIFICATE-----`,
+        `-----BEGIN CERTIFICATE-----
+ZZZZ
+-----END CERTIFICATE-----`,
+    ]);
+});
+it('should not fail when the file does not exist', () => {
+    expect((0, ca_file_1.readCAFile

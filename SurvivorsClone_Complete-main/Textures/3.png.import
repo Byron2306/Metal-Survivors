@@ -1,34 +1,16 @@
-[remap]
+The MIT License (MIT)
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://14ma0bjia6jd"
-path="res://.godot/imported/3.png-ea971c9bd22bfef88dcd66b7417b5707.ctex"
-metadata={
-"vram_texture": false
-}
+Copyright (c) 2014, 2015, 2016, 2017, 2018 Simon Lydell
 
-[deps]
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-source_file="res://Textures/3.png"
-dest_files=["res://.godot/imported/3.png-ea971c9bd22bfef88dcd66b7417b5707.ctex"]
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
 
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT L

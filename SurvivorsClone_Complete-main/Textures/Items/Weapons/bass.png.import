@@ -1,34 +1,13 @@
-[remap]
+# Security Policy
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://bhejhx3y2mxeb"
-path="res://.godot/imported/bass.png-278f5c2474116a234700954749ea602c.ctex"
-metadata={
-"vram_texture": false
-}
+## Security Practices
 
-[deps]
+This project meets standardized secure software development practices, including 2FA for all members, password managers with monitoring, secure secret retrieval instead of storage. [Learn about our practices.](https://tidelift.com/funding/github/npm/version-range)
 
-source_file="res://Textures/Items/Weapons/bass.png"
-dest_files=["res://.godot/imported/bass.png-278f5c2474116a234700954749ea602c.ctex"]
+## Supported Versions
 
-[params]
+This project uses [Bevry's automated tooling](https://github.com/bevry/boundation) to deliver the latest updates, fixes, and improvements inside the latest release while still maintaining widespread ecosystem compatibility.
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+[Refer to supported ecosystem versions: `Editions` section in `README.md`](https://github.com/bevry/version-range/blob/master/README.md#Editions)
+
+[Refer to automated support of ecosystem versions: `boundation` en

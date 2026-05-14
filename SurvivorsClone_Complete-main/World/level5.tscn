@@ -1,308 +1,256 @@
-[gd_scene load_steps=53 format=3 uid="uid://bfjbhpnrpxr4i"]
-
-[ext_resource type="Texture2D" uid="uid://mfjjcckhx8i5" path="res://Textures/f9d9ccac-4691-4864-86a2-2b18ef260648.png" id="1_1640t"]
-[ext_resource type="PackedScene" uid="uid://dncgepmkc4jf4" path="res://World/player.tscn" id="2_2tcw2"]
-[ext_resource type="PackedScene" uid="uid://ba2claihwes2y" path="res://Utility/enemy_spawner.tscn" id="3_dcneg"]
-[ext_resource type="Script" uid="uid://cu4uf4inyl6p3" path="res://Utility/spawn_info.gd" id="4_sfmjd"]
-[ext_resource type="PackedScene" uid="uid://de66hxhs4hgke" path="res://Enemy/power1.tscn" id="5_1640t"]
-[ext_resource type="PackedScene" uid="uid://di7klcgvcpibe" path="res://Enemy/power2.tscn" id="6_2tcw2"]
-[ext_resource type="PackedScene" uid="uid://dapoehqy5j4t2" path="res://Enemy/power3.tscn" id="7_dcneg"]
-[ext_resource type="PackedScene" uid="uid://dhlyeo8oaivau" path="res://Enemy/power4.tscn" id="8_sfmjd"]
-[ext_resource type="PackedScene" uid="uid://behjmbc8jotmt" path="res://Enemy/power5.tscn" id="9_yqe3v"]
-[ext_resource type="PackedScene" uid="uid://d33mqesc06m7b" path="res://Enemy/power6.tscn" id="10_yyhjk"]
-[ext_resource type="PackedScene" uid="uid://xfvi1jie3r72" path="res://Enemy/power7.tscn" id="11_dqpgl"]
-[ext_resource type="PackedScene" uid="uid://dm3ob1xohnpo1" path="res://Enemy/power8.tscn" id="12_slxb7"]
-[ext_resource type="PackedScene" uid="uid://kqxh328gcf2n" path="res://Enemy/power9.tscn" id="13_d2kaf"]
-[ext_resource type="PackedScene" uid="uid://wtvj8abrd36y" path="res://Enemy/power10.tscn" id="14_bimjr"]
-[ext_resource type="PackedScene" uid="uid://b5axrgg7b0ga4" path="res://Enemy/power11.tscn" id="15_fgay5"]
-[ext_resource type="PackedScene" uid="uid://beju1chrvj0ii" path="res://Enemy/power12.tscn" id="16_hvmsl"]
-[ext_resource type="PackedScene" uid="uid://be7q65k0t7ive" path="res://Enemy/power13.tscn" id="17_im46u"]
-[ext_resource type="PackedScene" uid="uid://bkfi2f0g5xth0" path="res://Enemy/power14.tscn" id="18_ui4dk"]
-[ext_resource type="PackedScene" uid="uid://bhnvy0422kg6a" path="res://Enemy/power15.tscn" id="19_8e0hj"]
-[ext_resource type="PackedScene" uid="uid://cnqpfc7w3ldie" path="res://Enemy/power16.tscn" id="20_mjuch"]
-[ext_resource type="PackedScene" uid="uid://d0684ps7ssqw8" path="res://Enemy/power17.tscn" id="21_cg12x"]
-[ext_resource type="PackedScene" uid="uid://dho4pbx1uls6s" path="res://Enemy/power18.tscn" id="22_wj3fp"]
-[ext_resource type="AudioStream" uid="uid://cbr550rpdrawr" path="res://Audio/Music/power.WAV" id="23_1640t"]
-[ext_resource type="Texture2D" uid="uid://bgb74u6yu1mej" path="res://Textures/file_00000000a6286230b3bb1e599af3ba41(1).jpg" id="24_1640t"]
-[ext_resource type="AudioStream" uid="uid://b4lgnt5vhpc81" path="res://Audio/Music/power2.WAV" id="25_2tcw2"]
-[ext_resource type="AudioStream" uid="uid://dlm1v3rv2l01x" path="res://Audio/Music/power3.WAV" id="26_dcneg"]
-
-[sub_resource type="Resource" id="Resource_bcr1u"]
-script = ExtResource("4_sfmjd")
-time_start = 0
-time_end = 180
-enemy = ExtResource("5_1640t")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_cus64"]
-script = ExtResource("4_sfmjd")
-time_start = 0
-time_end = 180
-enemy = ExtResource("6_2tcw2")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_2rhhc"]
-script = ExtResource("4_sfmjd")
-time_start = 0
-time_end = 180
-enemy = ExtResource("7_dcneg")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_a8nfs"]
-script = ExtResource("4_sfmjd")
-time_start = 180
-time_end = 360
-enemy = ExtResource("8_sfmjd")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_5if66"]
-script = ExtResource("4_sfmjd")
-time_start = 180
-time_end = 360
-enemy = ExtResource("6_2tcw2")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_d0hgj"]
-script = ExtResource("4_sfmjd")
-time_start = 180
-time_end = 360
-enemy = ExtResource("7_dcneg")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_m81qb"]
-script = ExtResource("4_sfmjd")
-time_start = 360
-time_end = 540
-enemy = ExtResource("8_sfmjd")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_fpwuy"]
-script = ExtResource("4_sfmjd")
-time_start = 360
-time_end = 540
-enemy = ExtResource("9_yqe3v")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_udhae"]
-script = ExtResource("4_sfmjd")
-time_start = 540
-time_end = 720
-enemy = ExtResource("10_yyhjk")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_1aydu"]
-script = ExtResource("4_sfmjd")
-time_start = 540
-time_end = 720
-enemy = ExtResource("11_dqpgl")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_gkuqt"]
-script = ExtResource("4_sfmjd")
-time_start = 720
-time_end = 900
-enemy = ExtResource("12_slxb7")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_312pw"]
-script = ExtResource("4_sfmjd")
-time_start = 720
-time_end = 900
-enemy = ExtResource("7_dcneg")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_dcchx"]
-script = ExtResource("4_sfmjd")
-time_start = 720
-time_end = 900
-enemy = ExtResource("13_d2kaf")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_6iopg"]
-script = ExtResource("4_sfmjd")
-time_start = 900
-time_end = 1080
-enemy = ExtResource("12_slxb7")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_ai5rd"]
-script = ExtResource("4_sfmjd")
-time_start = 900
-time_end = 1080
-enemy = ExtResource("14_bimjr")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_jm0p1"]
-script = ExtResource("4_sfmjd")
-time_start = 900
-time_end = 1080
-enemy = ExtResource("11_dqpgl")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_iwi78"]
-script = ExtResource("4_sfmjd")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("15_fgay5")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_tpuh1"]
-script = ExtResource("4_sfmjd")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("13_d2kaf")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_sp401"]
-script = ExtResource("4_sfmjd")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("11_dqpgl")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_gxai1"]
-script = ExtResource("4_sfmjd")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("16_hvmsl")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_erbhh"]
-script = ExtResource("4_sfmjd")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("17_im46u")
-enemy_num = 3
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_tg8m8"]
-script = ExtResource("4_sfmjd")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("18_ui4dk")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_r8olj"]
-script = ExtResource("4_sfmjd")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("19_8e0hj")
-enemy_num = 2
-enemy_spawn_delay = 1
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_x28u6"]
-script = ExtResource("4_sfmjd")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("20_mjuch")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_dr2l1"]
-script = ExtResource("4_sfmjd")
-time_start = 1080
-time_end = 1180
-enemy = ExtResource("21_cg12x")
-enemy_num = 1
-enemy_spawn_delay = 2
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[sub_resource type="Resource" id="Resource_fqrg8"]
-script = ExtResource("4_sfmjd")
-time_start = 1180
-time_end = 1200
-enemy = ExtResource("22_wj3fp")
-enemy_num = 1
-enemy_spawn_delay = 0
-metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
-
-[node name="Node2D" type="Node2D"]
-
-[node name="Background" type="Sprite2D" parent="."]
-visible = false
-texture_filter = 2
-texture_repeat = 2
-position = Vector2(2, 1)
-texture = ExtResource("1_1640t")
-region_enabled = true
-region_rect = Rect2(-8000, -8000, 80000, 8000)
-region_filter_clip_enabled = true
-
-[node name="Player" parent="." instance=ExtResource("2_2tcw2")]
-
-[node name="EnemySpawner" parent="." instance=ExtResource("3_dcneg")]
-spawns = Array[Resource]([SubResource("Resource_bcr1u"), SubResource("Resource_cus64"), SubResource("Resource_2rhhc"), SubResource("Resource_a8nfs"), SubResource("Resource_5if66"), SubResource("Resource_d0hgj"), SubResource("Resource_m81qb"), SubResource("Resource_fpwuy"), SubResource("Resource_udhae"), SubResource("Resource_1aydu"), SubResource("Resource_gkuqt"), SubResource("Resource_312pw"), SubResource("Resource_dcchx"), SubResource("Resource_6iopg"), SubResource("Resource_ai5rd"), SubResource("Resource_jm0p1"), SubResource("Resource_iwi78"), SubResource("Resource_tpuh1"), SubResource("Resource_sp401"), SubResource("Resource_gxai1"), SubResource("Resource_erbhh"), SubResource("Resource_tg8m8"), SubResource("Resource_r8olj"), SubResource("Resource_x28u6"), SubResource("Resource_dr2l1"), SubResource("Resource_fqrg8")])
-
-[node name="Loot" type="Node2D" parent="." groups=["loot"]]
-
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("23_1640t")
-volume_db = -12.436
-autoplay = true
-
-[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
-
-[node name="ParallaxLayer" type="ParallaxLayer" parent="ParallaxBackground"]
-texture_repeat = 3
-motion_mirroring = Vector2(1536, 1024)
-
-[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer"]
-texture_repeat = 2
-texture = ExtResource("24_1640t")
-centered = false
-
-[node name="AudioStreamPlayer2" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("25_2tcw2")
-
-[node name="AudioStreamPlayer3" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("26_dcneg")
-
-[connection signal="playerdeath" from="Player" to="Player" method="_on_playerdeath"]
-[connection signal="finished" from="AudioStreamPlayer" to="AudioStreamPlayer2" method="play"]
-[connection signal="finished" from="AudioStreamPlayer2" to="AudioStreamPlayer3" method="play"]
-[connection signal="finished" from="AudioStreamPlayer3" to="AudioStreamPlayer" method="play"]
+/**
+ * The `node:worker_threads` module enables the use of threads that execute
+ * JavaScript in parallel. To access it:
+ *
+ * ```js
+ * import worker from 'node:worker_threads';
+ * ```
+ *
+ * Workers (threads) are useful for performing CPU-intensive JavaScript operations.
+ * They do not help much with I/O-intensive work. The Node.js built-in
+ * asynchronous I/O operations are more efficient than Workers can be.
+ *
+ * Unlike `child_process` or `cluster`, `worker_threads` can share memory. They do
+ * so by transferring `ArrayBuffer` instances or sharing `SharedArrayBuffer` instances.
+ *
+ * ```js
+ * import {
+ *   Worker,
+ *   isMainThread,
+ *   parentPort,
+ *   workerData,
+ * } from 'node:worker_threads';
+ *
+ * if (!isMainThread) {
+ *   const { parse } = await import('some-js-parsing-library');
+ *   const script = workerData;
+ *   parentPort.postMessage(parse(script));
+ * }
+ *
+ * export default function parseJSAsync(script) {
+ *   return new Promise((resolve, reject) => {
+ *     const worker = new Worker(new URL(import.meta.url), {
+ *       workerData: script,
+ *     });
+ *     worker.on('message', resolve);
+ *     worker.on('error', reject);
+ *     worker.on('exit', (code) => {
+ *       if (code !== 0)
+ *         reject(new Error(`Worker stopped with exit code ${code}`));
+ *     });
+ *   });
+ * };
+ * ```
+ *
+ * The above example spawns a Worker thread for each `parseJSAsync()` call. In
+ * practice, use a pool of Workers for these kinds of tasks. Otherwise, the
+ * overhead of creating Workers would likely exceed their benefit.
+ *
+ * When implementing a worker pool, use the `AsyncResource` API to inform
+ * diagnostic tools (e.g. to provide asynchronous stack traces) about the
+ * correlation between tasks and their outcomes. See `"Using AsyncResource for a Worker thread pool"` in the `async_hooks` documentation for an example implementation.
+ *
+ * Worker threads inherit non-process-specific options by default. Refer to `Worker constructor options` to know how to customize worker thread options,
+ * specifically `argv` and `execArgv` options.
+ * @see [source](https://github.com/nodejs/node/blob/v25.x/lib/worker_threads.js)
+ */
+declare module "node:worker_threads" {
+    import {
+        EventEmitter,
+        InternalEventEmitter,
+        InternalEventTargetEventProperties,
+        NodeEventTarget,
+    } from "node:events";
+    import { FileHandle } from "node:fs/promises";
+    import { Performance } from "node:perf_hooks";
+    import { Readable, Writable } from "node:stream";
+    import { ReadableStream, TransformStream, WritableStream } from "node:stream/web";
+    import { URL } from "node:url";
+    import { CPUProfileHandle, HeapInfo, HeapProfileHandle } from "node:v8";
+    import { Context } from "node:vm";
+    import { MessageEvent } from "undici-types";
+    const isInternalThread: boolean;
+    const isMainThread: boolean;
+    const parentPort: null | MessagePort;
+    const resourceLimits: ResourceLimits;
+    const SHARE_ENV: unique symbol;
+    const threadId: number;
+    const threadName: string | null;
+    const workerData: any;
+    interface WorkerPerformance extends Pick<Performance, "eventLoopUtilization"> {}
+    /** @deprecated Use `import { Transferable } from "node:worker_threads"` instead. */
+    // TODO: remove in a future major @types/node version.
+    type TransferListItem = Transferable;
+    interface WorkerOptions {
+        /**
+         * List of arguments which would be stringified and appended to
+         * `process.argv` in the worker. This is mostly similar to the `workerData`
+         * but the values will be available on the global `process.argv` as if they
+         * were passed as CLI options to the script.
+         */
+        argv?: any[] | undefined;
+        env?: NodeJS.Dict<string> | typeof SHARE_ENV | undefined;
+        eval?: boolean | undefined;
+        workerData?: any;
+        stdin?: boolean | undefined;
+        stdout?: boolean | undefined;
+        stderr?: boolean | undefined;
+        execArgv?: string[] | undefined;
+        resourceLimits?: ResourceLimits | undefined;
+        /**
+         * Additional data to send in the first worker message.
+         */
+        transferList?: Transferable[] | undefined;
+        /**
+         * @default true
+         */
+        trackUnmanagedFds?: boolean | undefined;
+        /**
+         * An optional `name` to be appended to the worker title
+         * for debugging/identification purposes, making the final title as
+         * `[worker ${id}] ${name}`.
+         */
+        name?: string | undefined;
+    }
+    interface ResourceLimits {
+        /**
+         * The maximum size of a heap space for recently created objects.
+         */
+        maxYoungGenerationSizeMb?: number | undefined;
+        /**
+         * The maximum size of the main heap in MB.
+         */
+        maxOldGenerationSizeMb?: number | undefined;
+        /**
+         * The size of a pre-allocated memory range used for generated code.
+         */
+        codeRangeSizeMb?: number | undefined;
+        /**
+         * The default maximum stack size for the thread. Small values may lead to unusable Worker instances.
+         * @default 4
+         */
+        stackSizeMb?: number | undefined;
+    }
+    interface WorkerEventMap {
+        "error": [err: unknown];
+        "exit": [exitCode: number];
+        "message": [value: any];
+        "messageerror": [error: Error];
+        "online": [];
+    }
+    /**
+     * The `Worker` class represents an independent JavaScript execution thread.
+     * Most Node.js APIs are available inside of it.
+     *
+     * Notable differences inside a Worker environment are:
+     *
+     * * The `process.stdin`, `process.stdout`, and `process.stderr` streams may be redirected by the parent thread.
+     * * The `import { isMainThread } from 'node:worker_threads'` variable is set to `false`.
+     * * The `import { parentPort } from 'node:worker_threads'` message port is available.
+     * * `process.exit()` does not stop the whole program, just the single thread,
+     * and `process.abort()` is not available.
+     * * `process.chdir()` and `process` methods that set group or user ids
+     * are not available.
+     * * `process.env` is a copy of the parent thread's environment variables,
+     * unless otherwise specified. Changes to one copy are not visible in other
+     * threads, and are not visible to native add-ons (unless `worker.SHARE_ENV` is passed as the `env` option to the `Worker` constructor). On Windows, unlike the main thread, a copy of the
+     * environment variables operates in a case-sensitive manner.
+     * * `process.title` cannot be modified.
+     * * Signals are not delivered through `process.on('...')`.
+     * * Execution may stop at any point as a result of `worker.terminate()` being invoked.
+     * * IPC channels from parent processes are not accessible.
+     * * The `trace_events` module is not supported.
+     * * Native add-ons can only be loaded from multiple threads if they fulfill `certain conditions`.
+     *
+     * Creating `Worker` instances inside of other `Worker`s is possible.
+     *
+     * Like [Web Workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) and the `node:cluster module`, two-way communication
+     * can be achieved through inter-thread message passing. Internally, a `Worker` has
+     * a built-in pair of `MessagePort` s that are already associated with each
+     * other when the `Worker` is created. While the `MessagePort` object on the parent
+     * side is not directly exposed, its functionalities are exposed through `worker.postMessage()` and the `worker.on('message')` event
+     * on the `Worker` object for the parent thread.
+     *
+     * To create custom messaging channels (which is encouraged over using the default
+     * global channel because it facilitates separation of concerns), users can create
+     * a `MessageChannel` object on either thread and pass one of the`MessagePort`s on that `MessageChannel` to the other thread through a
+     * pre-existing channel, such as the global one.
+     *
+     * See `port.postMessage()` for more information on how messages are passed,
+     * and what kind of JavaScript values can be successfully transported through
+     * the thread barrier.
+     *
+     * ```js
+     * import assert from 'node:assert';
+     * import {
+     *   Worker, MessageChannel, MessagePort, isMainThread, parentPort,
+     * } from 'node:worker_threads';
+     * if (isMainThread) {
+     *   const worker = new Worker(__filename);
+     *   const subChannel = new MessageChannel();
+     *   worker.postMessage({ hereIsYourPort: subChannel.port1 }, [subChannel.port1]);
+     *   subChannel.port2.on('message', (value) => {
+     *     console.log('received:', value);
+     *   });
+     * } else {
+     *   parentPort.once('message', (value) => {
+     *     assert(value.hereIsYourPort instanceof MessagePort);
+     *     value.hereIsYourPort.postMessage('the worker is sending this');
+     *     value.hereIsYourPort.close();
+     *   });
+     * }
+     * ```
+     * @since v10.5.0
+     */
+    class Worker implements EventEmitter {
+        /**
+         * If `stdin: true` was passed to the `Worker` constructor, this is a
+         * writable stream. The data written to this stream will be made available in
+         * the worker thread as `process.stdin`.
+         * @since v10.5.0
+         */
+        readonly stdin: Writable | null;
+        /**
+         * This is a readable stream which contains data written to `process.stdout` inside the worker thread. If `stdout: true` was not passed to the `Worker` constructor, then data is piped to the
+         * parent thread's `process.stdout` stream.
+         * @since v10.5.0
+         */
+        readonly stdout: Readable;
+        /**
+         * This is a readable stream which contains data written to `process.stderr` inside the worker thread. If `stderr: true` was not passed to the `Worker` constructor, then data is piped to the
+         * parent thread's `process.stderr` stream.
+         * @since v10.5.0
+         */
+        readonly stderr: Readable;
+        /**
+         * An integer identifier for the referenced thread. Inside the worker thread,
+         * it is available as `import { threadId } from 'node:worker_threads'`.
+         * This value is unique for each `Worker` instance inside a single process.
+         * @since v10.5.0
+         */
+        readonly threadId: number;
+        /**
+         * A string identifier for the referenced thread or null if the thread is not running.
+         * Inside the worker thread, it is available as `require('node:worker_threads').threadName`.
+         * @since v24.6.0
+         */
+        readonly threadName: string | null;
+        /**
+         * Provides the set of JS engine resource constraints for this Worker thread.
+         * If the `resourceLimits` option was passed to the `Worker` constructor,
+         * this matches its values.
+         *
+         * If the worker has stopped, the return value is an empty object.
+         * @since v13.2.0, v12.16.0
+         */
+        readonly resourceLimits?: ResourceLimits | undefined;
+        /**
+         * An object that can be used to query performance information from a worker
+         * instance. Similar to `perf_hooks.performance`.
+         * @since v15.1.0, v14.17.0, v12.22.0
+         */
+        readonly performance: WorkerPerformance;
+        /**
+         * @param filename  The path to the Worker’s main script or module.
+         *                  Must be either an absolute path or a relative path (i.e. relative to the current working directory) starting with ./ or ../,
+         *   

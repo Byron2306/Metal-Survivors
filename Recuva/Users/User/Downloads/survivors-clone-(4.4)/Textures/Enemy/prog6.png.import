@@ -1,0 +1,33 @@
+export type FlyRepositoryConfig = {
+    repositoryPath: string;
+    arboristConfig?: any;
+};
+type IntalledPackage = {
+    name: string;
+    path: string;
+    realpath: string;
+    pkgid: string;
+    version: string;
+    packageName: string;
+    import: <T = any>() => Promise<T>;
+};
+type NotIntalledPackage = {
+    name: undefined;
+    path: undefined;
+    realpath: undefined;
+    pkgid: string;
+    version: undefined;
+    packageName: undefined;
+    import: <T = any>() => Promise<T>;
+};
+export type FlyResultPackage = NotIntalledPackage | IntalledPackage;
+/**
+ * @private
+ */
+export declare class FlyRepository {
+    #private;
+    private readonly arboristConfig;
+    private _arborist?;
+    private _repositoryPath;
+    private nodeModulesPath;
+    private _

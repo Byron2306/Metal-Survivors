@@ -1,0 +1,30 @@
+import type {PackageJson} from 'type-fest';
+
+type Person = Readonly<PackageJson.Person>;
+
+type PersonObject = Exclude<Person, string>;
+
+// eslint-disable-next-line unicorn/prevent-abbreviations
+type Dist = Readonly<{
+	/**
+	The URL of the tarball containing the payload for the package.
+	*/
+	tarball: string;
+
+	/**
+	The SHA-1 sum of the tarball.
+	*/
+	shasum: string;
+
+	/**
+	A string in the format `<hashAlgorithm>-<base64-hash>`. Refer to the {@link https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity Subresource Integrity} docs on MDN and the {@link https://github.com/npm/cacache#integrity `cacache`} package for more information.
+
+	@since April 2017
+	*/
+	integrity?: string;
+
+	/**
+	The number of files in the tarball, folder excluded.
+
+	@since February 2018
+	*

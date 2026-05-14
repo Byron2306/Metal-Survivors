@@ -1,34 +1,3 @@
-[remap]
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://bknvtks1f651f"
-path="res://.godot/imported/36f8dc73-3cc2-45d7-85bc-ba7d1b4952dd.png-b84c56d75404dfef2e4caecf29347619.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/36f8dc73-3cc2-45d7-85bc-ba7d1b4952dd.png"
-dest_files=["res://.godot/imported/36f8dc73-3cc2-45d7-85bc-ba7d1b4952dd.png-b84c56d75404dfef2e4caecf29347619.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+255a275e001249a6d3a89cc5ec1be31991deac56	{"key":"make-fetch-happen:request-cache:https://registry.npmjs.org/validate-npm-package-license/-/validate-npm-package-license-3.0.4.tgz","integrity":"sha512-DpKm2Ui/xN7/HQKCtpZxoRWBhZ9Z0kqtygG8XCgNQ8ZlDnxuQmWhj566j8fN4Cu3/JmbhsDo7fcAJq4s9h27Ew==","time":1769878005318,"size":5675,"metadata":{"time":1769878004138,"url":"https://registry.npmjs.org/validate-npm-package-license/-/validate-npm-package-license-3.0.4.tgz","reqHeaders":{},"resHeaders":{"cache-control":"public, immutable, max-age=31557600","content-type":"application/octet-stream","date":"Sat, 31 Jan 2026 16:46:45 GMT","etag":"\"c84f22a6bf1922d9d2a65c9779b3eea8\"","last-modified":"Sun, 05 Aug 2018 16:59:07 GMT","vary":"Accept-Encoding"},"options":{"compress":true}}}
+1fd8a0ad1754cc9784ff447a5beeae26f2fb6ba5	{"key":"make-fetch-happen:request-

@@ -1,0 +1,34 @@
+export interface UserData {
+	readonly username: string;
+	readonly password: string;
+
+	/**
+	Also known as [UID](https://en.wikipedia.org/wiki/User_identifier).
+	*/
+	readonly userIdentifier: number;
+
+	/**
+	Also known as [GID](https://en.wikipedia.org/wiki/Group_identifier).
+	*/
+	readonly groupIdentifier: number;
+
+	/**
+	Name of user.
+	*/
+	readonly fullName: string;
+
+	/**
+	Home directory.
+	*/
+	readonly homeDirectory: string;
+
+	/**
+	Default shell.
+	*/
+	readonly shell: string;
+}
+
+/**
+Get the [passwd](https://en.wikipedia.org/wiki/Passwd) user entry from a username or [user identifier (UID)](https://en.wikipedia.org/wiki/User_identifier_(Unix)).
+
+@param username - The username or the [user identifier (UID)](https://en.wikipedia.org/wiki/User_identifier) to look up. Default: [`process.getuid()`](https://nodejs.org/a

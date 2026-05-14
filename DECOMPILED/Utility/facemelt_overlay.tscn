@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://kxnx6hdoeu2o"]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" uid="uid://bviuphmb0v62v" path="res://Utility/facemelt_overlay.gd" id=1]
-[ext_resource type="Texture2D" uid="uid://ckjrytlni448c" path="res://Textures/facemeltweapon.png" id=2]
+[ext_resource type="Script" path="res://Utility/facemelt_overlay.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Textures/facemeltweapon.png" id="2"]
 
 [node name="FacemeltOverlay" type="CanvasLayer"]
 script = ExtResource("1")
@@ -21,7 +21,7 @@ offset_right = 896.0
 offset_bottom = 664.0
 grow_horizontal = 2
 grow_vertical = 2
-scale = Vector2(0.42, 0.42)
+scale = Vector2(0.8, 0.8)
 texture = ExtResource("2")
 stretch_mode = 1
 

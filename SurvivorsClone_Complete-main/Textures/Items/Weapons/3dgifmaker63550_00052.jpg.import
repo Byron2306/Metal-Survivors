@@ -1,34 +1,21 @@
-[remap]
-
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dhf3i3bwl4mrm"
-path="res://.godot/imported/3dgifmaker63550_00052.jpg-2d818fc2a747de0b39df24e5b1031342.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00052.jpg"
-dest_files=["res://.godot/imported/3dgifmaker63550_00052.jpg-2d818fc2a747de0b39df24e5b1031342.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+const ESC = '\u001B[';
+/** Move cursor to first column */
+export const cursorLeft = ESC + 'G';
+/** Hide the cursor */
+export const cursorHide = ESC + '?25l';
+/** Show the cursor */
+export const cursorShow = ESC + '?25h';
+/** Move cursor up by count rows */
+export const cursorUp = (rows = 1) => (rows > 0 ? `${ESC}${rows}A` : '');
+/** Move cursor down by count rows */
+export const cursorDown = (rows = 1) => rows > 0 ? `${ESC}${rows}B` : '';
+/** Move cursor to position (x, y) */
+export const cursorTo = (x, y) => {
+    if (typeof y === 'number' && !Number.isNaN(y)) {
+        return `${ESC}${y + 1};${x + 1}H`;
+    }
+    return `${ESC}${x + 1}G`;
+};
+const eraseLine = ESC + '2K';
+/** Erase the specified number of lines above the cursor */
+export const eraseLines = (lines) => lines > 0 ? (eraseLine + cursorUp(1)).rep

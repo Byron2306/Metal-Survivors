@@ -1,34 +1,23 @@
-[remap]
+# treeverse
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://mfjjcckhx8i5"
-path="res://.godot/imported/f9d9ccac-4691-4864-86a2-2b18ef260648.png-86a65461fa657ecb1ee041456465d116.ctex"
-metadata={
-"vram_texture": false
-}
+Walk any kind of tree structure depth- or breadth-first. Supports promises
+and advanced map-reduce operations with a very small API.
 
-[deps]
+Treeverse does not care what kind of tree it is, it will traverse it for
+you just fine.  It does the right thing with functions that return
+Promises, and returns a non-Promise value if your functions don't return
+Promises.
 
-source_file="res://Textures/f9d9ccac-4691-4864-86a2-2b18ef260648.png"
-dest_files=["res://.godot/imported/f9d9ccac-4691-4864-86a2-2b18ef260648.png-86a65461fa657ecb1ee041456465d116.ctex"]
+Rather than imposing a specific structure, like requiring you to have child
+nodes stored in a `children` array, it calls the supplied `getChildren()`
+function, so the children can be anywhere (or not even exist yet!)  This
+makes it suitable for _creating_ an optimized tree from a set of dependency
+manifests, for example.
 
-[params]
+## USAGE
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+```js
+const {depth, breadth} = require('treeverse')
+
+// depth-first traversal
+// returns a promise if any visit/leave function returns a promise

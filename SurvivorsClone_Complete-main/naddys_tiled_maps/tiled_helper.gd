@@ -1,146 +1,157 @@
-@tool
-extends RefCounted
+""" Codec for the Punicode encoding, as specified in RFC 3492
 
-const PolygonSorter = preload("polygon_sorter.gd")
+Written by Martin v. Löwis.
+"""
 
-func vectorarray_from_object(object):
-	var points = PackedVector2Array()
-	#print(object)
-	if "polygon" in object:
-		for point in object.polygon:
-			points.push_back(Vector2(float(point.x), float(point.y)))
-	elif "polyline" in object:
-		for point in object.polyline:
-			points.push_back(Vector2(float(point.x), float(point.y)))
-	else:
-		var size = Vector2(float(object.width), float(object.height))
+import codecs
 
-		points = PackedVector2Array([
-			Vector2(0, 0),
-			Vector2(size.x, 0),
-			size,
-			Vector2(0, size.y)
-		])
-	return points
+##################### Encoding #####################################
 
-# Creates a shape from an object data
-# Returns a valid shape depending on the object type (collision/occluder/navigation)
-func shape_from_object(object):
-	var shape = ERR_INVALID_DATA
-	set_default_obj_params(object)
+def segregate(str):
+    """3.1 Basic code point segregation"""
+    base = bytearray()
+    extended = set()
+    for c in str:
+        if ord(c) < 128:
+            base.append(ord(c))
+        else:
+            extended.add(c)
+    extended = sorted(extended)
+    return bytes(base), extended
 
-	if "polygon" in object or "polyline" in object:
-		var vertices = PackedVector2Array()
+def selective_len(str, max):
+    """Return the length of str, considering only characters below max."""
+    res = 0
+    for c in str:
+        if ord(c) < max:
+            res += 1
+    return res
 
-		if "polygon" in object:
-			for point in object.polygon:
-				vertices.push_back(Vector2(float(point.x), float(point.y)))
-		else:
-			for point in object.polyline:
-				vertices.push_back(Vector2(float(point.x), float(point.y)))
+def selective_find(str, char, index, pos):
+    """Return a pair (index, pos), indicating the next occurrence of
+    char in str. index is the position of the character considering
+    only ordinals up to and including char, and pos is the position in
+    the full string. index/pos is the starting position in the full
+    string."""
 
-		if object.type == "navigation":
-			shape = NavigationPolygon.new()
-			shape.vertices = vertices
-			shape.add_outline(vertices)
-			shape.make_polygons_from_outlines()
-		elif object.type == "occluder":
-			shape = OccluderPolygon2D.new()
-			shape.polygon = vertices
-			shape.closed = "polygon" in object
-		else:
-			if is_convex(vertices):
-				var sorter = PolygonSorter.new()
-				vertices = sorter.sort_polygon(vertices)
-				shape = ConvexPolygonShape2D.new()
-				shape.points = vertices
-			else:
-				shape = ConcavePolygonShape2D.new()
-				var segments = [vertices[0]]
-				for x in range(1, vertices.size()):
-					segments.push_back(vertices[x])
-					segments.push_back(vertices[x])
-				segments.push_back(vertices[0])
-				shape.segments = PackedVector2Array(segments)
+    l = len(str)
+    while 1:
+        pos += 1
+        if pos == l:
+            return (-1, -1)
+        c = str[pos]
+        if c == char:
+            return index+1, pos
+        elif c < char:
+            index += 1
 
-	elif "ellipse" in object:
-		if object.type == "navigation" or object.type == "occluder":
-			printerr("Ellipse shapes are not supported as navigation or occluder. Use polygon/polyline instead.")
-			return ERR_INVALID_DATA
+def insertion_unsort(str, extended):
+    """3.2 Insertion unsort coding"""
+    oldchar = 0x80
+    result = []
+    oldindex = -1
+    for c in extended:
+        index = pos = -1
+        char = ord(c)
+        curlen = selective_len(str, char)
+        delta = (curlen+1) * (char - oldchar)
+        while 1:
+            index,pos = selective_find(str,c,index,pos)
+            if index == -1:
+                break
+            delta += index - oldindex
+            result.append(delta-1)
+            oldindex = index
+            delta = 0
+        oldchar = char
 
-		if not "width" in object or not "height" in object:
-			printerr("Missing width or height in ellipse shape.")
-			return ERR_INVALID_DATA
+    return result
 
-		var w = abs(float(object.width))
-		var h = abs(float(object.height))
+def T(j, bias):
+    # Punycode parameters: tmin = 1, tmax = 26, base = 36
+    res = 36 * (j + 1) - bias
+    if res < 1: return 1
+    if res > 26: return 26
+    return res
 
-		if w == h:
-			shape = CircleShape2D.new()
-			shape.radius = w / 2.0
-		else:
-			# Using a capsule since it's the closest from an ellipse
-			shape = CapsuleShape2D.new()
-			shape.radius = w / 2.0
-			shape.height = h / 2.0
+digits = b"abcdefghijklmnopqrstuvwxyz0123456789"
+def generate_generalized_integer(N, bias):
+    """3.3 Generalized variable-length integers"""
+    result = bytearray()
+    j = 0
+    while 1:
+        t = T(j, bias)
+        if N < t:
+            result.append(digits[N])
+            return bytes(result)
+        result.append(digits[t + ((N - t) % (36 - t))])
+        N = (N - t) // (36 - t)
+        j += 1
 
-	else: # Rectangle
-		if not "width" in object or not "height" in object:
-			printerr("Missing width or height in rectangle shape.")
-			return ERR_INVALID_DATA
+def adapt(delta, first, numchars):
+    if first:
+        delta //= 700
+    else:
+        delta //= 2
+    delta += delta // numchars
+    # ((base - tmin) * tmax) // 2 == 455
+    divisions = 0
+    while delta > 455:
+        delta = delta // 35 # base - tmin
+        divisions += 36
+    bias = divisions + (36 * delta // (delta + 38))
+    return bias
 
-		var size = Vector2(float(object.width), float(object.height))
 
-		if object.type == "navigation" or object.type == "occluder":
-			# Those types only accept polygons, so make one from the rectangle
-			var vertices = PackedVector2Array([
-					Vector2(0, 0),
-					Vector2(size.x, 0),
-					size,
-					Vector2(0, size.y)
-			])
-			if object.type == "navigation":
-				shape = NavigationPolygon.new()
-				shape.vertices = vertices
-				shape.add_outline(vertices)
-				shape.make_polygons_from_outlines()
-			else:
-				shape = OccluderPolygon2D.new()
-				shape.polygon = vertices
-		else:
-			shape = RectangleShape2D.new()
-			shape.extents = size / 2.0
+def generate_integers(baselen, deltas):
+    """3.4 Bias adaptation"""
+    # Punycode parameters: initial bias = 72, damp = 700, skew = 38
+    result = bytearray()
+    bias = 72
+    for points, delta in enumerate(deltas):
+        s = generate_generalized_integer(delta, bias)
+        result.extend(s)
+        bias = adapt(delta, points==0, baselen+points+1)
+    return bytes(result)
 
-	return shape
+def punycode_encode(text):
+    base, extended = segregate(text)
+    deltas = insertion_unsort(text, extended)
+    extended = generate_integers(len(base), deltas)
+    if base:
+        return base + b"-" + extended
+    return extended
 
-# Determines if the set of vertices is convex or not
-# Returns a boolean
-func is_convex(vertices):
-	var size = vertices.size()
-	if size <= 3:
-		# Less than 3 verices can't be concave
-		return true
+##################### Decoding #####################################
 
-	var cp = 0
+def decode_generalized_number(extended, extpos, bias, errors):
+    """3.3 Generalized variable-length integers"""
+    result = 0
+    w = 1
+    j = 0
+    while 1:
+        try:
+            char = ord(extended[extpos])
+        except IndexError:
+            if errors == "strict":
+                raise UnicodeError("incomplete punicode string")
+            return extpos + 1, None
+        extpos += 1
+        if 0x41 <= char <= 0x5A: # A-Z
+            digit = char - 0x41
+        elif 0x30 <= char <= 0x39:
+            digit = char - 22 # 0x30-26
+        elif errors == "strict":
+            raise UnicodeError("Invalid extended code point '%s'"
+                               % extended[extpos-1])
+        else:
+            return extpos, None
+        t = T(j, bias)
+        result += digit * w
+        if digit < t:
+            return extpos, result
+        w = w * (36 - t)
+        j += 1
 
-	for i in range(0, size + 2):
-		var p1 = vertices[(i + 0) % size]
-		var p2 = vertices[(i + 1) % size]
-		var p3 = vertices[(i + 2) % size]
 
-		var prev_cp = cp
-		cp = (p2.x - p1.x) * (p3.y - p2.y) - (p2.y - p1.y) * (p3.x - p2.x)
-		if i > 0 and sign(cp) != sign(prev_cp):
-			return false
-
-	return true
-
-func set_default_obj_params(object):
-	# Set default values for object
-	for attr in ["width", "height", "rotation", "x", "y"]:
-		if not attr in object:
-			object[attr] = 0
-	if not "type" in object:
-		object.type = ""
-	if not "visible" in object:
-		object.visible = true
+def

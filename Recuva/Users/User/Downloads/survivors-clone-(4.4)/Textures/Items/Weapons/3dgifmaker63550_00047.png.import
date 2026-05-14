@@ -1,0 +1,33 @@
+ode The function node.
+		 * @returns {void}
+		 */
+		function enterFunction(node) {
+			funcInfo = {
+				upper: funcInfo,
+				isSetter: isSetter(node, sourceCode),
+			};
+		}
+
+		/**
+		 * Pops the current function info object from the stack.
+		 * @returns {void}
+		 */
+		function exitFunction() {
+			funcInfo = funcInfo.upper;
+		}
+
+		/**
+		 * Reports the given node.
+		 * @param {ASTNode} node Node to report.
+		 * @returns {void}
+		 */
+		function report(node) {
+			context.report({ node, messageId: "returnsValue" });
+		}
+
+		return {
+			/*
+			 * Function declarations cannot be setters, but we still have to track them in the `funcInfo` stack to avoid
+			 * false positives, because a ReturnStatement node can belong to a function declaration inside a setter.
+			 *
+			 * Note: A previously declared function can be referen

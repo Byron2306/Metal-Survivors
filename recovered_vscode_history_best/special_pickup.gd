@@ -1,0 +1,207 @@
+extends Area2D
+
+enum Kind { FREEZE, FACEMELT, LUCK, MAGNET }
+
+@export var pickup_kind: Kind = Kind.FREEZE
+
+# Resources are assigned in the pickup scenes to avoid hard preloads at parse-time.
+@export var tex_freeze: Texture2D
+@export var tex_wipe: Texture2D
+@export var tex_luck: Texture2D
+@export var tex_magnet: Texture2D
+
+@export var snd_freeze: AudioStream
+@export var snd_wipe: AudioStream
+@export var snd_luck: AudioStream
+@export var snd_magnet: AudioStream
+
+const FREEZE_DURATION_SEC: float = 3.0
+const LUCK_BONUS: float = 0.05
+const MAGNET_GEM_INITIAL_SPEED: float = 350.0
+
+var velocity: Vector2 = Vector2.ZERO
+var fall_gravity: float = 300.0
+var is_collected: bool = false
+var target: Node = null
+var magnet_speed: float = 200.0
+var max_fall_y: float = INF
+
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D
+@onready var collect_sound: AudioStreamPlayer2D = $CollectSound
+
+func _ready() -> void:
+	add_to_group("pickup")
+	add_to_group("loot")
+	max_fall_y = global_position.y + 64.0
+	_apply_visuals()
+
+	# Connect all signals
+	var cb_body = Callable(self, "_on_body_entered")
+	var cb_area = Callable(self, "_on_area_entered")
+	if not body_entered.is_connected(cb_body):
+		body_entered.connect(cb_body)
+	if not area_entered.is_connected(cb_area):
+		area_entered.connect(cb_area)
+
+func _apply_visuals() -> void:
+	if sprite:
+		match pickup_kind:
+			Kind.FREEZE:
+				sprite.texture = tex_freeze
+			Kind.FACEMELT:
+				sprite.texture = tex_wipe
+			Kind.LUCK:
+				sprite.texture = tex_luck
+			Kind.MAGNET:
+				sprite.texture = tex_magnet
+	if collect_sound:
+		match pickup_kind:
+			Kind.FREEZE:
+				collect_sound.stream = snd_freeze
+			Kind.FACEMELT:
+				collect_sound.stream = snd_wipe
+			Kind.LUCK:
+				collect_sound.stream = snd_luck
+			Kind.MAGNET:
+				collect_sound.stream = snd_magnet
+
+func set_initial_velocity(vel: Vector2) -> void:
+	velocity = vel
+
+func _physics_process(delta: float) -> void:
+	if is_collected:
+		return
+
+	if target:
+		var direction: Vector2 = (target.global_position - global_position).normalized()
+		position += direction * magnet_speed * delta
+	else:
+		if global_position.y >= max_fall_y:
+			velocity = Vector2.ZERO
+			global_position.y = max_fall_y
+		else:
+			velocity.y += fall_gravity * delta
+			position += velocity * delta
+		velocity.x *= 0.95
+
+func _on_body_entered(body: Node) -> void:
+	if is_collected:
+		return
+	if body.is_in_group("player"):
+		collect()
+
+func _on_area_entered(area: Node) -> void:
+	if is_collected:
+		return
+	if area.name == "GrabArea":
+		target = area.get_parent()
+	if area.name == "CollectArea":
+		collect()
+
+func collect() -> int:
+	if is_collected:
+		return 0
+	is_collected = true
+
+	# Apply effect
+	match pickup_kind:
+		Kind.FREEZE:
+			_freeze_visible_enemies(FREEZE_DURATION_SEC)
+		Kind.FACEMELT:
+			_facemelt_visible_enemies()
+		Kind.LUCK:
+			_apply_luck_bonus()
+		Kind.MAGNET:
+			_magnet_visible_experience_gems()
+
+	# Play sound and remove
+	if collect_sound and collect_sound.stream != null:
+		collect_sound.play()
+		collect_sound.finished.connect(func():
+			if is_instance_valid(self):
+				queue_free()
+		)
+	if sprite:
+		sprite.visible = false
+	if collision_shape:
+		collision_shape.set_deferred("disabled", true)
+	if not collect_sound or collect_sound.stream == null:
+		queue_free()
+	return 0
+
+func _get_visible_enemies() -> Array:
+	var enemies: Array = get_tree().get_nodes_in_group("enemy")
+	var vp := get_viewport()
+	if vp == null:
+		return enemies
+	# In Godot 4, Camera2D doesn't expose unproject_position. The viewport's canvas
+	# transform already includes the active camera, so we can convert world->screen
+	# safely via that transform.
+	var rect := vp.get_visible_rect()
+	var canvas_xform: Transform2D = vp.get_canvas_transform()
+	var visible: Array = []
+	for e in enemies:
+		if not is_instance_valid(e):
+			continue
+		if not (e is Node2D):
+			continue
+		var sp: Vector2 = canvas_xform * (e as Node2D).global_position
+		if rect.has_point(sp):
+			visible.append(e)
+	return visible
+
+func _magnet_visible_experience_gems() -> void:
+	var vp := get_viewport()
+	if vp == null:
+		return
+	var rect := vp.get_visible_rect()
+	var canvas_xform: Transform2D = vp.get_canvas_transform()
+	var player: Node = get_tree().get_first_node_in_group("player")
+	if player == null:
+		return
+
+	var loot: Array = get_tree().get_nodes_in_group("loot")
+	for obj in loot:
+		if not is_instance_valid(obj):
+			continue
+		if not (obj is Node2D):
+			continue
+		# Only vacuum experience gems (avoid gold/health/etc.)
+		if not ("experience" in obj):
+			continue
+		if not ("target" in obj):
+			continue
+		var sp: Vector2 = canvas_xform * (obj as Node2D).global_position
+		if not rect.has_point(sp):
+			continue
+		obj.target = player
+		if "speed" in obj:
+			obj.speed = max(float(obj.speed), MAGNET_GEM_INITIAL_SPEED)
+
+func _freeze_visible_enemies(duration: float) -> void:
+	for e in _get_visible_enemies():
+		if e and e.has_method("_apply_status_effect"):
+			e._apply_status_effect("freeze", duration, {})
+
+func _facemelt_visible_enemies() -> void:
+	for e in _get_visible_enemies():
+		if not e:
+			continue
+		if e.has_method("death"):
+			e.death()
+		elif e.has_method("_on_hurt_box_hurt"):
+			e._on_hurt_box_hurt(999999, Vector2.ZERO, 0, "Facemelt")
+		else:
+			e.queue_free()
+
+func _apply_luck_bonus() -> void:
+	var player: Node = get_tree().get_first_node_in_group("player")
+	if not player:
+		return
+	if player.has_method("add_run_luck"):
+		player.add_run_luck(LUCK_BONUS)
+		return
+	# Fallback: apply to a dynamic property if the method isn't available.
+	var current: float = float(player.get("luck")) if player.has_method("get") else 0.25
+	player.set("luck", clampf(current + LUCK_BONUS, 0.0, 1.0))

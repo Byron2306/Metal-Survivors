@@ -1,0 +1,27 @@
+// ## twig.async.js
+//
+// This file handles asynchronous tasks within twig.
+module.exports = function (Twig) {
+    'use strict';
+
+    const STATE_UNKNOWN = 0;
+    const STATE_RESOLVED = 1;
+    const STATE_REJECTED = 2;
+
+    Twig.ParseState.prototype.parseAsync = function (tokens, context) {
+        return this.parse(tokens, context, true);
+    };
+
+    Twig.expression.parseAsync = function (tokens, context, tokensAreParameters) {
+        const state = this;
+
+        return Twig.expression.parse.call(state, tokens, context, tokensAreParameters, true);
+    };
+
+    Twig.logic.parseAsync = function (token, context, chain) {
+        const state = this;
+
+        return Twig.logic.parse.call(state, token, context, chain, true);
+    };
+
+    Twig.Template.prototype.ren

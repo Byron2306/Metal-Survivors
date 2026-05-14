@@ -1,34 +1,29 @@
-[remap]
+e })`
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://b2p8ono0goo77"
-path="res://.godot/imported/nu13.png-93e835b6393c6096e8ffcf7723a6d82c.ctex"
-metadata={
-"vram_texture": false
-}
+Synchronous `pw.readlink()`
 
-[deps]
+#### `async pw.lstat(entry = pw.cwd)`
 
-source_file="res://Textures/Enemy/nu13.png"
-dest_files=["res://.godot/imported/nu13.png-93e835b6393c6096e8ffcf7723a6d82c.ctex"]
+Call `fs.lstat` on the supplied string or Path object, and fill
+in as much information as possible, returning the updated `Path`
+object.
 
-[params]
+Returns `undefined` if the entry does not exist, or if any error
+is encountered.
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+Note that some `Stats` data (such as `ino`, `dev`, and `mode`)
+will not be supplied. For those things, you'll need to call
+`fs.lstat` yourself.
+
+#### `pw.lstatSync(entry = pw.cwd)`
+
+Synchronous `pw.lstat()`
+
+#### `pw.realpath(entry = pw.cwd, opts = { withFileTypes: false })`
+
+Call `fs.realpath` on the supplied string or Path object, and
+return the realpath if available.
+
+Returns `undefined` if any error occurs.
+
+May be called as `pw.realpath({ withFileTypes: boo

@@ -1,27 +1,35 @@
-[gd_scene load_steps=5 format=3 uid="uid://b7c7gsdx2rkjm"]
+import type {If} from './if.d.ts';
+import type {CollapseRestElement} from './internal/array.d.ts';
+import type {ApplyDefaultOptions} from './internal/object.d.ts';
+import type {IfNotAnyOrNever, Not} from './internal/type.d.ts';
+import type {IsAny} from './is-any.d.ts';
+import type {IsNever} from './is-never.d.ts';
+import type {Or} from './or.d.ts';
+import type {UnknownArray} from './unknown-array.d.ts';
 
-[ext_resource type="AudioStream" uid="uid://bwahs2mtjus02" path="res://Audio/GUI/hover.wav" id="1_2ggfj"]
-[ext_resource type="FontFile" uid="uid://cb4e8g30xxp5u" path="res://Font/tenderness.otf" id="1_5s5k8"]
-[ext_resource type="Script" uid="uid://goa55f3nl3dr" path="res://Utility/basic_button.gd" id="1_t2e60"]
-[ext_resource type="AudioStream" uid="uid://gnbidrsvf5nu" path="res://Audio/SoundEffect/hard-electric-rock-guitar-short-strum.wav" id="4_wtcj3"]
+/**
+@see {@link AllExtend}
+*/
+export type AllExtendOptions = {
+	/**
+	Consider `never` elements to match the target type only if the target type itself is `never` (or `any`).
 
-[node name="Button" type="Button"]
-custom_minimum_size = Vector2(80, 30)
-offset_left = 289.0
-offset_top = 143.0
-offset_right = 369.0
-offset_bottom = 173.0
-theme_override_fonts/font = ExtResource("1_5s5k8")
-theme_override_font_sizes/font_size = 20
-text = "Example"
-script = ExtResource("1_t2e60")
+	- When set to `true` (default), `never` is _not_ treated as a bottom type, instead, it is treated as a type that matches only itself (or `any`).
+	- When set to `false`, `never` is treated as a bottom type, and behaves as it normally would.
 
-[node name="snd_hover" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("1_2ggfj")
+	@default true
 
-[node name="snd_click" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("4_wtcj3")
+	@example
+	```
+	import type {AllExtend} from 'type-fest';
 
-[connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]
-[connection signal="pressed" from="." to="." method="_on_pressed"]
-[connection signal="finished" from="snd_click" to="." method="_on_snd_click_finished"]
+	type A = AllExtend<[1, 2, never], number, {strictNever: true}>;
+	//=> false
+
+	type B = AllExtend<[1, 2, never], number, {strictNever: false}>;
+	//=> true
+
+	type C = AllExtend<[never, never], never, {strictNever: true}>;
+	//=> true
+
+	type D = 

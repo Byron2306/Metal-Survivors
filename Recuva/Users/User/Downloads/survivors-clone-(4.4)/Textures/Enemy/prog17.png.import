@@ -1,0 +1,21 @@
+import assert from 'assert';
+import fs from 'fs';
+import fsPromises from 'fs/promises';
+import path, { resolve } from 'path';
+import { globbySync, isDynamicPattern } from 'globby';
+import multimatch from 'multimatch';
+import { render, globify, getCommonPath } from '../util.js';
+import normalize from 'normalize-path';
+import File from 'vinyl';
+async function applyProcessingFileFunc(processFile, filename) {
+    const output = await Promise.resolve(processFile.call(this, filename));
+    return Buffer.isBuffer(output) ? output : Buffer.from(output);
+}
+function renderFilepath(filepath, context, tplSettings) {
+    if (!context) {
+        return filepath;
+    }
+    return render(filepath, context, tplSettings);
+}
+async function getOneFile(from) {
+    let oneFile;

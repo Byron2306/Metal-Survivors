@@ -1,0 +1,10 @@
+ad":6970,"ping_freshness":"{89993e07-fb4d-43b9-9601-96ed41cd12f9}","rd":6970},"updatecheck":{},"version":"144.0.7559.110"}],"arch":"x64","dedup":"cr","domainjoined":false,"hw":{"avx":true,"physmemory":8,"sse":true,"sse2":true,"sse3":true,"sse41":true,"sse42":true,"ssse3":true},"ismachine":true,"os":{"arch":"x86_64","platform":"Windows","version":"10.0.26200.7705"},"prodversion":"144.0.7547.0","protocol":"4.0","requestid":"{e7cb31aa-ec73-47d5-8799-8ac759b03220}","sessionid":"{7bde113d-6b31-4f92-bb06-056da1aaa268}","updaterversion":"144.0.7547.0"}}
+[14752:23596:0201/074949.628:VERBOSE2:chrome\updater\net\network_fetcher_win.cc:175] PostRequest
+[14752:2292:0201/074949.628:VERBOSE2:chrome\updater\event_history.cc:227] Emitted a POST_REQUEST START event to the history log
+[14752:2292:0201/074949.628:VERBOSE1:components\winhttp\proxy_configuration.cc:127] Auto-proxy: winhttp uses the user settings for proxy.
+[14752:8688:0201/074949.636:VERBOSE1:components\winhttp\network_fetcher.cc:526] hostname: update.googleapis.com
+[14752:24316:0201/074949.654:VERBOSE1:components\winhttp\network_fetcher.cc:535] ip: 142.251.47.35
+[14752:23596:0201/074950.055:VERBOSE2:chrome\updater\net\network_fetcher_win.cc:207] PostRequestComplete: response code=200
+[14752:23596:0201/074950.055:VERBOSE1:components\update_client\request_sender.cc:188] Request completed from url: https://update.googleapis.com/service/update2/json?cup2key=15:oUpLpbOdJMYy3TQBOw12V9DotgsbmPQaIurKNnsBX8I&cup2hreq=888bafd5d9d733f620248b8cc8e14c1e6349ce24d7c31e70e7a3ae5be8dfc640
+[14752:23596:0201/074950.055:VERBOSE2:components\update_client\request_sender.cc:136] Omaha response received: )]}'
+{"response":{"server":"prod","protocol":"4.0","daystart":{"elapsed_seconds":78591,"elapsed_days":6970},"apps":[{"appid":"{2c7ed102-d2

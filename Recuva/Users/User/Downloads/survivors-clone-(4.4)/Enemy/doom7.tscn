@@ -1,0 +1,109 @@
+ case 1:
+            // n2 is less than n1, subtract n2 from n1.
+            diff = Libbcmath._bc_do_sub(n1, n2, scaleMin)
+            diff.n_sign = n1.n_sign
+            break
+        }
+      }
+
+      // Clean up and return.
+      // bc_free_num (result);
+      //* result = diff;
+      return diff
+    },
+
+    _bc_do_add: function (n1, n2, scaleMin) {
+      let sum // bc_num
+      let sumScale
+      let sumDigits // int
+      let n1ptr
+      let n2ptr
+      let sumptr // int
+      let carry
+      let n1bytes
+      let n2bytes // int
+      let tmp // int
+
+      // Prepare sum.
+      sumScale = Libbcmath.MAX(n1.n_scale, n2.n_scale)
+      sumDigits = Libbcmath.MAX(n1.n_len, n2.n_len) + 1
+      sum = Libbcmath.bc_new_num(sumDigits, Libbcmath.MAX(sumScale, scaleMin))
+
+      // Start with the fraction part.  Initialize the pointers.
+      n1bytes = n1.n_scale
+      n2bytes = n2.n_scale
+      n1ptr = n1.n_len + n1bytes - 1
+      n2ptr = n2.n_len + n2bytes - 1
+      sumptr = sumScale + sumDigits - 1
+
+      // Add the fraction part.  First copy the longer fraction
+      // (ie when adding 1.2345 to 1 we know .2345 is correct already) .
+      if (n1bytes !== n2bytes) {
+        if (n1bytes > n2bytes) {
+          // n1 has more dp then n2
+          while (n1bytes > n2bytes) {
+            sum.n_value[sumptr--] = n1.n_value[n1ptr--]
+            // *sumptr-- = *n1ptr--;
+            n1bytes--
+          }
+        } else {
+          // n2 has more dp then n1
+          while (n2bytes > n1bytes) {
+            sum.n_value[sumptr--] = n2.n_value[n2ptr--]
+            // *sumptr-- = *n2ptr--;
+            n2bytes--
+          }
+        }
+      }
+
+      // Now add the remaining fraction part and equal size integer parts.
+      n1bytes += n1.n_len
+      n2bytes += n2.n_len
+      carry = 0
+      while (n1bytes > 0 && n2bytes > 0) {
+        // add the two numbers together
+        tmp = n1.n_value[n1ptr--] + n2.n_value[n2ptr--] + carry
+        // *sumptr = *n1ptr-- + *n2ptr-- + carry;
+        // check if they are >= 10 (impossible to be more then 18)
+        if (tmp >= Libbcmath.BASE) {
+          carry = 1
+          tmp -= Libbcmath.BASE // yep, subtract 10, add a carry
+        } else {
+          carry = 0
+        }
+        sum.n_value[sumptr] = tmp
+        sumptr--
+        n1bytes--
+        n2bytes--
+      }
+
+      // Now add carry the [rest of the] longer integer part.
+      if (n1bytes === 0) {
+        // n2 is a bigger number then n1
+        while (n2bytes-- > 0) {
+          tmp = n2.n_value[n2ptr--] + carry
+          // *sumptr = *n2ptr-- + carry;
+          if (tmp >= Libbcmath.BASE) {
+            carry = 1
+            tmp -= Libbcmath.BASE
+          } else {
+            carry = 0
+          }
+          sum.n_value[sumptr--] = tmp
+        }
+      } else {
+        // n1 is bigger then n2..
+        while (n1bytes-- > 0) {
+          tmp = n1.n_value[n1ptr--] + carry
+          // *sumptr = *n1ptr-- + carry;
+          if (tmp >= Libbcmath.BASE) {
+            carry = 1
+            tmp -= Libbcmath.BASE
+          } else {
+            carry = 0
+          }
+          sum.n_value[sumptr--] = tmp
+        }
+      }
+
+      // Set fin

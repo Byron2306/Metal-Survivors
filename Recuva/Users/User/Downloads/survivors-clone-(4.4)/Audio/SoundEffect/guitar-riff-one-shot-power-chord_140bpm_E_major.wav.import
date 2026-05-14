@@ -1,0 +1,5 @@
+2026-01-31T16:10:08.356533+02:00 0x00006140 <INFO> SingleThreadedWorkerWin: Waiting for Work on worker thread: TelemetryServiceWorker
+2026-01-31T16:10:08.672184+02:00 0x00002690 <INFO> TelemetryService: Sampling rules from previous session recovered
+2026-01-31T16:10:08.758206+02:00 0x00002690 <INFO> TelemetryService: InitOfficeDiagnosticLevel to OfficeDiagnosticLevel::Unset
+2026-01-31T16:10:08.758206+02:00 0x00002690 <INFO> BackgroundTaskBase: Registering msteamsupdate.exe as bgtask com server for task: TeamsTfwEcsTask
+2026-01-31T16:10:08.852049+02:00 0x00003fac <INFO> EcsBackgroundTask: Starting ecs backg

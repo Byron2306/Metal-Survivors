@@ -1,34 +1,3 @@
-[remap]
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://604d05elwxed"
-path="res://.godot/imported/3dgifmaker63550_00079.png-a7e33aecb5d64215ead3be18884642a6.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://Textures/Items/Weapons/3dgifmaker63550_00079.png"
-dest_files=["res://.godot/imported/3dgifmaker63550_00079.png-a7e33aecb5d64215ead3be18884642a6.ctex"]
-
-[params]
-
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+54e95abcd206f745b6533b34b3aa40332aed419c	{"key":"make-fetch-happen:request-cache:https://registry.npmjs.org/package-json/-/package-json-10.0.1.tgz","integrity":"sha512-ua1L4OgXSBdsu1FPb7F3tYH0F48a6kxvod4pLUlGY9COeJAJQNX/sNH2IiEmsxw7lqYiAwrdHMjz1FctOsyDQg==","time":1769878007421,"size":5157,"metadata":{"time":1769878006198,"url":"https://registry.npmjs.org/package-json/-/package-json-10.0.1.tgz","reqHeaders":{},"resHeaders":{"cache-control":"public, immutable, max-age=31557600","content-type":"application/octet-stream","date":"Sat, 31 Jan 2026 16:46:47 GMT","etag":"\"5f09dbcef56069b0eca287c7c1f44206\"","last-modified":"Sun, 14 Jul 2024 11:05:58 GMT","vary":"Accept-Encoding"},"options":{"compress":true}}}
+5ccbe3008558e038e5f18b1004444025aa4a2e2e	{"key":"make-fetch-happen:request-cache:https://registry.npmjs.o

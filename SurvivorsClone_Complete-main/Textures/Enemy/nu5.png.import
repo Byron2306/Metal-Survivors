@@ -1,34 +1,28 @@
-[remap]
+var fs = require('fs');
+var path = require('path');
+var execSync = require('child_process').execSync;
+var exec = function (cmd) {
+  execSync(cmd, {stdio: 'inherit'});
+};
 
-importer="texture"
-type="CompressedTexture2D"
-uid="uid://dyiixb62cp08d"
-path="res://.godot/imported/nu5.png-1c72a80b8a05ebd2c7cede390e80f949.ctex"
-metadata={
-"vram_texture": false
-}
+/* global jake, task, desc, publishTask */
 
-[deps]
+task('build', ['lint', 'clean', 'browserify', 'minify'], function () {
+  console.log('Build completed.');
+});
 
-source_file="res://Textures/Enemy/nu5.png"
-dest_files=["res://.godot/imported/nu5.png-1c72a80b8a05ebd2c7cede390e80f949.ctex"]
+desc('Cleans browerified/minified files and package files');
+task('clean', ['clobber'], function () {
+  jake.rmRf('./ejs.js');
+  jake.rmRf('./ejs.min.js');
+  console.log('Cleaned up compiled files.');
+});
 
-[params]
+desc('Lints the source code');
+task('lint', ['clean'], function () {
+  var epath = path.join('./node_modules/.bin/eslint');
+  exec(epath+' "**/*.js"');
+  console.log('Linting completed.');
+});
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+task('browserify', function () {
