@@ -1,6 +1,34 @@
 extends RefCounted
 
 const ATLAS = preload("res://Textures/Metal/ascensions.png")
+const ART = [
+    preload("res://Textures/Metal/Ascended/00.png"),
+    preload("res://Textures/Metal/Ascended/01.png"),
+    preload("res://Textures/Metal/Ascended/02.png"),
+    preload("res://Textures/Metal/Ascended/03.png"),
+    preload("res://Textures/Metal/Ascended/04.png"),
+    preload("res://Textures/Metal/Ascended/05.png"),
+    preload("res://Textures/Metal/Ascended/06.png"),
+    preload("res://Textures/Metal/Ascended/07.png"),
+    preload("res://Textures/Metal/Ascended/08.png"),
+    preload("res://Textures/Metal/Ascended/09.png"),
+    preload("res://Textures/Metal/Ascended/10.png"),
+    preload("res://Textures/Metal/Ascended/11.png"),
+    preload("res://Textures/Metal/Ascended/12.png"),
+    preload("res://Textures/Metal/Ascended/13.png"),
+    preload("res://Textures/Metal/Ascended/14.png"),
+    preload("res://Textures/Metal/Ascended/15.png"),
+    preload("res://Textures/Metal/Ascended/16.png"),
+    preload("res://Textures/Metal/decibel.png"),
+    preload("res://Textures/Metal/Ascended/18.png"),
+    preload("res://Textures/Metal/Ascended/19.png"),
+    preload("res://Textures/Metal/Ascended/20.png"),
+    preload("res://Textures/Metal/Ascended/21.png"),
+    preload("res://Textures/Metal/Ascended/22.png"),
+    preload("res://Textures/Metal/Ascended/23.png"),
+    preload("res://Textures/Metal/Ascended/24.png"),
+    preload("res://Textures/Metal/Ascended/25.png"),
+]
 # Atlas order. Weapon, last passive rank, name, cooldown, tint, summary.
 const ROWS = [
     ["facemelt","blood_oath5","The Rapture",30.0,0xffb139,"Harvest souls and scorch bosses for 25% of current HP."],
@@ -37,7 +65,10 @@ static func icon(id: int) -> AtlasTexture:
         tex.atlas = preload("res://Textures/Metal/decibel_icon.png")
         tex.region = Rect2(0,0,64,64)
         return tex
-    tex.atlas = ATLAS
+    if id < 26:
+        tex.atlas = preload("res://Textures/Metal/Ascended/icons.png")
+    else:
+        tex.atlas = ATLAS
     tex.region = Rect2((id % 9)*64, floori(id/9.0)*64,64,64)
     return tex
 

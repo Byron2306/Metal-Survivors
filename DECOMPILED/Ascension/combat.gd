@@ -20,6 +20,8 @@ var fields := []
 var enemies := []
 var stats := {}
 var cabinet: Node2D
+var crest_until := {}
+const PLACED = {"galdr":"galdr_zone","iceSpikes":"ice_spikes","bomb_banger":"bomb_banger","rebellion":"rebellion","tornado":"tornado"}
 
 func _ready():
     hero = get_parent()
@@ -27,7 +29,7 @@ func _ready():
     global_position = Vector2.ZERO
     z_index = 12
     process_mode = Node.PROCESS_MODE_PAUSABLE
-    texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
     for i in 27:
         sprites.append(Book.icon(i))
 
@@ -39,6 +41,11 @@ func ascend(id: int) -> bool:
         var base = Book.ROWS[id][0]
         spent[base] = true
         hero.retire_weapon(base)
+        if PLACED.has(base):
+            for old in get_tree().get_nodes_in_group("placed_" + PLACED[base] + "_" + str(hero.get_instance_id())):
+                old.hide()
+                old.process_mode = Node.PROCESS_MODE_DISABLED
+                old.queue_free()
         if base == "ampwave":
             # Retiring the timers alone leaves previously placed amps alive.
             for amp in get_tree().get_nodes_in_group("live_amp_waves"):
@@ -51,6 +58,7 @@ func ascend(id: int) -> bool:
     else:
         var pair = Book.UNIONS[id-19]
         keep = pair[0]
+        fx = fx.filter(func(f): return f.id not in [keep,pair[1]])
         active.erase(keep)
         active.erase(pair[1])
         cooldowns.erase(keep)
@@ -143,6 +151,9 @@ func cast(part: int, source: int):
     var tint = Color.hex((Book.ROWS[part][4]<<8)|255)
     var count := clampi(hero.additional_attacks,0,2)
     var duration := clampf(hero.effect_duration_multiplier,1.0,1.8)
+    if source>=19 and clock>=crest_until.get(source,0.0):
+        crest_until[source]=clock+1.2
+        flash(source,aim if source==25 else origin,36,tint,0.86,aim,"union",part)
     match part:
         0:
             var burst = preload("res://Utility/facemelt_overlay.tscn").instantiate()
@@ -183,14 +194,14 @@ func cast(part: int, source: int):
                 schedule(n*0.25,source,part,aim,106,8,"pull")
             schedule(ticks*0.25,source,part,aim,72,60,"blast")
         4:
-            flash(source,origin,12,tint,0.28,aim,"fly")
+            flash(source,origin,12,tint,0.28,aim,"fly",part)
             schedule(0.28,source,part,aim,63,50,"spill")
             for n in 3:
                 schedule(0.7+n*0.45,source,part,aim,60,6,"foam")
         5:
             for side in [-1,1]:
                 var edge := aim+Vector2(140*side,0)
-                flash(source,edge,20,tint,0.48,aim,"fly")
+                flash(source,edge,20,tint,0.48,aim,"fly",part)
                 schedule(0.48,source,part,edge,45,55,"line",aim)
         6:
             var end := origin+dir*320
@@ -199,7 +210,7 @@ func cast(part: int, source: int):
         7:
             schedule(0,source,part,origin,84,9,"drain")
         8:
-            flash(source,origin,13,tint,0.26,aim,"fly")
+            flash(source,origin,13,tint,0.26,aim,"fly",part)
             schedule(0.26,source,part,origin,24,24,"line",aim)
             for n in roundi(3*duration):
                 schedule(0.27+n*0.38,source,part,aim,44,8,"fire")
@@ -213,7 +224,7 @@ func cast(part: int, source: int):
                 if not e or (n > 0 and start.distance_to(e.global_position) > 145):
                     break
                 chain.append(e)
-                flash(-1,start,4,tint,0.22,e.global_position,"bolt")
+                flash(source,start,4,tint,0.30,e.global_position,"bolt",part)
                 hit(e,32 if chain.size()==1 else 18,source,"bolt")
                 start = e.global_position
         10:
@@ -246,7 +257,7 @@ func cast(part: int, source: int):
         18:
             for n in 4:
                 var pos := aim + Vector2.from_angle(n*PI/2)*35
-                flash(source,pos-Vector2(0,80),10,tint,0.3,pos,"fly")
+                flash(source,pos-Vector2(0,80),10,tint,0.3,pos,"fly",part)
                 schedule(0.3,source,part,pos,37,18)
             for n in 5:
                 schedule(0.6+n*0.62,source,part,aim,45,12,"ghost")
@@ -297,7 +308,14 @@ func execute(j):
     if j.part == 17 and is_instance_valid(cabinet):
         cabinet.pulse(center, radius, j.source == 25)
     else:
-        flash(j.source,center,radius,tint,0.32,j.end,j.kind)
+        var life := 0.32
+        match j.part:
+            2: life = 0.5
+            7: life = 0.35
+            13: life = 0.4
+            14: life = 0.90 if j.kind=="freeze" else 0.38
+            18: life = 0.60 if j.kind=="ghost" else 0.32
+        flash(j.source,center,radius,tint,life,j.end,j.kind,j.part)
     if j.damage==0:
         return
     var touched := false
@@ -341,10 +359,10 @@ func hit(e, amount: int, source: int, kind: String):
     stats[source] = stats.get(source,0)+clampi(before-int(e.hp),0,before)
 
 # Bounded cosmetic records. Damage never depends on the draw budget.
-func flash(id:int, at:Vector2, radius:float, color:Color, life:float, end:=Vector2.ZERO, kind:="hit"):
+func flash(id:int, at:Vector2, radius:float, color:Color, life:float, end:=Vector2.ZERO, kind:="hit", part: int = -1):
     if fx.size()>=MAX_FX:
         fx.pop_front()
-    fx.append({"id":id,"pos":at,"r":radius,"color":color,"life":life,"start":clock,"end":end,"kind":kind})
+    fx.append({"part":part if part>=0 else id,"id":id,"pos":at,"r":radius,"color":color,"life":life,"start":clock,"end":end,"kind":kind})
 
 func _process(_delta):
     if fx.is_empty() and spills.is_empty() and fields.is_empty() and not _dirty:
@@ -353,10 +371,20 @@ func _process(_delta):
     _dirty = not fx.is_empty() or not spills.is_empty() or not fields.is_empty()
     queue_redraw()
 
+# Cosmetic only. One shared set of textures and a bounded list of transient effects.
+func stamp(index: int, at: Vector2, size: float, rotation_angle := 0.0, opacity := 1.0, flip := false):
+    draw_set_transform(at,rotation_angle,Vector2(-1 if flip else 1,1))
+    draw_texture_rect(Book.ART[index],Rect2(-Vector2.ONE*size/2,Vector2.ONE*size),false,Color(1,1,1,opacity))
+    draw_set_transform(Vector2.ZERO)
+
+func rim(at: Vector2, r: float, tint: Color):
+    draw_arc(at,r,0,TAU,64,Color(tint,tint.a*0.24),5.0,true)
+    draw_arc(at,r,0,TAU,64,tint,1.4,true)
+
 func _draw():
     for puddle in spills:
         draw_circle(puddle.pos,60,Color(1,0.48,0.04,0.17))
-        draw_arc(puddle.pos,60,0,TAU,24,Color(1,0.77,0.15,0.55),1)
+        rim(puddle.pos,60,Color(1,0.77,0.15,0.55))
     for field in fields:
         var shade = Color.LIME_GREEN if field.kind=="toxic" else Color.SKY_BLUE
         draw_circle(field.pos,field.radius,Color(shade,0.12))
@@ -365,43 +393,139 @@ func _draw():
         var at: Vector2 = f.pos
         var col := Color(f.color,1.0-t)
         var r: float = f.r*(0.35+0.65*t)
+        var fade := 1.0-smoothstep(0.62,1.0,t)
+        var tip: Vector2 = f.end
+        var a := at.angle_to_point(tip)
+        var arc := sin(PI*t)
+        var part: int = f.part
+        var id: int = f.id
+        var art := id if id >= 0 else part
+        if f.kind == "union":
+            # A single crest per volley, even when the two cooldowns coincide.
+            var pos := at + Vector2(0,-64-18*t)
+            for side in [-1,1]:
+                draw_arc(pos,36+8*t,side*PI/2+t,side*PI/2+t+2.4,24,col,2,true)
+            var spin := clock * 3.0
+            match id:
+                19: # bass and treble spiral into a common center
+                    for side in [-1,1]:
+                        draw_arc(pos,44-28*t,spin+side*PI/2,spin+side*PI/2+2,28,Color("bf73ff",fade),3,true)
+                20: rim(at,100*t,Color("ff3f24",fade))
+                21:
+                    for side in [-1,1]:
+                        stamp(6,pos+Vector2(side*44*(1-t),0),42,side*t*PI,fade)
+                22:
+                    for side in [-1,1]:
+                        stamp(2,pos+Vector2(side*48,0),38,0,fade,side<0)
+                23:
+                    for i in 5:
+                        stamp(8,pos+Vector2.from_angle(spin+i*TAU/5)*42,24,0,fade)
+                24:
+                    for side in [-1,1]:
+                        stamp(18,pos+Vector2(44*side,6*sin(16*t+side)),42,0,fade,side<0)
+                25:
+                    for side in [-1,1]:
+                        draw_polyline(PackedVector2Array([pos+Vector2(side*18,0),pos+Vector2(side*42,15),pos+Vector2(side*28,20),at]),Color("8aeaff",fade),3,true)
+            stamp(art,pos,62+10*arc,0,fade)
+            continue
         match f.kind:
             "line","ray","fly":
-                var tip: Vector2 = f.end
-                if f.kind!="line":
-                    tip = at.lerp(f.end,t)
-                draw_line(at.lerp(tip,0.65*t),tip,col,3)
-                at = tip if f.kind!="line" else at.lerp(tip,0.5)
+                var target := tip if f.kind=="line" else at.lerp(tip,t)
+                var trail := at.lerp(target,0.68*t)
+                if f.kind=="line":
+                    draw_line(at,tip,Color(col,col.a*0.23),12.0*arc+2,true)
+                    draw_line(at,tip,col,3.0,true)
+                    draw_line(at,tip,Color(Color.WHITE,col.a),1.0,true)
+                    target = at.lerp(tip,t)
+                    if part==6:
+                        var normal := (tip-at).normalized().orthogonal()
+                        for i in 12:
+                            var pt := at.lerp(tip,(i+0.5)/12.0)
+                            draw_line(pt,pt+normal*sin(i*5.6)*18*arc,col,2,true)
+                else:
+                    draw_line(trail,target,col,2,true)
+                at = target
             "bolt":
                 var prev := at
-                for n in range(1,9):
-                    var pt := at.lerp(f.end,n/8.0)
-                    if n<8:
-                        pt.y += sin(n*45.0+floor(clock*30))*7
-                    draw_line(prev,pt,col,2)
+                for n in range(1,10):
+                    var pt := at.lerp(tip,n/9.0)
+                    if n<9:
+                        pt += Vector2.from_angle(a+PI/2)*sin(n*45.0+floor(clock*30))*9
+                    draw_line(prev,pt,Color(col,col.a*0.36),7,true)
+                    draw_line(prev,pt,col,3,true)
+                    draw_line(prev,pt,Color(Color.WHITE,col.a),1,true)
                     prev = pt
+                at = tip
             "pull":
                 draw_circle(at,r*0.34,Color(0.03,0.01,0.08,col.a))
                 for n in 3:
                     var angle: float = n*TAU/3+clock*7
-                    draw_arc(at,f.r-r*0.8,angle,angle+1.7,16,col,2)
-            "drain","spikes":
-                for n in 5:
-                    var angle := clock*2+n*TAU/5
-                    draw_line(at+Vector2.from_angle(angle)*f.r,at+Vector2.from_angle(angle+2*TAU/5)*f.r,col,2)
+                    draw_arc(at,f.r-r*0.8,angle,angle+1.7,32,col,3,true)
+            "spikes","drain","riot":
+                rim(at,f.r,Color(col,fade*0.66))
             _:
-                draw_arc(at,r,0,TAU,32,col,2)
+                rim(at,r,col)
                 draw_circle(at,r,Color(col,col.a*0.09))
-        for n in 8:
-            var d := Vector2.from_angle(n*TAU/8+f.start)
+        for n in 6:
+            var d := Vector2.from_angle(n*TAU/6+f.start)
             var dot := at + d*r*(0.6+0.4*sin(n*42.0))
-            if f.kind in ["fire","toxic"]:
+            if f.kind in ["fire","toxic","ghost"]:
                 dot.y -= t*25
-            draw_rect(Rect2(dot.round(),Vector2(3,3)),col)
-        if f.id >= 0:
-            var size := 26.0
-            if f.id in [0,20]:
-                size = 88.0
-            elif f.kind=="ray":
-                size = 12.0
-            draw_texture_rect(sprites[f.id],Rect2(at-Vector2.ONE*size/2,Vector2.ONE*size),false,Color(1,1,1,col.a))
+            draw_line(dot,dot+d*(2+5*arc),col,1.7,true)
+        if part < 0:
+            continue
+        # Keep component silhouettes in unions while using their combined crest.
+        match part:
+            0:
+                stamp(0,at+Vector2(0,-18*t),78+12*arc,0,fade)
+            1:
+                stamp(1,at,42+15*arc,0.2*sin(clock*5),fade)
+            2:
+                for n in 3:
+                    var angle := clock*1.7+n*TAU/3
+                    stamp(2,at+Vector2.from_angle(angle)*f.r*0.78,43+7*arc,angle,fade)
+            3:
+                stamp(3,at,94-35*t,clock*3,fade)
+            4:
+                if f.kind=="fly":
+                    stamp(4,at-Vector2(0,46*arc),52,TAU*t,fade)
+                else:
+                    stamp(4,at,52+24*arc,0.2*arc,fade)
+            5:
+                if f.kind=="fly":
+                    for n in [-1,0,1]:
+                        stamp(5,at+Vector2(0,n*35+3*sin(clock*27+n)),48,0,fade,tip.x< f.pos.x)
+            6:
+                stamp(6,at,82,a+PI*2*t,fade)
+            7:
+                stamp(7,at,f.r*1.96,clock*0.65,0.63*fade)
+                for n in 6:
+                    var p: Vector2 = at+Vector2.from_angle(clock+n*TAU/6)*f.r*(1-t)
+                    draw_circle(p,2.6,col)
+            8:
+                if f.kind!="line":
+                    stamp(8,at,62+15*arc,0.24*sin(clock*20),fade)
+            9:
+                stamp(9,at,45+12*arc,a-PI/2,fade)
+            10:
+                stamp(10,at+Vector2(0,-12*arc),88+16*arc,0.23*sin(t*TAU),fade)
+            11:
+                stamp(11,at+Vector2(0,19-49*arc),65+24*arc,0,fade)
+            12,15:
+                var horn := part==12
+                stamp(part,at,36 if horn else 24,a+PI/2 if horn else t*TAU*2,fade)
+            13:
+                for n in 8:
+                    var angle := n*TAU/8+clock*2.5
+                    stamp(13,at+Vector2.from_angle(angle)*f.r*0.77,34+8*arc,angle+PI/2,fade)
+            14:
+                if f.kind=="freeze":
+                    stamp(14,at,f.r*(0.65+0.86*smoothstep(0,0.35,t)),0,fade)
+                else:
+                    for n in 8:
+                        var angle := TAU*n/8
+                        stamp(14,at+Vector2.from_angle(angle)*r,32*(1-t),angle+t,fade)
+            16:
+                stamp(16,at,54,a+PI/2,fade)
+            18:
+                stamp(18,at+Vector2(0,-28*t if f.kind=="ghost" else 0),58 if f.kind=="ghost" else 40,0.15*sin(clock*16),fade)

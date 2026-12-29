@@ -47,6 +47,12 @@ var impact := -1.0
 var circle: CollisionShape2D
 
 static func attach(host: Node2D, kind: String) -> void:
+    # Placed attacks can outlive their emitter. Index only those meant to
+    # disappear on evolution, leaving unrelated projectiles in flight.
+    if kind in ["galdr_zone","ice_spikes","bomb_banger","rebellion","tornado"]:
+        var owner_node := host.get_tree().get_first_node_in_group("player") if host.is_inside_tree() else null
+        if owner_node:
+            host.add_to_group("placed_" + kind + "_" + str(owner_node.get_instance_id()))
     var style: Array = STYLES[kind]
     var sprite_name: String = style[0]
     var art: String = style[1]
