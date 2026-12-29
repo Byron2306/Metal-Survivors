@@ -7,6 +7,7 @@ const GOLD=Color("ffcb65")
 const RED=Color("ff6656")
 const ICE=Color("79f7ef")
 static var enabled=true
+var speaker=AudioStreamPlayer.new()
 var artist=0
 var venue=0
 var hero
@@ -33,6 +34,9 @@ static func mount(host,player,character):
 func _ready():
     layer=6
     process_mode=Node.PROCESS_MODE_PAUSABLE
+    add_child(speaker)
+    speaker.volume_db=-3
+    if AudioServer.get_bus_index("Voice")>=0: speaker.bus="Voice"
     add_child(card)
     card.draw.connect(paint)
     card.visible=false
@@ -43,7 +47,12 @@ func say(who:int,tag:String,body:String,seconds:float=4.8,choice:bool=false):
     events.append([who,tag,body,seconds,choice])
     if active.is_empty(): advance()
 
+func voice_path(who:int,body:String):
+    var role=P.BAND[who] if who>=0 else ("boss_"+P.stops()[venue] if who==-2 else "radio")
+    return "res://Audio/Legends/"+role+"/"+body.sha256_text().left(16)+".mp3"
+
 func advance():
+    speaker.stop()
     asking=false
     active=[]
     if events.is_empty():
@@ -53,6 +62,14 @@ func advance():
     active=events.pop_front()
     left=active[3]
     asking=active[4]
+    var path=voice_path(active[0],active[2])
+    if FileAccess.file_exists(path):
+        var audio=AudioStreamMP3.load_from_file(path)
+        if audio and audio.get_length()>0:
+            speaker.stream=audio
+            speaker.play()
+            left=maxf(left,audio.get_length()+0.23)
+            active[3]=left
     card.position=Vector2(-1000,-1000)
     card.visible=true
     set_process(true)
