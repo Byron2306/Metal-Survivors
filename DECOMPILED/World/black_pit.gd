@@ -22,6 +22,7 @@ var ground
 var hero
 var solid=true
 var detail=1
+var sandbox=false
 var outlines=[]
 var shapes=[]
 var cells=[]
@@ -45,22 +46,23 @@ var relocated=0
 
 static func mount(stage,terrain):
     var wallet=stage.get_node_or_null("/root/Global")
-    if not OS.is_debug_build() or not wallet or wallet.career.slot!="Sandbox" or wallet.career.transient or stage.has_node("BlackPit"): return
+    if not wallet or stage.has_node("BlackPit"): return
     var key=stage.scene_file_path.get_file().get_basename()
     if stage.scene_file_path!="res://World/"+key+".tscn": return
     if key!="level2" and not Venues.DATA.has(key): return
     var data=Venues.DATA.get(key,["Black Metal",SIZE,NAMES,OUTLINES])
     if not terrain.original.texture.get_size().is_equal_approx(data[1]):
-        push_warning("R8D "+key+" floor left open. Expected "+str(data[1]))
+        push_warning("R8E "+key+" floor left open. Expected "+str(data[1]))
         return
     var pilot=new()
     pilot.stage_key=key
-    pilot.solid=not bypass.has(key)
+    pilot.sandbox=OS.is_debug_build() and wallet.career.slot=="Sandbox" and not wallet.career.transient
+    pilot.solid=not pilot.sandbox or not bypass.has(key)
     pilot.venue=data[0]
     pilot.source_size=data[1]
     pilot.labels=data[2]
     pilot.initial=traced(data[3])
-    if key!="level2": pilot.detail=0
+    if not pilot.sandbox or key!="level2": pilot.detail=0
     pilot.name="BlackPit"
     pilot.ground=terrain
     pilot.hero=stage.get_node_or_null("Player")
@@ -90,17 +92,20 @@ func _ready():
     hero.set_meta("pit",self)
     get_tree().node_added.connect(watch)
     sweep()
+    var spawner=get_parent().get_node_or_null("EnemySpawner")
+    if spawner: spawner.child_entered_tree.connect(new_enemy)
+    if solid and blocked(hero.global_position,18):
+        hero.global_position=rescue(hero.global_position,normal)
+    update_pool(true)
+    if not sandbox:
+        set_process_input(false)
+        return
     hud=CanvasLayer.new()
     ink=Node2D.new()
     hud.layer=105
     add_child(hud)
     hud.add_child(ink)
     ink.draw.connect(draw_ui)
-    var spawner=get_parent().get_node_or_null("EnemySpawner")
-    if spawner: spawner.child_entered_tree.connect(new_enemy)
-    if solid and blocked(hero.global_position,18):
-        hero.global_position=rescue(hero.global_position,normal)
-    update_pool(true)
 
 func bake():
     cells.clear()
@@ -228,8 +233,9 @@ func spawn_at(e,p:Vector2) -> Vector2:
         # Preserve the distance of an off-screen spawn even if its footprint is blocked.
         at=rescue(p,field,hero.global_position,maxf(min_dist,p.distance_to(hero.global_position)))
         relocated+=1
-    if history.size()>=32: history.pop_front()
-    history.append([p,at,bad,time+4.0])
+    if sandbox:
+        if history.size()>=32: history.pop_front()
+        history.append([p,at,bad,time+4.0])
     e.set_meta("pit_spawn",true)
     return at
 
@@ -306,11 +312,29 @@ func steer(e,direction:Vector2,cache:Dictionary) -> Vector2:
         cache.detour=obstacle or stuck
         cache.aim=target
         if cache.detour:
-            cache.aim=field.waypoint(p,target)
+            var route=field
+            if field==heavy:
+                # A shove, a tight pursuit or a player tucked behind cover can
+                # put either end outside the wide lanes. Keep the standard
+                # path until sight returns to avoid alternating between lanes.
+                heavy.ensure(target)
+                if time>=cache.get("review",0.0):
+                    var distance=p.distance_to(target)
+                    if distance>=cache.get("distance",INF)-8: cache.tight=true
+                    cache.distance=distance
+                    cache.review=time+1.25
+                if cache.get("tight",false) or heavy.links[heavy.index(heavy.cell(p))]<=0 or heavy.occupied(heavy.cell(target)):
+                    route=normal
+                    cache.tight=true
+            cache.aim=route.waypoint(p,target)
             if not cache.aim.is_finite(): cache.aim=target
             routes+=1
             if detail==2 and traces.size()<96: traces.append([p,cache.aim])
-    if not cache.detour: return direction
+    if not cache.detour:
+        cache.tight=false
+        cache.review=0.0
+        cache.distance=INF
+        return direction
     return p.direction_to(cache.aim)
 
 func say(message):
@@ -342,6 +366,7 @@ func _physics_process(dt):
         traces.clear()
         trace_clock=0.25
     update_pool()
+    if not sandbox: return
     while not history.is_empty() and history[0][3]<time: history.pop_front()
     refresh-=dt
     if refresh<=0:
@@ -369,7 +394,7 @@ func _draw():
         draw_rect(Rect2(corner,ground.period),Color("fbf699"),false,2)
         draw_set_transform(corner)
         for i in shapes.size():
-            var tint=COLORS[i] if solid else Color("aba7b7")
+            var tint=COLORS[i%COLORS.size()] if solid else Color("aba7b7")
             polygon(self,shapes[i].points,tint,0.23 if solid else 0.07)
             line_label(self,shapes[i].points[0]+Vector2(0,-5),labels[i],tint)
         if detail==2:
@@ -398,10 +423,10 @@ func draw_ui():
         ink.draw_texture_rect(ground.original.texture,map,false)
         var xf=Transform2D.IDENTITY.scaled(map.size/source_size)
         xf.origin=map.position
-        for i in draft.size(): polygon(ink,xf*draft[i],COLORS[i],0.33)
+        for i in draft.size(): polygon(ink,xf*draft[i],COLORS[i%COLORS.size()],0.33)
         ink.draw_circle(xf*local_pixel(hero.global_position),4,Color.WHITE)
         line_label(ink,Vector2(10,16),venue.to_upper()+"  /  Drag    •    R reset    •    Enter apply    •    Esc cancel",Color.GOLD)
-        line_label(ink,Vector2(10,size.y-8),note if time<note_end else "   /   ".join(labels)+"    •    White dot = player",Color.WHITE)
+        line_label(ink,Vector2(10,size.y-8),note if time<note_end else (labels[dragged] if dragged>=0 else str(labels.size())+" landmarks")+"    •    White dot = player",Color.WHITE)
         return
     if detail==0 and time>=note_end: return
     var p=Vector2(9,size.y-78)
@@ -416,7 +441,7 @@ func draw_ui():
         ink.draw_texture_rect(ground.original.texture,mini,false,Color(0.8,0.8,0.8,0.94))
         var xf=Transform2D.IDENTITY.scaled(mini.size/source_size)
         xf.origin=mini.position
-        for i in outlines.size(): ink.draw_colored_polygon(xf*outlines[i],COLORS[i])
+        for i in outlines.size(): ink.draw_colored_polygon(xf*outlines[i],COLORS[i%COLORS.size()])
         for mark in history:
             ink.draw_circle(xf*local_pixel(mark[0]),2,Color.RED if mark[2] else Color.GREEN)
         ink.draw_circle(xf*q,3,Color.WHITE)
@@ -451,6 +476,7 @@ func close_map(apply_changes):
     queue_redraw()
 
 func _input(event):
+    if not sandbox: return
     if not editing:
         if get_tree().paused or not event is InputEventKey or not event.pressed or event.echo: return
         match event.keycode:

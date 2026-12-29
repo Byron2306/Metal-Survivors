@@ -12,12 +12,9 @@ var smooth_tile:Texture2D
 var last_cell=Vector2.INF
 var last_grid=Vector2.ZERO
 
-# R8D sandbox hook. Other profiles retain their original renderer.
+# Both historical spawner hooks now use the same regular tour floor.
 static func pilot(stage):
-    if not OS.is_debug_build() or stage==null or stage.scene_file_path.get_file().get_basename() not in ROUTES.stops(): return
-    var wallet=stage.get_node_or_null("/root/Global")
-    if wallet and wallet.career.slot=="Sandbox" and not wallet.career.transient:
-        install(stage)
+    install(stage)
 
 static func install(stage):
     if not stage or stage.scene_file_path.get_file().get_basename() not in ROUTES.stops(): return
@@ -36,7 +33,7 @@ static func mount(stage):
         return
     floor_sprite.name="TourFloor"
     stage.add_child(floor_sprite)
-    if OS.is_debug_build():
+    if stage.has_node("Player"):
         preload("res://World/black_pit.gd").mount(stage,floor_sprite)
 
 static func blend(image:Image,band:int):

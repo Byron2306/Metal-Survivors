@@ -147,7 +147,22 @@ func run():
         pit.close_map(false)
         print("VENUE ",id," ",pit.venue," solids ",pit.outlines.size()," open % ",snappedf(100-absf(area)*100/(size.x*size.y),0.01)," rescues ",pit.saved_loot," fallback ",pit.fallback_count)
         assert(pit.fallback_count==0)
+        # The sandbox switch must never disable the same stage in career.
+        pit.toggle()
+        assert(Pit.bypass.has(id))
+        pit.free()
+        h.remove_meta("pit")
+        w.switch_profile("Fresh")
+        Pit.mount(stage,board)
+        var live=stage.get_node("BlackPit")
+        assert(live.solid and not live.sandbox and live.hud==null)
+        key(KEY_K)
+        key(KEY_L)
+        await physics_frame
+        assert(live.solid and not live.editing and not paused)
+        Pit.bypass.erase(id)
         stage.free()
+        w.switch_profile("Sandbox")
         tested+=1
     assert(tested==(1 if OS.has_environment("VENUE") else 12))
     print("VENUES_PASS ",tested)

@@ -53,28 +53,46 @@ func configure(terrain,polys,margin:float):
                     var c=Vector2i(x,y)
                     if Geometry2D.is_point_in_polygon(center(c)-origin,ring):
                         blocked[posmod(y,H)*W+posmod(x,W)]=1
-    var clear=blocked.find(0,W*(H/2)+W/2)
-    if clear<0: clear=blocked.find(0)
-    if clear<0: return
-    fixed=center(Vector2i(clear%W,clear/W))
-    # Validate on three repetitions, so a lane can leave one tile and enter its neighbour.
-    var saved=Vector2i(cols,rows)
-    resize_window(W*3,H*3)
-    var seed_cell=cell(fixed)
-    flood(Vector2i(-W,-H),seed_cell)
-    connected=true
-    for dy in [-H,0,H]:
-        for dx in [-W,0,W]:
-            if links[index(seed_cell+Vector2i(dx,dy))]<=0: connected=false
-    var unreachable=0
-    for y in H:
-        for x in W:
-            if not blocked[y*W+x] and links[index(Vector2i(x,y))]<=0:
-                unreachable+=1
-    if unreachable>0 or not connected:
-        print("route gap ",margin," ",unreachable," wrap ",connected)
-        connected=false
-    resize_window(saved.x,saved.y)
+    # Trace each periodic component once. Retain only cells whose routes
+    # reach neighbouring copies in both axes. Pockets are never spawn points.
+    var seen=PackedByteArray()
+    seen.resize(W*H)
+    var lifted=PackedVector2Array()
+    lifted.resize(W*H)
+    var best=PackedInt32Array()
+    for first in W*H:
+        if blocked[first] or seen[first]: continue
+        var cells=PackedInt32Array([first])
+        seen[first]=1
+        lifted[first]=Vector2(first%W,first/W)
+        var east=false
+        var south=false
+        var head=0
+        while head<cells.size():
+            var cur=cells[head]
+            head+=1
+            for d in [Vector2.RIGHT,Vector2.LEFT,Vector2.UP,Vector2.DOWN]:
+                var next=lifted[cur]+d
+                var j=posmod(int(next.x),W)+W*posmod(int(next.y),H)
+                if blocked[j]: continue
+                if not seen[j]:
+                    seen[j]=1
+                    lifted[j]=next
+                    cells.append(j)
+                else:
+                    var diff=next-lifted[j]
+                    if absf(diff.x)==W and diff.y==0: east=true
+                    if absf(diff.y)==H and diff.x==0: south=true
+        if east and south and cells.size()>best.size(): best=cells
+    var all_open=blocked.count(0)
+    connected=not best.is_empty() and best.size()>=all_open*(0.85 if margin>20 else 0.98)
+    if not connected:
+        print("route gap ",margin," usable ",best.size()," / ",all_open)
+        return
+    blocked.fill(1)
+    for j in best: blocked[j]=0
+    fixed=center(Vector2i(best[0]%W,best[0]/W))
+    resize_window(cols,rows)
     stamp=Vector2i(99999999,99999999)
 
 func resize_window(w:int,h:int):
