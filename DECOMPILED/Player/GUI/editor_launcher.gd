@@ -26,11 +26,13 @@ func _process(_delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
     var opened: bool = is_instance_valid(hero.debug_menu) and hero.debug_menu.visible
+    var cancel := event.is_action_pressed("ui_cancel")
     var shortcut := false
     if event is InputEventKey and event.pressed and not event.echo:
         if not event.ctrl_pressed and not event.alt_pressed and not event.meta_pressed:
+            cancel = cancel or event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE
             shortcut = event.keycode in [KEY_F3, KEY_I] or event.physical_keycode in [KEY_F3, KEY_I] or event.unicode in [73,105]
-    if opened and (shortcut or event.is_action_pressed("ui_cancel")):
+    if opened and (shortcut or cancel):
         get_viewport().set_input_as_handled()
         hero.debug_menu.close()
     elif shortcut and not get_tree().paused and not hero.cases.opened and hero.hp > 0:
