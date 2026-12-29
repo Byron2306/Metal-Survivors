@@ -231,6 +231,10 @@ func switch_profile(which:String):
     var fresh := Profile.new()
     fresh.load_slot(which,META_UPGRADES,"user://",seed)
     career = fresh
+    garage_page = ""
+    garage_focus = 0
+    garage_results = false
+    free_play = false
     if not career.locked and which!="Sandbox":
         regular_slot = which
         career.write_text("user://career_v1/selected",which)
@@ -355,3 +359,33 @@ func _first_existing_path(paths: Array) -> String:
         if typeof(p) == TYPE_STRING and ResourceLoader.exists(p):
             return p
     return ""
+
+const GARAGE := "res://Career/garage.tscn"
+var garage_focus := 0
+var garage_page := ""
+var free_play := false
+var garage_results := false
+var garage_music:AudioStream
+var garage_position := 0.0
+
+func gig(stage:String,free:bool) -> int:
+    if not career.STAGES.has(stage):
+        return ERR_INVALID_PARAMETER
+    var gate = career.Progress.venues(career.data)[stage]
+    if not free and (not gate.live or not gate.ready):
+        return ERR_UNAUTHORIZED
+    var path := "res://World/"+stage+".tscn"
+    if not ResourceLoader.exists(path):
+        return ERR_FILE_NOT_FOUND
+    free_play = free
+    selected_level = path
+    garage_page = ""
+    garage_focus = 0
+    get_tree().paused = false
+    return get_tree().change_scene_to_file("res://World/loading_screen.tscn")
+
+func return_home(results:=false):
+    get_tree().paused = false
+    garage_results = results and not career.transient
+    title_return()
+    get_tree().change_scene_to_file(GARAGE)

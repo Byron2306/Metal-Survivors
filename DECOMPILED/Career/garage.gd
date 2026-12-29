@@ -1,0 +1,382 @@
+extends Control
+const P = preload("res://Career/progression.gd")
+const Band = preload("res://Player/performer.gd")
+const Rig = preload("res://Guitars/rig.gd")
+const GOLD := Color("ffcf66")
+const ICE := Color("77eddf")
+const PAPER := Color("fff5df")
+const MUTED := Color("bebacd")
+const RED := Color("ff826a")
+const POSTERS := ["Tour van","Band photo","Guitar rack","Amplifier","Noticeboard"]
+const STOPS := ["level12","level3","level6","world"]
+var canvas := Control.new()
+var sheet := Control.new()
+var page := ""
+var index := 0
+var buttons := []
+var wallet
+var c
+var d
+var goal := ""
+var busy := false
+var music := AudioStreamPlayer.new()
+
+func _ready():
+    wallet = get_node("/root/Global")
+    c = wallet.career
+    d = c.data
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    add_child(music)
+    if wallet.garage_music:
+        music.stream = wallet.garage_music
+        music.volume_db = -7
+        music.finished.connect(func(): music.play())
+        music.play(wallet.garage_position)
+    add_child(canvas)
+    canvas.size = Vector2(640,360)
+    art(preload("res://Career/garage.webp"),0,0,640,360,canvas)
+    canvas.add_child(sheet)
+    sheet.size = canvas.size
+    resized.connect(fit)
+    fit()
+    var first = "report" if wallet.garage_results and not d.last.is_empty() else ""
+    wallet.garage_results = false
+    show_page(first)
+
+func fit():
+    var factor := minf(size.x/640.0,size.y/360.0)
+    canvas.scale = Vector2.ONE*factor
+    canvas.position = (size-canvas.size*factor)*0.5
+
+func box(color:Color,edge:=Color.TRANSPARENT,border:=0):
+    var b := StyleBoxFlat.new()
+    b.bg_color = color
+    b.border_color = edge
+    b.set_border_width_all(border)
+    b.set_corner_radius_all(4)
+    return b
+
+func place(node,x,y,w,h,parent=null):
+    (sheet if parent==null else parent).add_child(node)
+    node.position = Vector2(x,y)
+    node.size = Vector2(w,h)
+    node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    return node
+
+func art(tex,x,y,w,h,parent=null):
+    var a := TextureRect.new()
+    a.texture = tex
+    a.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    a.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+    a.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    place(a,x,y,w,h,parent)
+    return a
+
+func panel(x,y,w,h,color,edge:=Color.TRANSPARENT):
+    var a := Panel.new()
+    a.add_theme_stylebox_override("panel",box(color,edge,1 if edge.a>0 else 0))
+    return place(a,x,y,w,h)
+
+func label(t,x,y,w,h,px:=12,color:=PAPER,align:=HORIZONTAL_ALIGNMENT_LEFT):
+    var a := Label.new()
+    a.text = t
+    a.clip_text = true
+    a.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    a.horizontal_alignment = align
+    a.add_theme_color_override("font_color",color)
+    a.add_theme_font_size_override("font_size",px)
+    a.add_theme_constant_override("outline_size",3)
+    a.add_theme_color_override("font_outline_color",Color("0c0b12"))
+    return place(a,x,y,w,h)
+
+func button(t,x,y,w,h,fn,primary:=false,px:=12):
+    var b := Button.new()
+    b.text = t
+    b.clip_text = true
+    b.focus_mode = Control.FOCUS_ALL
+    b.add_theme_font_size_override("font_size",px)
+    b.add_theme_stylebox_override("normal",box(Color("85321b") if primary else Color("231f2b"),GOLD if primary else Color("615467"),1))
+    b.add_theme_stylebox_override("hover",box(Color("613422"),GOLD,1))
+    b.add_theme_stylebox_override("pressed",box(Color("9a3f23"),ICE,2))
+    b.add_theme_stylebox_override("focus",box(Color("ffd56a15"),GOLD,2))
+    b.add_theme_color_override("font_color",PAPER)
+    b.add_theme_color_override("font_focus_color",GOLD)
+    place(b,x,y,w,h)
+    b.mouse_filter = Control.MOUSE_FILTER_STOP
+    b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+    b.pressed.connect(fn)
+    b.mouse_entered.connect(b.grab_focus)
+    buttons.append(b)
+    return b
+
+func bar(x,y,w,ratio):
+    panel(x,y,w,6,Color("453845"))
+    if ratio>0:
+        panel(x,y,maxf(2,w*minf(ratio,1.0)),6,ICE)
+
+func portrait(id,x,y,w,h):
+    var tex = Band.SHEETS.get(id+"_sprite.png")
+    if tex:
+        var frame := AtlasTexture.new()
+        frame.atlas = tex
+        frame.region = Rect2(0,0,tex.get_width()/5.0,tex.get_height())
+        art(frame,x,y,w,h)
+
+func show_page(which:String,focus:=0):
+    for child in sheet.get_children():
+        sheet.remove_child(child)
+        child.queue_free()
+    buttons.clear()
+    page = which
+    goal = P.next_goal(d) if not c.locked else c.message
+    if page=="":
+        home()
+        focus = wallet.garage_focus
+    else:
+        panel(0,0,640,360,Color("070712a8"))
+        panel(25,18,590,324,Color("111019f8"),Color("86513b"))
+        label({"tour":"WORLD TOUR","photo":"THE BAND","rack":"GUITAR VAULT","board":"NOTICEBOARD","report":"GIG REPORT","ledger":"UNLOCKS"}[page],45,30,340,27,18,GOLD)
+        label("%s   /   %d Fame"%[c.slot,d.fame],370,30,218,27,12,ICE,HORIZONTAL_ALIGNMENT_RIGHT)
+        panel(45,64,550,1,Color("664639"))
+        match page:
+            "tour": tour()
+            "photo": photo()
+            "rack": rack()
+            "board": board()
+            "ledger": ledger()
+            "report": report()
+        button("Back",502,294,92,31,back)
+    if not buttons.is_empty():
+        buttons[clampi(focus,0,buttons.size()-1)].grab_focus()
+
+func home():
+    panel(0,0,640,42,Color("0c0913ee"))
+    label("THE GARAGE",13,3,155,35,18,GOLD)
+    label("%s   /   %s"%[c.slot,c.RANKS[c.rank()-1]],167,2,257,31,12,RED if c.slot=="Sandbox" else PAPER)
+    var level:int = c.rank()
+    var target = c.GATES[level] if level<10 else c.GATES[-1]
+    bar(168,31,210,float(d.fame)/target)
+    label("%d Fame   /   %d gold"%[d.fame,d.gold],385,2,241,37,13,ICE,HORIZONTAL_ALIGNMENT_RIGHT)
+    var xs := [5,165,288,410,533,635]
+    for i in 5:
+        var x = xs[i]
+        var w = xs[i+1]-x-3
+        var zone = button("",x,70,w,213,station.bind(i))
+        zone.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
+        zone.add_theme_stylebox_override("hover",box(Color("ffce6118"),GOLD,1))
+        panel(x+3,251,w-6,28,Color("140f17ee"),Color("875844"))
+        var title = label(POSTERS[i],x+4,251,w-8,28,12,PAPER,HORIZONTAL_ALIGNMENT_CENTER)
+        zone.focus_entered.connect(func(): title.modulate = GOLD)
+        zone.focus_exited.connect(func(): title.modulate = Color.WHITE)
+    panel(0,286,640,74,Color("0b0912f7"))
+    var who = P.key(wallet.selected_character)
+    portrait(who,6,289,56,65)
+    var m = P.mastery(d,who)
+    label("%s   /   Mastery %d"%[who.capitalize(),m.level],65,291,159,24,12,GOLD)
+    label("%d XP   •   %d gigs"%[m.xp,d.totals.runs],65,316,157,23,11,MUTED)
+    label("NEXT   /   "+goal,223,289,407,24,11,ICE if not c.locked else RED)
+    button("Go to goal",223,317,119,31,go_goal,true)
+    button("Free Play",350,317,104,31,free_play)
+    button("Title",545,317,82,31,back)
+    if not d.last.is_empty():
+        button("Results",462,317,75,31,show_page.bind("report"),false,11)
+    if not d.get("tour",[]).is_empty():
+        label("%d TOUR WINS"%d.tour.size(),9,44,124,25,12,GOLD)
+        for i in mini(d.tour.size(),12):
+            var disc := Polygon2D.new()
+            var points := PackedVector2Array()
+            for step in 24:
+                points.append(Vector2.from_angle(TAU*step/24.0)*7)
+            disc.polygon = points
+            disc.color = GOLD
+            disc.position = Vector2(112+17*i,56)
+            sheet.add_child(disc)
+            var hub := Polygon2D.new()
+            hub.polygon = points
+            hub.color = Color("441825")
+            hub.scale = Vector2.ONE*0.4
+            disc.add_child(hub)
+    if d.get("contract","")=="paid":
+        label("FIRST BLOOD  ★",480,44,145,25,12,GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
+
+func station(i):
+    wallet.garage_focus = i
+    if i==3:
+        wallet.garage_page = "amp"
+        leave("res://TitleScreen/meta_progression.tscn")
+        return
+    if i==1:
+        index = maxi(0,P.BAND.find(P.key(wallet.selected_character)))
+    elif i==2:
+        index = 0
+    show_page(["tour","photo","rack","","board"][i])
+
+func tour():
+    var gates = P.venues(d)
+    for i in 4:
+        var stage = STOPS[i]
+        var y = 78+i*43
+        var ready = gates[stage].ready
+        var b = button(c.STAGES[stage],45,y,183,34,play.bind(stage,false),i==1)
+        b.disabled = not ready
+        if not ready:
+            b.focus_mode = Control.FOCUS_NONE
+        var status = "Won   /   Replay" if stage in d.get("tour",[]) else "Ready to play"
+        if not ready:
+            status = "Win Thrash on Tour   +   %d / 1,500 Fame"%mini(d.fame,1500)
+        label(status,241,y,355,34,12,ICE if ready else GOLD)
+    label("Underground   /   "+P.key(wallet.selected_character).capitalize()+"   •   All 12 stages are available in Free Play.",45,252,545,26,12,MUTED)
+    button("Free Play",45,294,126,31,free_play)
+    button("Choose performer",180,294,166,31,choose)
+
+func photo():
+    var who = P.BAND[index]
+    var m = P.mastery(d,who)
+    portrait(who,43,76,161,173)
+    label(who.capitalize(),216,77,334,33,22,PAPER)
+    label("Mastery %d   •   %d XP"%[m.level,m.xp],216,115,360,24,14,GOLD)
+    bar(216,145,347,1.0 if not m.next else float(m.xp-m.base)/(m.next-m.base))
+    var next = "%d XP to level %d   /   %s"%( [m.next-m.xp,m.level+1,P.REWARDS[m.level]] ) if m.next else "Maximum mastery"
+    label(next,216,154,375,24,12,ICE)
+    label("Mastery rewards are banked for the roster update.",216,180,376,23,11,MUTED)
+    var g = P.goals(d).get(who)
+    var note = "Founding member"
+    if g:
+        note = "Recruited" if who in d.get("unlocks",[]) else "%s   %d / %d"%[g[0],mini(g[1],g[2]),g[2]]
+    label(note,216,213,375,27,12,GOLD)
+    label("Recruit preview   /   All performers are playable.",215,238,379,25,11,MUTED)
+    pager(12)
+    button("Use "+who.capitalize(),216,294,137,31,select_artist.bind(who),true)
+    button("Full roster",362,294,126,31,choose)
+
+func select_artist(who):
+    wallet.selected_character = "res://Textures/Player/"+who+"_sprite.png"
+    show_page("")
+
+func choose():
+    wallet.garage_page = "photo"
+    wallet.garage_focus = 1
+    leave("res://World/player_select.tscn")
+
+func pager(count):
+    button("<",45,294,45,31,cycle.bind(-1,count))
+    label("%d / %d"%[index+1,count],92,294,64,31,12,PAPER,HORIZONTAL_ALIGNMENT_CENTER)
+    button(">",158,294,45,31,cycle.bind(1,count))
+
+func cycle(direction,count):
+    index = posmod(index+direction,count)
+    show_page(page,0 if direction<0 else 1)
+
+func rack():
+    var row = Rig.LIST[index]
+    art(Rig.ART[index],44,83,161,174)
+    label(row[0],219,82,373,34,21,Color(row[1]))
+    label("Owned" if row[0] in d.guitars else "Locked   /   "+row[3],219,121,374,32,12,GOLD)
+    var a = label(row[2],219,158,364,66,13)
+    a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    label("Choose your first guitar at the start of each gig.",219,233,376,28,12,MUTED)
+    pager(8)
+    button("Book a gig",230,294,150,31,station.bind(0),true)
+
+func board():
+    label("FIRST BLOOD   /   +150 Fame",45,77,544,30,17,GOLD)
+    label("Accept the contract, then defeat one mini-boss in any stage.",45,110,550,24)
+    var state = d.get("contract","")
+    if state=="" and d.fame>=500:
+        button("Accept contract",45,144,204,32,accept,true)
+    else:
+        label("Paid   /   +150 Fame" if state=="paid" else ("Active   /   0 of 1" if state=="active" else "Available at 500 Fame   /   %d earned"%d.fame),45,144,535,32,14,ICE)
+    label("%d gigs   /   %d wins   /   %d kills   /   %d mini-bosses"%[d.totals.runs,d.totals.wins,d.totals.kills,d.totals.minibosses],45,190,550,25)
+    label("%d evolutions   /   %d unions   /   %d guitars"%[d.totals.evolutions,d.totals.unions,d.guitars.size()],45,216,540,25)
+    label(goal,45,249,550,27,12,ICE)
+    button("Tour van",45,294,122,31,station.bind(0))
+    button("Unlocks",177,294,134,31,show_page.bind("ledger"))
+    if not d.last.is_empty():
+        button("Last report",321,294,145,31,show_page.bind("report"))
+
+func accept():
+    c.accept_contract()
+    show_page("board")
+
+func ledger():
+    var goals = P.goals(d)
+    var i = 0
+    for id in goals:
+        var g = goals[id]
+        var y = 72+i*25
+        label(id.capitalize(),45,y,104,23,12,GOLD)
+        label(g[0],154,y,320,23)
+        label("Earned" if id in d.get("unlocks",[]) else "%d / %d"%[mini(g[1],g[2]),g[2]],474,y,112,23,12,ICE,HORIZONTAL_ALIGNMENT_RIGHT)
+        i += 1
+    button("Noticeboard",45,294,137,31,show_page.bind("board"))
+    button("Band photo",193,294,130,31,station.bind(1))
+
+func report():
+    var r = d.last
+    var name_id = P.key(r.character)
+    var m = P.mastery(d,name_id)
+    portrait(name_id,43,82,133,144)
+    label(c.STAGES.get(r.stage,"Gig")+"   /   "+r.outcome.to_upper(),183,76,410,29,18,GOLD)
+    label("%s   •   Mastery %d   •   %d total XP"%[name_id.capitalize(),m.level,m.xp],183,108,411,24)
+    var xp = r.get("xp",r.minutes*10+r.kills+r.gates.size()*50+r.evolutions*100+r.unions*200+int(r.outcome=="win")*300)
+    label("+%d Fame     +%d XP"%[r.earned,xp]+("     +%d gold"%r.gold if r.has("gold") else ""),183,139,411,30,16,ICE)
+    label("%d kills   /   %d mini-bosses   /   %d evolutions   /   %d unions"%[r.kills,r.gates.size(),r.evolutions,r.unions],183,174,413,24,11)
+    var extra = "First Blood paid   /   +150 Fame" if r.get("contract_bonus",0) else ""
+    if not extra and not r.get("new_unlocks",[]).is_empty():
+        var id = r.new_unlocks[0]
+        extra = "Unlocked   /   "+(c.STAGES.get(id.trim_prefix("tour."),id.replace("."," ").capitalize()))
+    label(extra,183,202,405,25,12,GOLD)
+    label("NEXT   /   "+goal,45,245,545,28,12,ICE)
+    if c.STAGES.has(r.stage) and name_id in P.BAND:
+        button("Retry gig",45,294,130,31,retry,true)
+    button("Go to goal",184,294,146,31,go_goal)
+    button("Garage",339,294,131,31,back)
+
+func retry():
+    var r = d.last
+    wallet.selected_character = "res://Textures/Player/"+P.key(r.character)+"_sprite.png"
+    var gate = P.venues(d)[r.stage]
+    play(r.stage,r.get("free_play",false) or not gate.live or not gate.ready)
+
+func go_goal():
+    if d.fame>=500 and not d.has("contract"):
+        station(4)
+    elif "world" in d.get("tour",[]) and d.get("contract","")=="paid" and d.fame>=1500 and "level3" in d.tour:
+        wallet.garage_focus = 4
+        show_page("ledger")
+    else:
+        station(0)
+        var death_ready = P.venues(d).world.ready
+        buttons[3 if death_ready else 1].grab_focus()
+
+func play(stage,free):
+    if busy:
+        return
+    busy = true
+    if wallet.gig(stage,free)!=OK:
+        busy = false
+        label("Unable to load stage",350,294,150,31,11,RED)
+
+func free_play():
+    wallet.garage_focus = 6
+    wallet.garage_page = "free"
+    leave("res://World/player_select.tscn")
+
+func leave(path):
+    if not busy:
+        busy = get_tree().change_scene_to_file(path)==OK
+
+func back():
+    if page=="":
+        leave("res://TitleScreen/menu.tscn")
+    else:
+        show_page("")
+
+func _unhandled_input(event):
+    if event.is_action_pressed("ui_cancel"):
+        get_viewport().set_input_as_handled()
+        back()
+
+func _exit_tree():
+    if is_instance_valid(music) and music.is_inside_tree() and music.playing:
+        wallet.garage_position = music.get_playback_position()

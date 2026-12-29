@@ -369,7 +369,7 @@ func _ready() -> void :
         var actual := get_tree().current_scene.scene_file_path.get_file().get_basename()
         if Global.career.STAGES.has(actual):
             route = actual
-    Global.career.begin(route,str(Global.selected_character).get_file())
+    Global.career.begin(route,str(Global.selected_character).get_file(),Global.free_play)
     add_child(preload("res://Career/pass.gd").new())
     _mount_run_editor()
     ascensions.name = "Ascensions"
@@ -1178,7 +1178,7 @@ func _on_pause_quit() -> void :
         pause_menu.call("close")
     get_tree().paused = false
     process_mode = Node.PROCESS_MODE_DISABLED
-    get_tree().change_scene_to_file("res://TitleScreen/menu.tscn")
+    Global.return_home(true)
 
 func _map_debug_key(event: InputEventKey) -> String:
     if event.keycode == KEY_CTRL:
@@ -1904,6 +1904,7 @@ func calculate_experience(gem_exp: int) -> void :
     if experience + collected_experience >= exp_required:
         collected_experience -= exp_required - experience
         experience_level += 1
+        Global.career.reached(experience_level)
         experience = 0
         exp_required = calculate_experiencecap()
         levelup()
@@ -2839,7 +2840,7 @@ func _on_btn_menu_click_end():
     get_tree().paused = false
 
     process_mode = Node.PROCESS_MODE_DISABLED
-    get_tree().change_scene_to_file("res://TitleScreen/menu.tscn")
+    Global.return_home(true)
 
 
 func _on_RazorTimer_timeout() -> void :

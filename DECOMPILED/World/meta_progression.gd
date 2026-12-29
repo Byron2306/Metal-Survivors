@@ -85,4 +85,9 @@ func _on_meta_upgrades_changed() -> void :
     _refresh_entries()
 
 func _on_btn_back_click_end() -> void :
-    get_tree().change_scene_to_file(MENU_SCENE)
+    if Global.garage_page=="amp":
+        Global.garage_page = ""
+        Global.garage_focus = 3
+        Global.return_home()
+    else:
+        get_tree().change_scene_to_file(MENU_SCENE)

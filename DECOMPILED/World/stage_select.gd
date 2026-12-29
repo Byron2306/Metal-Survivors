@@ -27,6 +27,7 @@ func _load_level_with_screen(level_path: String, stage_name: String) -> void:
     if not ResourceLoader.exists(level_path):
         push_error("Level path does not exist: " + level_path)
         return
+    Global.free_play = true
     Global.selected_level = level_path
     var error = get_tree().change_scene_to_file(LOADING_SCREEN)
     if error != OK:
@@ -62,7 +63,13 @@ func _on_btn_play9_click_end() -> void:
     _load_level_with_screen(level9, "Stage 9: Industrial Metal")
 
 func _on_btn_exit_click_end():
-    get_tree().quit()
+    Global.garage_page = ""
+    Global.return_home()
+
+func _unhandled_input(event):
+    if event.is_action_pressed("ui_cancel"):
+        get_viewport().set_input_as_handled()
+        _on_btn_exit_click_end()
 
 func _on_btn_play_10_click_end() -> void:
     _load_level_with_screen(level10, "Stage 10: Nu Metal")

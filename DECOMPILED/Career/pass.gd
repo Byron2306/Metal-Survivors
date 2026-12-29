@@ -81,9 +81,21 @@ func refresh():
             summary = "SANDBOX   •   F7 tests next rank   •   F6 returns to career"
     elif c.data.run.is_empty() and not c.data.last.is_empty():
         summary = "+%d Fame    /    " % c.data.last.earned + c.status()
+        if c.data.last.outcome in ["loss","win"]:
+            show_report()
     elif c.slot=="Sandbox":
         summary = "SANDBOX   /   "+("Practice only" if c.transient else "Test profile")
     if not c.message.is_empty():
         summary = c.message
     details.text = summary
     details.modulate = Color("ff8064") if c.locked or c.slot=="Sandbox" else Color("ffda7e")
+
+var reporting := false
+func show_report():
+    if reporting or wallet.career.transient:
+        return
+    reporting = true
+    var settled = wallet.career
+    await get_tree().create_timer(1.6,true).timeout
+    if is_inside_tree() and wallet.career==settled and settled.data.run.is_empty() and get_tree().current_scene:
+        wallet.return_home(true)

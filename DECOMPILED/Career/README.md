@@ -10,7 +10,7 @@ The first import reads the legacy wallet and guitar configuration, preserving by
 
 ## Rewards
 
-Regular stage runs earn Fame during this internal build. All stages stay open. Milestones bank 10 per full minute (maximum 20), 10 per hundred kills, 75 per distinct mini-boss gate, 50 per evolution and 100 per union. Only boss death grants the remaining minutes, 300 victory and 500 once per stage. Loss and quit keep milestone rewards. Reopening an active run closes the last checkpoint as interrupted. Lifetime and character totals include the saved portion. Mastery XP, contracts and Tour gates are deferred.
+Regular stage runs earn Fame during this internal build. All stages stay open. Milestones bank 10 per full minute (maximum 20), 10 per hundred kills, 75 per distinct mini-boss gate, 50 per evolution and 100 per union. Only boss death grants the remaining minutes, 300 victory and 500 once per stage. Loss and quit keep milestone rewards. Reopening an active run closes the last checkpoint as interrupted. Lifetime and character totals include the saved portion. The Garage update below extends these rules.
 
 ## Rehearsal
 
@@ -24,3 +24,15 @@ For a standalone Linux regression from the project folder use a new disposable d
 profile=$(mktemp -d)
 XDG_DATA_HOME="$profile" METAL_TEST_PROFILE="$profile" godot --headless --path . -s res://Tests/career.gd
 ```
+
+## Garage • R1 completion and R2 pilot
+
+Play opens the Garage. Select a landmark or use D-pad, A and B. The photo cycles the 12 performers and opens the original roster. The amp leads to upgrades. The rack lists the eight guitars and their requirements. Pick equipment when entering a stage. The board tracks recruit conditions and offers First Blood at 500 Fame. Accept it and defeat a mini-boss to collect 150 Fame once. The extra Fame and contract completion use the same save as the mini-boss award.
+
+The van starts Punk, Thrash or Glam. Win Thrash on Tour and reach 1,500 Fame to play Death Metal. Existing Foundation clears count. Free Play keeps every performer and stage selectable. New Free Play victories grant regular Fame, mastery, discoveries and genre records, but only Tour victories qualify for the next venue. The first-clear bonus is shared across modes. After a win or loss the result appears automatically. Quitting via pause also gives a report. Retry uses the recorded performer, stage and mode. Returning from temporary editor practice discards its rewards.
+
+Mastery uses recorded performer totals so a reload or update cannot award a run twice. Each minute earns 10 XP, each kill 1, each mini-boss 50, each evolution 100, each union 200 and each victory 300. Level thresholds are 0, 250, 750, 1,500, 2,500, 4,000, 6,000, 8,500, 11,500 and 15,000 XP. These are provisional balance values. The existing counter for minutes includes victory credit. Only milestones present in the last saved checkpoint survive an interrupted run.
+
+The unlock list records permanent IDs for recruits, mastery, the contract and Tour progress. Recruit conditions are previews. Bare Bones, mastery cosmetics and combat rewards are scheduled for later releases. Historical level 30 and Bare Bones wins cannot be inferred from Foundation totals. The Garage installer preserves the previous project and snapshots career files on Debian before opening the editor. Use --original for the previous project. The projects share user data so close the other game before switching. Restore a saved copy only with both games closed.
+
+Run Tests/garage.gd with the same disposable environment as Tests/career.gd, using a new empty directory for each test.

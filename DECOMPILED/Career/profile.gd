@@ -1,5 +1,6 @@
 extends RefCounted
 # Career v1. Slots own their wallet, purchases and guitars as one transaction.
+const Progress = preload("res://Career/progression.gd")
 const VERSION := 1
 const RANKS := ["Garage Nobody","Local Noise","Opening Act","Underground Sensation","Rising Star","Headliner","Metal Icon","Living Legend","Metal God","Immortal"]
 const GATES := [0,500,1500,3000,5000,8000,12000,18000,26000,40000]
@@ -60,6 +61,17 @@ func valid(d) -> bool:
         for k in blank().totals:
             if not natural(row.get(k)):
                 return false
+    if not natural(d.get("peak",0)) or d.get("contract","") not in ["","active","paid"]:
+        return false
+    for field in ["tour","unlocks"]:
+        if not d.get(field,[]) is Array:
+            return false
+        for id in d.get(field,[]):
+            if not id is String:
+                return false
+    for id in d.discoveries:
+        if not natural(id):
+            return false
     for key in START:
         if key not in d.guitars:
             return false
@@ -197,11 +209,14 @@ func load_slot(which:String, upgrades:Dictionary, folder:="user://", seed:Dictio
         message = "Recovered from a verified copy"
     if not data.run.is_empty():
         finish("interrupted")
+    elif not data.has("unlocks"):
+        save()
     return not locked
 
 func save() -> bool:
     if locked:
         return false
+    Progress.evaluate(data)
     if transient:
         return true
     if not valid(data):
@@ -217,11 +232,24 @@ func save() -> bool:
     last_path = dest
     return true
 
-func begin(stage:String,character:String):
+func accept_contract() -> bool:
+    if locked or data.fame<500 or data.has("contract") or not data.run.is_empty():
+        return false
+    data.contract = "active"
+    return save()
+
+func reached(level:int):
+    if not data.run.is_empty() and level>data.get("peak",0):
+        data.peak = level
+        if level==30:
+            save()
+
+func begin(stage:String,character:String,free_play:=false):
     if not data.run.is_empty():
         finish("interrupted")
+    Progress.evaluate(data)
     data.serial = int(data.serial)+1
-    data.run = {"id":data.serial,"stage":stage,"character":character,"minutes":0,"kills":0,"earned":0,"gates":[],"evolutions":0,"unions":0,"boss_bonus":0,"first_bonus":0,"outcome":"active"}
+    data.run = {"free_play":free_play,"before":data.unlocks.duplicate(),"gold_start":data.gold,"id":data.serial,"stage":stage,"character":character,"minutes":0,"kills":0,"earned":0,"gates":[],"evolutions":0,"unions":0,"boss_bonus":0,"first_bonus":0,"outcome":"active"}
     save()
 
 func award(amount:int):
@@ -252,7 +280,12 @@ func miniboss(gate:int):
     if data.run.is_empty() or gate not in [300,600,900,1080] or gate in data.run.gates:
         return
     data.run.gates.append(gate)
-    award(75)
+    if data.get("contract","")=="active":
+        data.contract = "paid"
+        data.run.contract_bonus = 150
+        award(225)
+    else:
+        award(75)
 
 func ascended(id:int):
     if data.run.is_empty():
@@ -274,6 +307,8 @@ func finish(outcome:String) -> bool:
         var bonus := (20-int(r.minutes))*10+300
         r.minutes = 20
         r.boss_bonus = 300
+        if STAGES.has(r.stage) and not r.get("free_play",false) and r.stage not in data.tour:
+            data.tour.append(r.stage)
         if STAGES.has(r.stage) and r.stage not in data.clears:
             data.clears.append(r.stage)
             bonus += 500
@@ -289,6 +324,14 @@ func finish(outcome:String) -> bool:
         for k in ["minutes","kills","evolutions","unions"]:
             row[k] += r[k]
     r.outcome = outcome
+    r.xp = Progress.points({"minutes":r.minutes,"kills":r.kills,"minibosses":r.gates.size(),"evolutions":r.evolutions,"unions":r.unions,"wins":int(outcome=="win")})
+    r.gold = int(data.gold)-int(r.get("gold_start",data.gold))
+    Progress.evaluate(data)
+    r.new_unlocks = []
+    for id in data.unlocks:
+        if id not in r.get("before",data.unlocks):
+            r.new_unlocks.append(id)
+    r.erase("before")
     data.last = r
     data.run = {}
     return save()

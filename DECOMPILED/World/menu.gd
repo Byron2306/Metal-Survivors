@@ -105,9 +105,17 @@ func _on_intro_ready():
         btn_play.focus_neighbor_top       = btn_exit.get_path()
 
 func _on_btn_play_click_end():
-    get_tree().change_scene_to_file(player_select)
+    if music_player:
+        Global.garage_music = music_player.stream
+        Global.garage_position = music_player.get_playback_position()
+    Global.garage_page = ""
+    Global.garage_focus = 0
+    if get_tree().change_scene_to_file(Global.GARAGE)!=OK:
+        Global.free_play = true
+        get_tree().change_scene_to_file(player_select)
 
 func _on_btn_upgrade_click_end():
+    Global.garage_page = ""
     get_tree().change_scene_to_file(upgrade_scene)
 
 func _on_btn_exit_click_end():

@@ -29,7 +29,11 @@ func _play_start_and_go(character_path: String) -> void :
     if played:
         await _sfx_player.finished
     if is_instance_valid(self) and is_inside_tree():
-        get_tree().change_scene_to_file(STAGE_SELECT_SCENE)
+        if Global.garage_page=="photo":
+            Global.garage_page = ""
+            Global.return_home()
+        else:
+            get_tree().change_scene_to_file(STAGE_SELECT_SCENE)
 
 func _on_btn_axel_click_end():
     _play_start_and_go("res://Textures/Player/axel_sprite.png")
@@ -68,4 +72,10 @@ func _on_btn_artie_click_end():
     _play_start_and_go("res://Textures/Player/artie_sprite.png")
 
 func _on_btn_back_click_end():
-    get_tree().change_scene_to_file("res://TitleScreen/menu.tscn")
+    Global.garage_page = ""
+    Global.return_home()
+
+func _unhandled_input(event):
+    if event.is_action_pressed("ui_cancel"):
+        get_viewport().set_input_as_handled()
+        _on_btn_back_click_end()
