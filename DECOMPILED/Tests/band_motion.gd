@@ -18,12 +18,12 @@ func check():
         used[sprite.texture.resource_path] = true
         assert(sprite.frame == 0 and sprite.hframes == 5)
         var sheet := sprite.texture.get_image()
-        assert(sheet.get_size()==Vector2i(360,68))
+        assert(sheet.get_size()==Vector2i(720,136))
         var poses := {}
         for i in 5:
-            var pose := sheet.get_region(Rect2i(i*72,0,72,68))
+            var pose := sheet.get_region(Rect2i(i*144,0,144,136))
             var rect := pose.get_used_rect()
-            assert(rect.size.y >= 48 and rect.end.y == 68 and rect.size.x > 18)
+            assert(rect.size.y >= 96 and rect.end.y == 136 and rect.size.x > 36 and rect.position.x > 0 and rect.end.x < 144)
             poses[hash(pose.get_data())] = true
         assert(poses.size()==5)
         var played := {}
@@ -39,7 +39,22 @@ func check():
         motion.advance(Vector2.ZERO,0.8)
         assert(sprite.frame==0 and sprite.get_rect().end.y==0)
         motion.advance(Vector2.RIGHT,0.1,true)
-        assert(sprite.frame==0 and sprite.scale==Vector2.ONE)
+        assert(sprite.frame==0 and sprite.scale==Band.ART_SCALE)
+        assert(sprite.get_rect().size * sprite.scale == Vector2(72,68))
+        for fps in [30, 60, 144]:
+            for speed in [60, 140, 200, 500]:
+                motion.advance(Vector2.ZERO, 0.1)
+                var changes := 0
+                var previous := 1
+                for tick in range(4 * fps):
+                    motion.advance(Vector2.RIGHT * float(speed) / fps, 1.0 / fps)
+                    if sprite.frame != previous:
+                        assert(sprite.frame == previous % 4 + 1)
+                        changes += 1
+                        previous = sprite.frame
+                assert(changes >= 25 and changes <= 34)
+                if speed >= 140:
+                    assert(changes >= 33)
         sprite.free()
     assert(used.size()==12)
     assert(load("res://Player/player.gd").can_instantiate())
