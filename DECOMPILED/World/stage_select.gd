@@ -63,7 +63,7 @@ func _on_btn_play9_click_end() -> void:
     _load_level_with_screen(level9, "Stage 9: Industrial Metal")
 
 func _on_btn_exit_click_end():
-    Global.garage_page = ""
+    Global.garage_page = Global.garage_page.trim_prefix("free_") if Global.garage_page in ["free_tour","free_albums"] else ""
     Global.return_home()
 
 func _unhandled_input(event):

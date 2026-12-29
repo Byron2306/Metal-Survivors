@@ -41,8 +41,8 @@ static func venues(d:Dictionary) -> Dictionary:
     for route in ROUTES:
         for act in 4:
             var previous:String = route[act-1] if act else ""
-            var ready:bool = d.fame>=ACTS[act] and (not act or previous in d.get("tour",d.clears))
-            out[route[act]] = {"ready":ready,"previous":previous,"fame":ACTS[act],"live":act==0 or route[act]=="world"}
+            var ready:bool = route[act] in d.get("tour",d.clears) or (d.fame>=ACTS[act] and (not act or previous in d.get("tour",d.clears)))
+            out[route[act]] = {"ready":ready,"previous":previous,"fame":ACTS[act],"live":true,"act":act+1}
     return out
 
 static func evaluate(d:Dictionary):
@@ -53,6 +53,11 @@ static func evaluate(d:Dictionary):
         d.mastery_xp[member] = d.mastery_xp.get(member,0)+points(d.performers[id])
     if not d.has("tour"):
         d.tour = d.clears.duplicate()
+    if not d.has("records"):
+        d.records = {}
+        # Older builds retained only the most recent individual performance.
+        if not d.last.is_empty() and d.last.stage in stops() and not d.last.get("free_play",false):
+            record(d,d.last)
     if not d.has("unlocks"):
         d.unlocks = []
     var ids := ["axel","lucias","brutus","aiden"]
@@ -66,6 +71,13 @@ static func evaluate(d:Dictionary):
     for stage in stages:
         if stages[stage].ready:
             ids.append("tour."+stage)
+    for stage in d.tour:
+        if stages.has(stage):
+            ids.append("bronze."+stage)
+            ids.append("album."+stage)
+            ids.append("trophy."+stage)
+    if complete(d):
+        ids.append("tour.complete")
     for id in d.performers:
         var level:int = mastery(d,id).level
         for n in range(2,level+1):
@@ -75,19 +87,66 @@ static func evaluate(d:Dictionary):
             d.unlocks.append(id)
 
 static func next_goal(d:Dictionary) -> String:
+    if complete(d):
+        return "Tour complete   •   12 Bronze records   •   Finale sealed"
     if d.fame<500:
         return "First Blood contract   •   %d / 500 Fame"%d.fame
     if d.get("contract","")=="active":
         return "First Blood   •   Defeat a mini-boss for +150 Fame"
     if not d.has("contract"):
         return "First Blood   •   Accept your first contract"
-    if "level3" not in d.tour or d.fame<1500:
-        return "Death Metal   •   %s   •   %d / 1,500 Fame"%["Thrash won" if "level3" in d.tour else "Win Thrash on Tour",mini(d.fame,1500)]
-    if "world" not in d.tour:
-        return "Death Metal open   •   Win the second gig"
-    var rules := goals(d)
-    for id in rules:
-        if id not in d.unlocks and id!="artie":
-            var g = rules[id]
-            return "%s   •   %s   %d / %d"%[id.capitalize(),g[0],g[1],g[2]]
-    return "Tour   •   %d / 4 live venues cleared"%d.tour.size()
+    var stage := suggest(d)
+    var gate = venues(d)[stage]
+    if gate.ready:
+        return "Play "+GENRES[stops().find(stage)]+"   /   "+CITIES[stops().find(stage)]
+    return "%s   •   Earn %d more Fame"%[GENRES[stops().find(stage)],gate.fame-d.fame]
+
+const GENRES := ["Punk Rock","Nu Metal","Industrial Metal","Prog Metal","Thrash Metal","Death Metal","Black Metal","Doom Metal","Glam Metal","Power Metal","Folk Metal","Viking Metal"]
+const CITIES := ["New York","Mexico City","Johannesburg","Tokyo","San Francisco","Tampa","Oslo","Cairo","Sydney","São Paulo","Mumbai","Reykjavík"]
+const ALBUMS := ["Riot Protocol","Split Mask","Iron Cathedral","Eye of Time","Toxic Voltage","Roses for the Dead","Winter Chapel","Sunless Empire","Neon Predator","Skybreaker","Heartwood","Stormbound"]
+const BOSSES := ["punk18","nu18","indus18","prog18","enemy18","death18","black18","doom18","glam18","power18","folk18","viking18"]
+
+static func stops() -> Array:
+    return ROUTES[0]+ROUTES[1]+ROUTES[2]
+
+static func complete(d:Dictionary) -> bool:
+    for stage in stops():
+        if stage not in d.get("tour",[]):
+            return false
+    return true
+
+static func following(stage:String) -> String:
+    var i := stops().find(stage)
+    return stops()[i+1] if i>=0 and i%4!=3 else ""
+
+static func suggest(d:Dictionary) -> String:
+    var gates := venues(d)
+    var done = d.get("tour",[])
+    var after := following(d.last.get("stage",""))
+    if after!="" and after not in done and gates[after].ready:
+        return after
+    var fallback := ""
+    for act in 4:
+        for line in [1,0,2]:
+            var stage:String = ROUTES[line][act]
+            if stage in done:
+                continue
+            if gates[stage].ready:
+                return stage
+            if fallback=="" and gates[stage].previous in done:
+                fallback = stage
+    return fallback if fallback!="" else "level3"
+
+static func record(d:Dictionary,r:Dictionary):
+    var b = d.records.get(r.stage,{"gigs":0,"wins":0,"kills":0,"minutes":0,"evolutions":0,"minis":0,"artists":[]})
+    b.gigs += 1
+    b.kills = maxi(b.kills,r.kills)
+    b.minutes = maxi(b.minutes,r.minutes)
+    b.evolutions = maxi(b.evolutions,r.evolutions)
+    b.minis = maxi(b.minis,r.gates.size())
+    if r.outcome=="win":
+        b.wins += 1
+        var id := key(r.character)
+        if id in BAND and id not in b.artists:
+            b.artists.append(id)
+    d.records[r.stage] = b

@@ -29,8 +29,9 @@ func _play_start_and_go(character_path: String) -> void :
     if played:
         await _sfx_player.finished
     if is_instance_valid(self) and is_inside_tree():
-        if Global.garage_page=="photo":
-            Global.garage_page = ""
+        if Global.garage_page in ["photo","tour","albums"]:
+            if Global.garage_page=="photo":
+                Global.garage_page = ""
             Global.return_home()
         else:
             get_tree().change_scene_to_file(STAGE_SELECT_SCENE)
@@ -72,7 +73,10 @@ func _on_btn_artie_click_end():
     _play_start_and_go("res://Textures/Player/artie_sprite.png")
 
 func _on_btn_back_click_end():
-    Global.garage_page = ""
+    if Global.garage_page in ["free_tour","free_albums"]:
+        Global.garage_page = Global.garage_page.trim_prefix("free_")
+    elif Global.garage_page not in ["tour","albums"]:
+        Global.garage_page = ""
     Global.return_home()
 
 func _unhandled_input(event):

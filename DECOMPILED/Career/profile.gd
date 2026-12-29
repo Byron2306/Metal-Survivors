@@ -69,6 +69,18 @@ func valid(d) -> bool:
         for id in d.get(field,[]):
             if not id is String:
                 return false
+    if not d.get("records",{}) is Dictionary:
+        return false
+    for stage in d.get("records",{}):
+        var best = d.records[stage]
+        if not STAGES.has(stage) or not best is Dictionary or not best.get("artists") is Array:
+            return false
+        for stat in ["gigs","wins","kills","minutes","evolutions","minis"]:
+            if not natural(best.get(stat)):
+                return false
+        for artist in best.artists:
+            if artist not in Progress.BAND:
+                return false
     for id in d.discoveries:
         if not natural(id):
             return false
@@ -209,7 +221,7 @@ func load_slot(which:String, upgrades:Dictionary, folder:="user://", seed:Dictio
         message = "Recovered from a verified copy"
     if not data.run.is_empty():
         finish("interrupted")
-    elif not data.has("unlocks"):
+    elif not data.has("unlocks") or not data.has("records"):
         save()
     return not locked
 
@@ -309,6 +321,7 @@ func finish(outcome:String) -> bool:
         r.boss_bonus = 300
         if STAGES.has(r.stage) and not r.get("free_play",false) and r.stage not in data.tour:
             data.tour.append(r.stage)
+            r.bronze = true
         if STAGES.has(r.stage) and r.stage not in data.clears:
             data.clears.append(r.stage)
             bonus += 500
@@ -324,6 +337,10 @@ func finish(outcome:String) -> bool:
         for k in ["minutes","kills","evolutions","unions"]:
             row[k] += r[k]
     r.outcome = outcome
+    if not data.has("records"):
+        Progress.evaluate(data)
+    if STAGES.has(r.stage) and not r.get("free_play",false):
+        Progress.record(data,r)
     r.xp = Progress.points({"minutes":r.minutes,"kills":r.kills,"minibosses":r.gates.size(),"evolutions":r.evolutions,"unions":r.unions,"wins":int(outcome=="win")})
     r.gold = int(data.gold)-int(r.get("gold_start",data.gold))
     Progress.evaluate(data)

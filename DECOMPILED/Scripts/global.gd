@@ -231,6 +231,7 @@ func switch_profile(which:String):
     var fresh := Profile.new()
     fresh.load_slot(which,META_UPGRADES,"user://",seed)
     career = fresh
+    tour_stop = -1
     garage_page = ""
     garage_focus = 0
     garage_results = false
@@ -361,6 +362,7 @@ func _first_existing_path(paths: Array) -> String:
     return ""
 
 const GARAGE := "res://Career/garage.tscn"
+var tour_stop := -1
 var garage_focus := 0
 var garage_page := ""
 var free_play := false
@@ -372,7 +374,7 @@ func gig(stage:String,free:bool) -> int:
     if not career.STAGES.has(stage):
         return ERR_INVALID_PARAMETER
     var gate = career.Progress.venues(career.data)[stage]
-    if not free and (not gate.live or not gate.ready):
+    if not free and (career.locked or not gate.live or not gate.ready):
         return ERR_UNAUTHORIZED
     var path := "res://World/"+stage+".tscn"
     if not ResourceLoader.exists(path):

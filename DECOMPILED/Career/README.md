@@ -36,3 +36,19 @@ Mastery uses recorded performer totals so a reload or update cannot award a run 
 The unlock list records permanent IDs for recruits, mastery, the contract and Tour progress. Recruit conditions are previews. Bare Bones, mastery cosmetics and combat rewards are scheduled for later releases. Historical level 30 and Bare Bones wins cannot be inferred from Foundation totals. The Garage installer preserves the previous project and snapshots career files on Debian before opening the editor. Use --original for the previous project. The projects share user data so close the other game before switching. Restore a saved copy only with both games closed.
 
 Run Tests/garage.gd with the same disposable environment as Tests/career.gd, using a new empty directory for each test.
+
+## R3A • Underground World Tour
+
+Open Play → Tour van. Choose a map pin or a genre tile. The direction pad moves through three rows and four acts. Press A to focus the Play button on an open venue, then A to start. B returns to the Garage. Select Albums for the record wall. Returning from the performer picker restores your map selection. The map cities and album titles are original display names. Each stop uses its existing game scene and stage music.
+
+| Route | Act I · 0 | Act II · 1,500 | Act III · 5,000 | Act IV · 12,000 |
+| --- | --- | --- | --- | --- |
+| Punk | Punk Rock · New York | Nu Metal · Mexico City | Industrial Metal · Johannesburg | Prog Metal · Tokyo |
+| Thrash | Thrash Metal · San Francisco | Death Metal · Tampa | Black Metal · Oslo | Doom Metal · Cairo |
+| Glam | Glam Metal · Sydney | Power Metal · São Paulo | Folk Metal · Mumbai | Viking Metal · Reykjavík |
+
+Earn the listed lifetime Fame and beat the previous venue in that row. Earlier wins stay replayable. Each Underground win stamps the current performer and stage. The first Tour clear awards Bronze, a boss trophy and an album, even if a prior Free Play win already paid the shared 500 Fame genre bonus. The game retains the best kill count, credited minutes, mini-boss count and evolutions separately for each genre. Win all twelve to finish Underground. The finale remains sealed. Headliner and Hellfest are outside R3A.
+
+Existing saved Tour wins receive the collectibles automatically. Only the last retained Tour result can seed detailed bests when migrating an older profile. Remaining detailed counts start with your next recorded gig. Legacy totals and first-win payments are preserved.
+
+Tests/tour.gd uses a separate disposable profile and synthetic boss scenes to exercise the real spawner under population pressure. For hardware comparisons run the installer with --baseline or --compare and --route punk, thrash or glam. Add --evolved for the five-evolution loadout. Choose Hellrunner, keep still and pick the first level-up choice. Use three matched runs per configuration. These benchmark sessions use disposable profiles.

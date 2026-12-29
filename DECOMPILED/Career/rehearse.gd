@@ -17,7 +17,20 @@ func _initialize():
         return
     report = {"engine":Engine.get_version_info().string,"evolved":evolved,"phases":{},"status":"waiting for stage"}
     flush()
-    change_scene_to_file.call_deferred("res://TitleScreen/menu.tscn")
+    var selected := OS.get_environment("METAL_BENCH_STAGE")
+    if selected.is_empty():
+        change_scene_to_file.call_deferred("res://TitleScreen/menu.tscn")
+    elif selected in ["level12","level3","level6"]:
+        launch.call_deferred(selected)
+    else:
+        quit(2)
+
+func launch(selected:String):
+    var wallet = root.get_node("Global")
+    wallet.selected_character = "res://Textures/Player/axel_sprite.png"
+    wallet.selected_level = "res://World/"+selected+".tscn"
+    if change_scene_to_file("res://World/loading_screen.tscn")!=OK:
+        quit(3)
 
 func setup():
     var wallet = root.get_node("Global")

@@ -109,7 +109,7 @@ func run():
     assert(room.page=="" and room.buttons[0].has_focus())
     check_layout(room)
     await click(room.buttons[0])
-    assert(room.page=="tour" and room.buttons[3].disabled)
+    assert(room.page=="tour" and room.chart.picked==4 and not room.chart.gates.world.ready)
     check_layout(room)
     await pad("ui_cancel")
     assert(room.page=="" and room.buttons[0].has_focus())
