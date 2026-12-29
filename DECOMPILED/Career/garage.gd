@@ -21,12 +21,16 @@ var c
 var d
 var goal := ""
 var busy := false
+const Crew = preload("res://Career/band.gd")
+var band_return := ""
 var music := AudioStreamPlayer.new()
 
 func _ready():
     wallet = get_node("/root/Global")
     c = wallet.career
     d = c.data
+    if not Crew.open(d,P.key(wallet.selected_character)) and not c.locked:
+        wallet.selected_character = "res://Textures/Player/axel_sprite.png"
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     add_child(music)
     if wallet.garage_music:
@@ -125,7 +129,8 @@ func portrait(id,x,y,w,h):
         var frame := AtlasTexture.new()
         frame.atlas = tex
         frame.region = Rect2(0,0,tex.get_width()/5.0,tex.get_height())
-        art(frame,x,y,w,h)
+        var face = art(frame,x,y,w,h)
+        if not c.locked: Crew.dress(face,id,Crew.kit(d,id).look)
 
 func show_page(which:String,focus:=0):
     for child in sheet.get_children():
@@ -144,11 +149,12 @@ func show_page(which:String,focus:=0):
     else:
         panel(0,0,640,360,Color("070712a8"))
         panel(25,18,590,324,Color("111019f8"),Color("86513b"))
-        label({"tour":"WORLD TOUR","photo":"THE BAND","rack":"GUITAR VAULT","board":"NOTICEBOARD","report":"GIG REPORT","ledger":"UNLOCKS"}[page],45,30,340,27,18,GOLD)
+        label({"kit":"BACKSTAGE","tour":"WORLD TOUR","photo":"THE BAND","rack":"GUITAR VAULT","board":"NOTICEBOARD","report":"GIG REPORT","ledger":"UNLOCKS"}[page],45,30,340,27,18,GOLD)
         label("%s   /   %d Fame"%[c.slot,d.fame],370,30,218,27,12,ICE,HORIZONTAL_ALIGNMENT_RIGHT)
         panel(45,64,550,1,Color("664639"))
         match page:
             "photo": photo()
+            "kit": dressing()
             "rack": rack()
             "board": board()
             "ledger": ledger()
@@ -223,8 +229,9 @@ func station(i):
     show_page(["tour","photo","rack","","board"][i])
 
 func change_band():
-    wallet.garage_page = page
-    leave("res://World/player_select.tscn")
+    band_return = page
+    index = maxi(0,P.BAND.find(P.key(wallet.selected_character)))
+    show_page("photo")
 
 func photo():
     var who = P.BAND[index]
@@ -235,25 +242,80 @@ func photo():
     bar(216,145,347,1.0 if not m.next else float(m.xp-m.base)/(m.next-m.base))
     var next = "%d XP to level %d   /   %s"%( [m.next-m.xp,m.level+1,P.REWARDS[m.level]] ) if m.next else "Maximum mastery"
     label(next,216,154,375,24,12,ICE)
-    label("Mastery rewards are banked for the roster update.",216,180,376,23,11,MUTED)
+    var available = Crew.open(d,who) and not c.locked
+    var level = Crew.kit(d,who).level
+    label(Crew.BIOS[index] if level>=2 else "Biography opens at mastery 2",216,179,375,24,11,MUTED)
     var g = P.goals(d).get(who)
     var note = "Founding member"
     if g:
         note = "Recruited" if who in d.get("unlocks",[]) else "%s   %d / %d"%[g[0],mini(g[1],g[2]),g[2]]
-    label(note,216,213,375,27,12,GOLD)
-    label("Recruit preview   /   All performers are playable.",215,238,379,25,11,MUTED)
+    label(note,216,208,375,24,12,GOLD)
+    label("Sandbox   /   Full roster" if c.slot=="Sandbox" else ("Tour ready" if available else "Locked for Tour   /   Available in Free Play"),216,235,375,23,11,ICE)
     pager(12)
-    button("Use "+who.capitalize(),216,294,137,31,select_artist.bind(who),true)
-    button("Full roster",362,294,126,31,choose)
+    button("Use "+who.capitalize() if available else "Locked",216,294,137,31,select_artist.bind(who),true).disabled = not available
+    button("Backstage",362,294,126,31,show_page.bind("kit")).disabled = c.locked
 
 func select_artist(who):
+    if c.locked or not Crew.open(d,who): return
     wallet.selected_character = "res://Textures/Player/"+who+"_sprite.png"
-    show_page("")
+    back()
 
-func choose():
-    wallet.garage_page = "photo"
-    wallet.garage_focus = 1
-    leave("res://World/player_select.tscn")
+func dressing():
+    var id = P.BAND[index]
+    var cfg = Crew.kit(d,id)
+    var lv = cfg.level
+    var ready = Crew.open(d,id)
+    portrait(id,43,76,142,141)
+    label(id.capitalize()+"   /   M%d"%lv,43,215,152,24,13,GOLD,HORIZONTAL_ALIGNMENT_CENTER)
+    if c.slot=="Sandbox":
+        button("Test level   +",46,246,143,30,adjust.bind("preview",0),false,11)
+    else:
+        label("Tour ready" if ready else "Recruit to equip",43,247,152,24,11,ICE,HORIZONTAL_ALIGNMENT_CENTER)
+    var x = 202
+    for n in [3,4,6,9]:
+        var y = {3:74,4:108,6:166,9:228}[n]
+        var action = "Look   /   "+Crew.LOOK[cfg.look]+"     •    3 / 8 / 10"
+        if n==4:
+            action = "Opener   /   "+(Crew.ALT_NAME[index] if cfg.alt else "Original → "+Crew.ALT_NAME[index])
+        if n in [6,9]:
+            var head = "Contract +200" if n==6 else "Trial +400"
+            action = head+"   /   "+Crew.task(d,id,n)
+            if cfg.job==n: action = "✓ "+action
+        var blocked = not ready or lv<n or (n in [6,9] and Crew.token(id,n) in d.unlocks)
+        var b = button("%d   "%n+action,x,y,392,29,adjust.bind(str(n),n),cfg.job==n,10)
+        b.disabled = blocked
+    label("5    "+Crew.STATS[index][2]+("   •   Active" if lv>=5 else "   •   Locked"),x,139,391,24,11,ICE if lv>=5 else MUTED)
+    label("7    "+Crew.SIGNATURE[index]+("   •   Banked for R6" if "signature."+id in d.unlocks else "   •   Signature guitar"),x,198,392,24,11,GOLD)
+    label("10   Legend   /   "+Crew.STATS[(index+5)%12][2]+("   •   Active" if lv>=10 else "   •   Locked"),x,259,392,24,11,ICE if lv>=10 else MUTED)
+    button("Band photo",45,294,143,31,show_page.bind("photo"))
+    label("Choose one Tour objective per artist.",202,294,295,31,11,MUTED)
+
+func adjust(which,n):
+    var id = P.BAND[index]
+    if not Crew.open(d,id) or c.locked: return
+    var cfg = Crew.kit(d,id)
+    if cfg.level<n: return
+    if which=="preview" and c.slot=="Sandbox":
+        if not d.has("preview"): d.preview = {}
+        d.preview[id] = cfg.level%10+1
+    else:
+        if not d.kits.has(id): d.kits[id] = {}
+        match n:
+            3:
+                var next = (cfg.look+1)%4
+                d.kits[id].look = next if cfg.level>=Crew.REQUIRE[next] else 0
+            4: d.kits[id].alt = not cfg.alt
+            6,9:
+                if Crew.token(id,n) not in d.unlocks:
+                    d.kits[id].job = 0 if cfg.job==n else n
+    c.save()
+    show_page("kit",maxi(0,[3,4,6,9].find(n)+int(c.slot=="Sandbox")))
+
+func toggle_bare():
+    wallet.bare_next = not wallet.bare_next
+    var f = buttons.size()-1
+    show_page(page)
+    buttons[f].grab_focus()
 
 func pager(count):
     button("<",45,294,45,31,cycle.bind(-1,count))
@@ -346,6 +408,10 @@ func report():
             extra += "   •   Contract +150"
     if r.get("platinum",false):
         extra = "PLATINUM   /   Gold and all 12 performers"
+    if r.get("band_bonus",0):
+        extra = "Backstage   •   +%d Fame"%r.band_bonus
+    if r.get("bare",false):
+        extra = "Bare Bones   /   "+extra
     label(extra,183,202,417,25,11,GOLD)
     var next = report_target()
     var note = goal
@@ -394,6 +460,7 @@ func report_map():
 func retry():
     var r = d.last
     wallet.selected_character = "res://Textures/Player/"+P.key(r.character)+"_sprite.png"
+    wallet.bare_next = r.get("bare",false)
     var gate = P.venues(d)[r.stage]
     play(r.stage,r.get("free_play",false) or (not gate.ready and c.slot!="Sandbox"),int(r.get("tier",0)))
 
@@ -412,11 +479,16 @@ func play(stage,free,tier:=0):
     if busy:
         return
     busy = true
+    if not free and not Crew.open(d,P.key(wallet.selected_character)):
+        busy = false
+        station(1)
+        return
     if wallet.gig(stage,free,tier)!=OK:
         busy = false
         label("Unable to load stage",168,2,216,30,12,RED)
 
 func free_play():
+    wallet.bare_next = false
     var from_map = page in ["tour","albums"]
     wallet.garage_focus = 0 if from_map else 6
     wallet.garage_page = "free_"+page if from_map else "free"
@@ -427,7 +499,13 @@ func leave(path):
         busy = get_tree().change_scene_to_file(path)==OK
 
 func back():
-    if page=="":
+    if page=="kit":
+        show_page("photo",3)
+    elif page=="photo" and band_return!="":
+        var target = band_return
+        band_return = ""
+        show_page(target)
+    elif page=="":
         leave("res://TitleScreen/menu.tscn")
     else:
         show_page("")

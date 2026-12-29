@@ -121,8 +121,13 @@ func run():
         room.index=i
         room.show_page("photo")
         check_layout(room)
+    assert(room.buttons[2].disabled)
+    room.select_artist("artie")
+    assert(P.key(w.selected_character)!="artie")
+    room.index=3
+    room.show_page("photo")
     await click(room.buttons[2])
-    assert(P.key(w.selected_character)=="artie")
+    assert(P.key(w.selected_character)=="aiden")
     room.station(2)
     for i in 8:
         room.index=i

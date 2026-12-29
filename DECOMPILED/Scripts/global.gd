@@ -231,6 +231,7 @@ func switch_profile(which:String):
     var fresh := Profile.new()
     fresh.load_slot(which,META_UPGRADES,"user://",seed)
     career = fresh
+    bare_next = false
     tour_stop = -1
     tour_tier = 0
     pending_tier = 0
@@ -367,6 +368,7 @@ const GARAGE := "res://Career/garage.tscn"
 var tour_stop := -1
 var tour_tier := 0
 var pending_tier := 0
+var bare_next := false
 var garage_focus := 0
 var garage_page := ""
 var free_play := false
@@ -378,6 +380,8 @@ func gig(stage:String,free:bool,tier:=0) -> int:
     if not career.STAGES.has(stage):
         return ERR_INVALID_PARAMETER
     var gate = career.Progress.venues(career.data)[stage]
+    if not free and not career.Crew.open(career.data,career.Progress.key(selected_character)):
+        return ERR_UNAUTHORIZED
     if free and tier!=0:
         return ERR_UNAUTHORIZED
     if not free and (career.locked or not gate.live or not career.D.allowed(career.data,stage,tier,gate.ready)):
@@ -385,6 +389,7 @@ func gig(stage:String,free:bool,tier:=0) -> int:
     var path := "res://World/"+stage+".tscn"
     if not ResourceLoader.exists(path):
         return ERR_FILE_NOT_FOUND
+    if free: bare_next = false
     pending_tier = tier
     free_play = free
     selected_level = path

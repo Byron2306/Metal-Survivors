@@ -84,13 +84,15 @@ func build(r,sleeves:bool):
         r.button("Free Play",208,322,94,30,r.free_play),
         r.button("Garage",307,322,95,30,r.back)
     ]
-    r.label("Tour complete  •  Finale sealed" if total==12 else "Finale sealed  /  12 Bronze required",409,322,221,30,12,r.GOLD,HORIZONTAL_ALIGNMENT_CENTER)
+
     start = r.button("",420,272,199,33,launch,true)
     for k in 3:
         var tab = r.button(D.NAMES[k]+" "+str(counts[k])+"/12",139+115*k,4,112,29,switch_tier.bind(k),mode==k,10)
         tab.add_theme_color_override("font_color",D.TINT[k])
         tab.tooltip_text = "Q / E   •   LB / RB   •   "+D.MEDALS[k]
         tabs.append(tab)
+    var bare = r.button("Bare Bones   /   "+("ON" if r.wallet.bare_next else "OFF"),409,322,221,30,r.toggle_bare,r.wallet.bare_next,11)
+    bare.tooltip_text = "One gig without amplifier upgrades or mastery perks. Win to recruit Artie."
     for i in 12:
         var b = tiles[i]
         var col = i%4

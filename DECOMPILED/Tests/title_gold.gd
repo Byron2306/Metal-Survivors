@@ -49,5 +49,7 @@ func run():
     wallet.gold = 0
     wallet.load_progress()
     assert(wallet.gold == start+40000-cost and counter.text == str(wallet.gold))
+    unload_current_scene()
+    await create_timer(0.45).timeout
     print("TITLE_GOLD_PASS keyboard physical click upgrade purchase save")
     quit()

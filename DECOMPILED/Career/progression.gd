@@ -34,7 +34,7 @@ static func goals(d:Dictionary) -> Dictionary:
         "stryker":["Mini-bosses defeated",d.totals.minibosses,5],
         "kyle":["Different genres won",d.clears.size(),3],
         "laurelei":["Weapon unions",d.totals.unions,1],
-        "artie":["Bare Bones win • future mode",int(d.get("bare_win",false)),1]
+        "artie":["Win a Bare Bones Tour gig",int(d.get("bare_win",false)),1]
     }
 
 static func venues(d:Dictionary) -> Dictionary:
@@ -48,6 +48,7 @@ static func venues(d:Dictionary) -> Dictionary:
 
 static func evaluate(d:Dictionary):
     # Foundation recorded clears before Free Play existed.
+    if not d.has("kits"): d.kits = {}
     d.mastery_xp = {}
     for id in d.performers:
         var member = key(id)
@@ -90,6 +91,8 @@ static func evaluate(d:Dictionary):
         ids.append("tour.complete")
     for id in d.performers:
         var level:int = mastery(d,id).level
+        if level>=7 and key(id) in BAND:
+            ids.append("signature."+key(id))
         for n in range(2,level+1):
             ids.append("mastery.%s.%d"%[key(id),n])
     for id in ids:

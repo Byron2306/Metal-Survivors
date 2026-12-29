@@ -371,7 +371,13 @@ func _ready() -> void :
             route = actual
     var difficulty := 0 if Global.free_play else Global.pending_tier
     Global.pending_tier = 0
-    if not Global.career.begin(route,str(Global.selected_character).get_file(),Global.free_play,difficulty) and Global.career.data.run.is_empty():
+    var bare := Global.bare_next and not Global.free_play
+    Global.bare_next = false
+    var member := Global.career.Progress.key(str(Global.selected_character))
+    if not Global.free_play and not Global.career.Crew.open(Global.career.data,member):
+        Global.return_home.call_deferred()
+        return
+    if not Global.career.begin(route,str(Global.selected_character).get_file(),Global.free_play,difficulty,bare) and Global.career.data.run.is_empty():
         Global.return_home.call_deferred()
         return
     add_child(preload("res://Career/pass.gd").new())
@@ -582,54 +588,19 @@ func _finish_pause_menu_setup(pm: Node) -> void:
 
 
     performer.setup(sprite, str(Global.selected_character))
-    if Global.selected_character:
-        if Global.selected_character == "res://Textures/Player/axel_sprite.png":
-            upgrade_character("mosh1")
-
-        elif Global.selected_character == "res://Textures/Player/lucias_sprite.png":
-            upgrade_character("iceSpikes1")
-
-        elif Global.selected_character == "res://Textures/Player/brutus_sprite.png":
-            upgrade_character("beer1")
-
-        elif Global.selected_character == "res://Textures/Player/aiden_sprite.png":
-            upgrade_character("icespear1")
-
-        elif Global.selected_character == "res://Textures/Player/doug_sprite.png":
-            upgrade_character("pentagram1")
-            upgrade_character("bone_smash1")
-
-        elif Global.selected_character == "res://Textures/Player/jesse_sprite.png":
-            upgrade_character("razorpick1")
-
-        elif Global.selected_character == "res://Textures/Player/malcolm_sprite.png":
-            upgrade_character("runeaxe1")
-
-        elif Global.selected_character == "res://Textures/Player/xavier_sprite.png":
-            upgrade_character("treble1")
-            upgrade_character("bass1")
-
-
-        elif Global.selected_character == "res://Textures/Player/stryker_sprite.png":
-            upgrade_character("ampwave1")
-
-        elif Global.selected_character == "res://Textures/Player/kyle_sprite.png":
-            upgrade_character("corpse_rain1")
-            upgrade_character("bomb_banger1")
-
-        elif Global.selected_character == "res://Textures/Player/artie_sprite.png":
-            upgrade_character("javelin1")
-            upgrade_character("rebellion1")
-        elif Global.selected_character == "res://Textures/Player/laurelei_sprite.png":
-
-            upgrade_character("galdr1")
-
-    else:
-        upgrade_character("mosh1")
-
-    # Apply character-specific attribute modifiers (benefits & penalties)
+    var bare:bool = Global.career.data.run.get("bare",false)
+    var member := Global.career.Progress.key(str(Global.selected_character))
+    if member not in Global.career.Progress.BAND: member = "axel"
+    var crew = Global.career.Crew
+    var kit = crew.kit(Global.career.data,member)
+    var member_index = Global.career.Progress.BAND.find(member)
+    crew.dress(sprite,member,kit.look)
+    opening = (crew.ALT if kit.alt and not bare else crew.STOCK)[member_index]
+    for item in opening:
+        upgrade_character(item)
+    if not bare:
+        crew.traits(self,member,kit.level)
     _apply_character_attributes()
-
 
     var enemies = get_tree().get_nodes_in_group("enemy")
     for enemy in enemies:
@@ -689,6 +660,9 @@ func _finish_pause_menu_setup(pm: Node) -> void:
     add_child(timer)
 
 func _apply_meta_upgrades() -> void :
+    if Global.career.data.run.get("bare",false):
+        hp = maxhp
+        return
     if typeof(Global) == TYPE_NIL:
         return
     var level: = Global.get_meta_level("meta_power")
@@ -936,38 +910,14 @@ func _activate_skip_cheat() -> void :
     _max_starting_weapon()
 
 
-func _max_starting_weapon() -> void :
-    var upgrades: Array[String] = []
-    match Global.selected_character:
-        "res://Textures/Player/axel_sprite.png":
-            upgrades = ["mosh1", "mosh2", "mosh3", "mosh4"]
-        "res://Textures/Player/lucias_sprite.png":
-            upgrades = ["iceSpikes1", "iceSpikes2", "iceSpikes3", "iceSpikes4"]
-        "res://Textures/Player/brutus_sprite.png":
-            upgrades = ["beer1", "beer2", "beer3", "beer4"]
-        "res://Textures/Player/aiden_sprite.png":
-            upgrades = ["icespear1", "icespear2", "icespear3", "icespear4"]
-        "res://Textures/Player/doug_sprite.png":
-            upgrades = ["pentagram1", "pentagram2", "pentagram3", "pentagram4", "bone_smash1", "bone_smash2", "bone_smash3", "bone_smash4"]
-        "res://Textures/Player/jesse_sprite.png":
-            upgrades = ["razorpick1", "razorpick2", "razorpick3", "razorpick4"]
-        "res://Textures/Player/malcolm_sprite.png":
-            upgrades = ["runeaxe1", "runeaxe2", "runeaxe3", "runeaxe4"]
-        "res://Textures/Player/xavier_sprite.png":
-            upgrades = ["treble1", "treble2", "treble3", "treble4", "bass1", "bass2", "bass3", "bass4"]
-        "res://Textures/Player/stryker_sprite.png":
-            upgrades = ["ampwave1", "ampwave2", "ampwave3", "ampwave4"]
-        "res://Textures/Player/kyle_sprite.png":
-            upgrades = ["corpse_rain1", "corpse_rain2", "corpse_rain3", "corpse_rain4", "bomb_banger1", "bomb_banger2", "bomb_banger3", "bomb_banger4"]
-        "res://Textures/Player/artie_sprite.png":
-            upgrades = ["javelin1", "javelin2", "javelin3", "javelin4", "rebellion1", "rebellion2", "rebellion3", "rebellion4", "facemelt1", "facemelt2", "facemelt3", "facemelt4"]
-        "res://Textures/Player/laurelei_sprite.png":
-            upgrades = ["galdr1", "galdr2", "galdr3", "galdr4"]
-        _:
-            upgrades = ["mosh1", "mosh2", "mosh3", "mosh4"]
-
-    for u in upgrades:
-        upgrade_character(u)
+var opening := []
+func _max_starting_weapon() -> void:
+    var chosen = opening.duplicate()
+    if "rebellion1" in chosen and "javelin1" in chosen:
+        chosen.append("facemelt1")
+    for weapon in chosen:
+        for rank in range(1,5):
+            upgrade_character(weapon.trim_suffix("1")+str(rank))
 
 
 func _check_boss_signal():
@@ -996,10 +946,19 @@ func _physics_process(delta):
     _update_fear_shiver(delta)
     if camera2d:
         camera2d.global_position = global_position
-    if hp_regen_per_sec > 0.0 and hp < maxhp:
-        hp += hp_regen_per_sec * delta
-        hp = min(hp, maxhp)
-        healthBar.value = hp
+    _regenerate(delta)
+
+var regen_fraction := 0.0
+func _regenerate(delta:float):
+    if hp<=0 or hp>=maxhp:
+        regen_fraction = 0.0
+    elif hp_regen_per_sec>0.0:
+        regen_fraction += hp_regen_per_sec*delta
+        var points := floori(regen_fraction)
+        if points>0:
+            hp = mini(hp+points,maxhp)
+            regen_fraction -= points
+            if healthBar: healthBar.value = hp
 
 
 

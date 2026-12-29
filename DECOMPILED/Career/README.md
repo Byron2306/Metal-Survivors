@@ -27,13 +27,13 @@ XDG_DATA_HOME="$profile" METAL_TEST_PROFILE="$profile" godot --headless --path .
 
 ## Garage • R1 completion and R2 pilot
 
-Play opens the Garage. Select a landmark or use D-pad, A and B. The photo cycles the 12 performers and opens the original roster. The amp leads to upgrades. The rack lists the eight guitars and their requirements. Pick equipment when entering a stage. The board tracks recruit conditions and offers First Blood at 500 Fame. Accept it and defeat a mini-boss to collect 150 Fame once. The extra Fame and contract completion use the same save as the mini-boss award.
+Play opens the Garage. Select a landmark or use D-pad, A and B. The photo cycles the 12 performers and opens Backstage. The amp leads to upgrades. The rack lists the eight guitars and their requirements. Pick equipment when entering a stage. The board tracks recruit conditions and offers First Blood at 500 Fame. Accept it and defeat a mini-boss to collect 150 Fame once. The extra Fame and contract completion use the same save as the mini-boss award.
 
 The van starts Punk, Thrash or Glam. Win Thrash on Tour and reach 1,500 Fame to play Death Metal. Existing Foundation clears count. Free Play keeps every performer and stage selectable. New Free Play victories grant regular Fame, mastery, discoveries and genre records, but only Tour victories qualify for the next venue. The first-clear bonus is shared across modes. After a win or loss the result appears automatically. Quitting via pause also gives a report. Retry uses the recorded performer, stage and mode. Returning from temporary editor practice discards its rewards.
 
 Mastery uses recorded performer totals so a reload or update cannot award a run twice. Each minute earns 10 XP, each kill 1, each mini-boss 50, each evolution 100, each union 200 and each victory 300. Level thresholds are 0, 250, 750, 1,500, 2,500, 4,000, 6,000, 8,500, 11,500 and 15,000 XP. These are provisional balance values. The existing counter for minutes includes victory credit. Only milestones present in the last saved checkpoint survive an interrupted run.
 
-The unlock list records permanent IDs for recruits, mastery, the contract and Tour progress. Recruit conditions are previews. Bare Bones, mastery cosmetics and combat rewards are scheduled for later releases. Historical level 30 and Bare Bones wins cannot be inferred from Foundation totals. The Garage installer preserves the previous project and snapshots career files on Debian before opening the editor. Use --original for the previous project. The projects share user data so close the other game before switching. Restore a saved copy only with both games closed.
+The unlock list records permanent IDs for recruits, mastery, the contract and Tour progress. Historical level 30 and Bare Bones wins cannot be inferred from Foundation totals. The Garage installer preserves the previous project and snapshots career files on Debian before opening the editor. Use --original for the previous project. The projects share user data so close the other game before switching. Restore a saved copy only with both games closed.
 
 Run Tests/garage.gd with the same disposable environment as Tests/career.gd, using a new empty directory for each test.
 
@@ -66,3 +66,13 @@ Use Q/E, controller shoulders or the three World Tour tabs. Bronze unlocks Headl
 Punk's final boss uses a 500 HP base on the two higher tiers. The genre hazards use one pausable node with at most five marks. Step clear during the warning. Hellfest can rotate a second strike around the first position. Neither tier increases enemy or projectile limits. One-time bonuses stay flat. Records migrate on load and track personal bests by venue and difficulty.
 
 Tests/difficulty.gd verifies progression, controls, migration, attack geometry and simulated encounters. For a recorded high-tier run add --tier hellfest or --tier headliner to --compare --route thrash (or punk or glam).
+
+## R4 • The Band
+
+Start Tour with Axel, Lucias, Brutus and Aiden. View each recruit condition in Band photo or Noticeboard. Prior careers retain earned XP and unlocks. Free Play keeps its open roster. Choose Bare Bones on the Tour map to play one gig with the standard opening weapons, native character stats, no amplifier purchases applied and no mastery stat bonuses. Victory recruits Artie. Retry repeats this setting. Switching it off before launch restores the standard rules. Purchases never leave the wallet.
+
+Band photo → Backstage opens each musician's loadout. The biography appears at 2. Cycle the original palette and looks unlocked at 3, 8 and 10. Choose an alternate opener at 4. Passive and legendary bonuses apply automatically at 5 and 10. At 7 the signature is permanently recorded for R6. F6 Sandbox allows testing any musician. Test level cycles that musician's effective mastery without writing XP to the regular profile.
+
+Select one objective per musician. Level 6 contracts pay 200 Fame once for the listed kill count in a single Tour run, including a loss or voluntary quit. Level 9 trials pay 400 once for winning the specified genre on Headliner or Hellfest. The bonuses are flat. Interruptions and Free Play do not complete objectives. Press the selected objective again to deselect it.
+
+Use --verify for isolated checks and --original to open the previous project. Both games share save storage. Close the game before installing. The installer snapshots the career before launch.

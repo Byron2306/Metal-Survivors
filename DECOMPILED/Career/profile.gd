@@ -1,4 +1,5 @@
 extends RefCounted
+const Crew = preload("res://Career/band.gd")
 # Career v1. Slots own their wallet, purchases and guitars as one transaction.
 const Progress = preload("res://Career/progression.gd")
 const D = preload("res://Career/difficulty.gd")
@@ -64,6 +65,15 @@ func valid(d) -> bool:
                 return false
     if not natural(d.get("peak",0)) or d.get("contract","") not in ["","active","paid"]:
         return false
+    if not d.get("kits",{}) is Dictionary or not d.get("preview",{}) is Dictionary or not d.get("bare_win",false) is bool:
+        return false
+    for id in d.get("kits",{}):
+        var cfg = d.kits[id]
+        if id not in Progress.BAND or not cfg is Dictionary or not natural(cfg.get("look",0)) or cfg.get("look",0)>3 or not cfg.get("alt",false) is bool or not natural(cfg.get("job",0)) or int(cfg.get("job",0)) not in [0,6,9]:
+            return false
+    for id in d.get("preview",{}):
+        if id not in Progress.BAND or not natural(d.preview[id]) or d.preview[id]<1 or d.preview[id]>10:
+            return false
     for field in ["tour","unlocks"]:
         if not d.get(field,[]) is Array:
             return false
@@ -231,7 +241,7 @@ func load_slot(which:String, upgrades:Dictionary, folder:="user://", seed:Dictio
         message = "Recovered from a verified copy"
     if not data.run.is_empty():
         finish("interrupted")
-    elif not data.has("unlocks") or not data.has("records") or not data.has("charts"):
+    elif not data.has("unlocks") or not data.has("records") or not data.has("charts") or not data.has("kits"):
         save()
     return not locked
 
@@ -266,7 +276,7 @@ func reached(level:int):
         if level==30:
             save()
 
-func begin(stage:String,character:String,free_play:=false,tier:=0):
+func begin(stage:String,character:String,free_play:=false,tier:=0,bare:=false):
     if tier!=0 and (free_play or not STAGES.has(stage) or not D.allowed(data,stage,tier,false)):
         return false
     if not data.run.is_empty():
@@ -274,6 +284,12 @@ func begin(stage:String,character:String,free_play:=false,tier:=0):
     Progress.evaluate(data)
     data.serial = int(data.serial)+1
     data.run = {"tier":tier,"base_fame":0,"difficulty_bonus":0,"free_play":free_play,"before":data.unlocks.duplicate(),"gold_start":data.gold,"id":data.serial,"stage":stage,"character":character,"minutes":0,"kills":0,"earned":0,"gates":[],"evolutions":0,"unions":0,"boss_bonus":0,"first_bonus":0,"outcome":"active"}
+    data.run.bare = bare and not free_play
+    var id := Progress.key(character)
+    if not free_play and Crew.open(data,id):
+        var cfg := Crew.kit(data,id)
+        if cfg.job in [6,9] and cfg.level>=cfg.job:
+            data.run.band_job = int(cfg.job)
     return save()
 
 func award(amount:int,flat:=0):
@@ -348,6 +364,7 @@ func finish(outcome:String) -> bool:
         for k in ["minutes","kills","evolutions","unions"]:
             row[k] += r[k]
     r.outcome = outcome
+    Crew.settle(data,r)
     if not data.has("records"):
         Progress.evaluate(data)
     if STAGES.has(r.stage) and not r.get("free_play",false):

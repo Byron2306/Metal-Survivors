@@ -89,6 +89,8 @@ func refresh():
         var mode = int(c.data.run.tier)
         var i = c.Progress.stops().find(c.data.run.stage)
         summary = ("SANDBOX   •   " if c.slot=="Sandbox" else "")+c.D.NAMES[mode]+"   /   "+c.D.MOVES[i]+("   •   Echo" if mode==2 else "")
+    if not title and c.data.run.get("bare",false):
+        summary = "BARE BONES" + ("   /   "+summary if summary else "")
     if not c.message.is_empty():
         summary = c.message
     details.text = summary
