@@ -48,6 +48,7 @@ func _ready():
     if player == null:
         queue_free()
         return
+    add_to_group("live_amp_waves")
     _base_scale = scale
 
 

@@ -33,6 +33,10 @@ const KEYS = {"razorpick":"razor","runeaxe":"runeAxe","ampwave":"amp_wave"}
 
 static func icon(id: int) -> AtlasTexture:
     var tex := AtlasTexture.new()
+    if id == 17:
+        tex.atlas = preload("res://Textures/Metal/decibel_icon.png")
+        tex.region = Rect2(0,0,64,64)
+        return tex
     tex.atlas = ATLAS
     tex.region = Rect2((id % 9)*64, floori(id/9.0)*64,64,64)
     return tex

@@ -19,6 +19,7 @@ var spills := []
 var fields := []
 var enemies := []
 var stats := {}
+var cabinet: Node2D
 
 func _ready():
     hero = get_parent()
@@ -38,6 +39,15 @@ func ascend(id: int) -> bool:
         var base = Book.ROWS[id][0]
         spent[base] = true
         hero.retire_weapon(base)
+        if base == "ampwave":
+            # Retiring the timers alone leaves previously placed amps alive.
+            for amp in get_tree().get_nodes_in_group("live_amp_waves"):
+                if amp.player == hero:
+                    amp.hide()
+                    amp.get_node("DamageTimer").stop()
+                    amp.queue_free()
+            cabinet = preload("res://Ascension/decibel.gd").new()
+            add_child(cabinet)
     else:
         var pair = Book.UNIONS[id-19]
         keep = pair[0]
@@ -284,7 +294,10 @@ func execute(j):
                     if valid(e) and s.pos.distance_to(e.global_position)<90:
                         hit(e,48,j.source,"ignite")
     var line: bool = j.kind in ["line","ray"]
-    flash(j.source,center,radius,tint,0.32,j.end,j.kind)
+    if j.part == 17 and is_instance_valid(cabinet):
+        cabinet.pulse(center, radius, j.source == 25)
+    else:
+        flash(j.source,center,radius,tint,0.32,j.end,j.kind)
     if j.damage==0:
         return
     var touched := false
