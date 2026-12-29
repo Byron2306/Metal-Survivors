@@ -8,6 +8,8 @@ var menu: Control
 var current: Sprite2D
 var opened := false
 var buttons := []
+var board
+const PanelUI = preload("res://Ascension/road_case.gd")
 
 func _ready():
     hero = get_parent()
@@ -17,13 +19,13 @@ func _ready():
 
 func drop(at: Vector2):
     var box := Sprite2D.new()
-    box.texture = Book.icon(26)
+    box.texture = PanelUI.CLOSED
     box.top_level = true
     box.z_index = 15
-    box.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    box.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
     hero.add_child(box)
     box.global_position = at
-    box.scale = Vector2.ONE * 0.48
+    box.scale = Vector2.ONE * 0.16
     drops.append(box)
     combat.flash(26,at,48,Color.GOLD,0.6)
 
@@ -32,7 +34,7 @@ func _process(_delta):
         return
     for box in drops:
         var dist = hero.global_position.distance_to(box.global_position)
-        box.offset.y = sin(Time.get_ticks_msec()*0.005)*4
+        box.offset.y = sin(Time.get_ticks_msec()*0.005)*12 - 25
         if dist > 38 and box.has_meta("later"):
             box.remove_meta("later")
         if dist <= 22 and not box.has_meta("later"):
@@ -50,28 +52,16 @@ func show_rewards(box):
     menu.color = Color(0.025,0.015,0.045,0.91)
     add_child(menu)
     menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    var panel := VBoxContainer.new()
-    menu.add_child(panel)
-    panel.set_anchors_preset(Control.PRESET_CENTER)
-    panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-    panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-    panel.custom_minimum_size.x = 410
-    var heading := Label.new()
-    heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    heading.text = "CHOOSE AN ASCENSION" if choices else "ROAD CASE  /  CHOOSE AN UPGRADE"
-    heading.modulate = Color.GOLD
-    heading.add_theme_font_size_override("font_size",20)
-    panel.add_child(heading)
+    board = PanelUI.new()
+    menu.add_child(board)
+    var heading = "Choose an Ascension" if choices else "Boss Chest"
+    var hint = "Choose one reward"
     if choices.is_empty():
-        var hint := Label.new()
-        hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        hint.add_theme_font_size_override("font_size",12)
-        hint.text = "Max a weapon and its paired passive to evolve it."
+        hint = "Max a weapon and its paired power-up to evolve it."
         for row in Book.ROWS:
             if row[0]+"1" in hero.collected_upgrades and not combat.spent.has(row[0]):
-                hint.text = "Max %s + %s for %s" % [UpgradeDb.UPGRADES[row[0]+"1"].displayname,UpgradeDb.UPGRADES[row[1]].displayname,row[2]]
+                hint = "Max %s + %s for %s" % [UpgradeDb.UPGRADES[row[0]+"1"].displayname,UpgradeDb.UPGRADES[row[1]].displayname,row[2]]
                 break
-        panel.add_child(hint)
         var saved = hero.upgrade_options.duplicate()
         for i in 3:
             var key = hero.get_random_item()
@@ -81,34 +71,44 @@ func show_rewards(box):
         if choices.is_empty():
             choices.append("food")
     for id in choices:
-        var button := Button.new()
-        button.add_theme_font_size_override("font_size",13)
-        button.custom_minimum_size.y = 34
-        button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-        button.expand_icon = true
-        button.add_theme_constant_override("icon_max_width",30)
+        var button: Button
         if id is int:
-            button.icon = Book.icon(id)
+            var desc: String
             if id >= 19:
-                button.text = "UNION  •  "+Book.title(id)+"   (+1 slot)"
+                var pair = Book.UNIONS[id-19]
+                desc = "%s + %s. Frees one weapon slot." % [Book.title(pair[0]),Book.title(pair[1])]
             else:
-                button.text = Book.title(id)+"   /   "+UpgradeDb.UPGRADES[Book.ROWS[id][0]+"1"].displayname
-            button.tooltip_text = Book.ROWS[id][5] if id < 19 else "Combine both attacks and free one weapon slot."
+                desc = Book.ROWS[id][5]
+            button = board.card(Book.icon(id),Book.title(id),desc,"UNION" if id>=19 else "EVOLUTION")
         else:
             var data = UpgradeDb.UPGRADES[id]
-            button.text = data.displayname
-            button.icon = load(data.icon)
-            button.tooltip_text = data.details
-        panel.add_child(button)
+            button = board.card(load(data.icon),data.displayname,data.details,data.get("level",""))
         buttons.append(button)
         button.pressed.connect(choose.bind(id))
-    var later := Button.new()
-    later.text = "Leave for later"
-    panel.add_child(later)
-    later.pressed.connect(choose.bind(null))
-    buttons[0].grab_focus()
-    menu.modulate.a = 0.0
-    menu.create_tween().tween_property(menu,"modulate:a",1.0,0.18)
+    board.finish(heading,hint,choose.bind(null))
+
+func _input(event):
+    if not opened or not is_instance_valid(board):
+        return
+    if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE):
+        get_viewport().set_input_as_handled()
+        choose(null)
+    elif not board.revealed and (event.is_action_pressed("ui_accept") or event is InputEventMouseButton):
+        get_viewport().set_input_as_handled()
+    elif board.revealed and board.pages>1:
+        var step := 0
+        if event.is_action_pressed("ui_left"):
+            step=-1
+        elif event.is_action_pressed("ui_right"):
+            step=1
+        elif event is InputEventMouseButton and event.pressed:
+            if event.button_index==MOUSE_BUTTON_WHEEL_DOWN:
+                step=1
+            elif event.button_index==MOUSE_BUTTON_WHEEL_UP:
+                step=-1
+        if step:
+            get_viewport().set_input_as_handled()
+            board.turn(step)
 
 func choose(id):
     if not opened:
@@ -124,7 +124,9 @@ func choose(id):
         current.queue_free()
     opened = false
     buttons.clear()
+    menu.hide()
     menu.queue_free()
+    board = null
     get_tree().paused = false
     if id is String:
         hero.upgrade_character(id)
