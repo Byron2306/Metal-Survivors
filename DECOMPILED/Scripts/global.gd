@@ -112,7 +112,7 @@ const META_UPGRADES: = {
     "meta_luck": {
         "name": "Lucky Break",
         "desc": "+5% luck per rank (max +25%)",
-        "icon": "res://Textures/Luck.png",
+        "icon": "res://Textures/Metal/luck.png",
         "max_level": 5,
         "base_cost": 220,
         "cost_growth": 140
@@ -120,7 +120,7 @@ const META_UPGRADES: = {
     "meta_crit_damage": {
         "name": "Crit Damage+",
         "desc": "+10% crit damage per rank (max +50%)",
-        "icon": "res://Textures/Crit.png",
+        "icon": "res://Textures/crit.png",
         "max_level": 5,
         "base_cost": 240,
         "cost_growth": 160

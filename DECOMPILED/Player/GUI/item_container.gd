@@ -1,6 +1,6 @@
 extends TextureRect
 
-@onready var texture_node: TextureRect = $ItemCenter / ItemTexture
+@onready var texture_node: TextureRect = $ItemCenter/ItemTexture
 
 var upgrade = null
 var _disabled: bool = false

@@ -1,41 +1,27 @@
 extends CanvasLayer
 
-@export var overlay_duration_sec: float = 1.0
-
-@onready var _root: Control = $Root
-@onready var _tex: TextureRect = $Root/TextureRect
-@onready var _sfx: AudioStreamPlayer = $SFX
-
-var _tween: Tween = null
-var _active: bool = false
+const BURST = preload("res://Utility/facemelt.gdshader")
+const SKULL = preload("res://Textures/Metal/scream.png")
+@export var overlay_duration_sec := 0.82
+var _active := false
 
 func trigger(player: Node, level: int) -> void:
     if _active:
         return
-    if player == null or not is_instance_valid(player):
+    if not is_instance_valid(player) or not player.is_inside_tree():
+        queue_free()
         return
     _active = true
-
-    # Visual + sound
-    if _tween and is_instance_valid(_tween):
-        _tween.kill()
-    _tween = create_tween()
-    _root.visible = true
-    _tex.visible = true
-    _tex.modulate = Color(1, 1, 1, 0)
-    if _sfx and _sfx.stream:
-        _sfx.play()
-
-    _tween.tween_property(_tex, "modulate", Color(1, 1, 1, 1), 0.08).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-    _tween.tween_interval(max(overlay_duration_sec, 0.1))
-    _tween.tween_property(_tex, "modulate", Color(1, 1, 1, 0), 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-    _tween.tween_callback(func():
-        _root.visible = false
-        _active = false
-    )
-
-    # Gameplay wipe
-    _apply_wipe(player, level)
+    var rank := clampi(level, 1, 4)
+    var mat := ShaderMaterial.new()
+    mat.shader = BURST
+    mat.set_shader_parameter("skull", SKULL)
+    mat.set_shader_parameter("size", 0.44 + rank * 0.045)
+    $Burst.material = mat
+    var tween := create_tween()
+    tween.tween_method(func(t: float): mat.set_shader_parameter("phase", t), 0.0, 1.0, overlay_duration_sec)
+    tween.tween_callback(queue_free)
+    _apply_wipe(player, rank)
 
 func _apply_wipe(player: Node, level: int) -> void:
     var tree := get_tree()
@@ -64,7 +50,9 @@ func _apply_wipe(player: Node, level: int) -> void:
             boss_damage_ratio = 0.26
 
     for enemy in tree.get_nodes_in_group("enemy"):
-        if enemy == null or not is_instance_valid(enemy):
+        if not is_instance_valid(enemy) or enemy.is_queued_for_deletion() or not enemy is Node2D:
+            continue
+        if not get_viewport().get_visible_rect().has_point(enemy.get_global_transform_with_canvas().origin):
             continue
         if _is_boss(enemy):
             if boss_damage_ratio > 0.0 and enemy.has_method("_on_hurt_box_hurt"):

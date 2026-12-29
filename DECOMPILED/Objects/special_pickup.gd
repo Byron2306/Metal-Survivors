@@ -29,7 +29,7 @@ var max_fall_y: float = INF
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
-@onready var collect_sound: AudioStreamPlayer2D = $CollectSound
+@onready var collect_sound: AudioStreamPlayer2D = get_node_or_null("CollectSound")
 
 func _ready() -> void:
     add_to_group("pickup")
@@ -37,6 +37,8 @@ func _ready() -> void:
     max_fall_y = global_position.y + 64.0
     _load_fallback_textures()
     _apply_visuals()
+    if sprite and sprite.texture:
+        sprite.scale = Vector2.ONE * 18.0 / (sprite.texture.get_width() * absf(scale.x))
     
     # Connect signals
     var cb_body = Callable(self, "_on_body_entered")
@@ -49,24 +51,14 @@ func _ready() -> void:
 const FacemeltOverlayScene: PackedScene = preload("res://Utility/facemelt_overlay.tscn")
 
 func _load_fallback_textures() -> void:
-    # Load fallback textures if not set. Prefer simple top-level textures if present.
-    if tex_freeze == null and ResourceLoader.exists("res://Textures/freeze.png"):
-        tex_freeze = load("res://Textures/freeze.png")
-    elif tex_freeze == null and ResourceLoader.exists("res://Textures/Items/Upgrades/will.png"):
-        tex_freeze = load("res://Textures/Items/Upgrades/will.png")
-
-    if tex_wipe == null and ResourceLoader.exists("res://Textures/facemelt.png"):
-        tex_wipe = load("res://Textures/facemelt.png")
-    elif tex_wipe == null and ResourceLoader.exists("res://Textures/Items/Upgrades/power.png"):
-        tex_wipe = load("res://Textures/Items/Upgrades/power.png")
-
-    if tex_luck == null and ResourceLoader.exists("res://Textures/luck.png"):
-        tex_luck = load("res://Textures/luck.png")
-    elif tex_luck == null and ResourceLoader.exists("res://Textures/Items/Upgrades/runes.png"):
-        tex_luck = load("res://Textures/Items/Upgrades/runes.png")
-
-    if tex_magnet == null and ResourceLoader.exists("res://Textures/Items/Upgrades/magnet.png"):
-        tex_magnet = load("res://Textures/Items/Upgrades/magnet.png")
+    if not tex_freeze:
+        tex_freeze = preload("res://Textures/Metal/freeze.png")
+    if not tex_wipe:
+        tex_wipe = preload("res://Textures/Metal/facemelt.png")
+    if not tex_luck:
+        tex_luck = preload("res://Textures/Metal/luck.png")
+    if not tex_magnet:
+        tex_magnet = preload("res://Textures/Items/Upgrades/magnet.png")
 
 func _apply_visuals() -> void:
     if sprite:
@@ -212,24 +204,13 @@ func _freeze_visible_enemies(duration: float) -> void:
                     e.is_frozen = false
             )
 
-func _facemelt_visible_enemies() -> void:
-    # Kept for fallback, but prefer spawning overlay which handles wipe logic and visuals
-    for e in _get_visible_enemies():
-        if not e:
-            continue
-        if e.has_method("death"):
-            e.death()
-        elif e.has_method("_on_hurt_box_hurt"):
-            e._on_hurt_box_hurt(999999, Vector2.ZERO, 0, "Facemelt")
-        else:
-            e.queue_free()
-
 func _spawn_facemelt_overlay() -> void:
     var player := get_tree().get_first_node_in_group("player")
-    var ov = FacemeltOverlayScene.instantiate()
-    # Add the overlay to the root and trigger it with level=1 (pickup is a one-time use)
-    get_tree().get_root().call_deferred("add_child", ov)
-    ov.call_deferred("trigger", player, 1)
+    if not is_instance_valid(player):
+        return
+    var effect := FacemeltOverlayScene.instantiate()
+    player.call_deferred("add_child", effect)
+    effect.call_deferred("trigger", player, 1)
 
 func _apply_luck_bonus() -> void:
     var player: Node = get_tree().get_first_node_in_group("player")

@@ -3,8 +3,40 @@ extends Node
 const ICON_PATH = "res://Textures/Items/Upgrades/"
 const WEAPON_PATH = "res://Textures/Items/Weapons/"
 const UPGRADES = {
+    "facemelt1": {
+        "icon": "res://Textures/Metal/facemelt_icon.png",
+        "displayname": "Facemelt",
+        "details": "Every 60s: wipe visible non-boss enemies. Luck decides if the wipe leaves XP behind.",
+        "level": "Level: 1",
+        "prerequisite": [],
+        "type": "weapon"
+    },
+    "facemelt2": {
+        "icon": "res://Textures/Metal/facemelt_icon.png",
+        "displayname": "Facemelt",
+        "details": "Shorter cycle (55s). The melt scorches bosses for 10% of current HP. Better XP residue scaling.",
+        "level": "Level: 2",
+        "prerequisite": ["facemelt1"],
+        "type": "weapon"
+    },
+    "facemelt3": {
+        "icon": "res://Textures/Metal/facemelt_icon.png",
+        "displayname": "Facemelt",
+        "details": "Shorter cycle (50s). Boss scorch increases to 18%. XP residue more likely.",
+        "level": "Level: 3",
+        "prerequisite": ["facemelt2"],
+        "type": "weapon"
+    },
+    "facemelt4": {
+        "icon": "res://Textures/Metal/facemelt_icon.png",
+        "displayname": "Facemelt (Final)",
+        "details": "Shorter cycle (40s). Boss scorch increases to 26%. Highest XP residue chance.",
+        "level": "Level: 4",
+        "prerequisite": ["facemelt3"],
+        "type": "weapon"
+    },
     "rebellion1": {
-        "icon": WEAPON_PATH + "megaphone_small.png", 
+        "icon": "res://Textures/Metal/rebellion.png",
         "displayname": "Rebellion", 
         "details": "Summon a megaphone that grows an anarchy aura; small charm chance.", 
         "level": "Level: 1", 
@@ -12,7 +44,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "rebellion2": {
-        "icon": WEAPON_PATH + "megaphone_small.png", 
+        "icon": "res://Textures/Metal/rebellion.png",
         "displayname": "Rebellion", 
         "details": "Increases charm chance and aura growth speed.", 
         "level": "Level: 2", 
@@ -20,7 +52,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "rebellion3": {
-        "icon": WEAPON_PATH + "megaphone_small.png", 
+        "icon": "res://Textures/Metal/rebellion.png",
         "displayname": "Rebellion", 
         "details": "Further increases aura size, duration, and charm chance.", 
         "level": "Level: 3", 
@@ -28,7 +60,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "rebellion4": {
-        "icon": WEAPON_PATH + "megaphone_small.png", 
+        "icon": "res://Textures/Metal/rebellion.png",
         "displayname": "Rebellion (Final)", 
         "details": "Max aura size/growth, highest charm chance, faster cooldown.", 
         "level": "Level: 4", 

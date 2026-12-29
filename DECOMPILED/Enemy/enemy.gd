@@ -141,6 +141,15 @@ func _physics_process(delta: float) -> void :
         elif direction.x < -0.1:
             sprite.flip_h = false
 
+var _facemelt_drop: int = -1
+
+func kill_by_facemelt(drop_xp: bool) -> void:
+    if is_queued_for_deletion() or _is_charmed or scene_file_path in boss_resource_paths:
+        return
+    _facemelt_drop = int(drop_xp)
+    _damage_reduction = 0.0
+    _on_hurt_box_hurt(maxi(1, ceili(hp)), Vector2.ZERO, 0.0, "Facemelt")
+
 func death() -> void :
     emit_signal("remove_from_array", self)
 
@@ -160,11 +169,11 @@ func death() -> void :
     enemy_death.global_position = global_position
     get_parent().call_deferred("add_child", enemy_death)
 
-    if randf() <= _drop_xp_chance:
+    if _facemelt_drop == 1 or (_facemelt_drop < 0 and randf() <= _drop_xp_chance):
         var new_gem = exp_gem.instantiate()
         new_gem.global_position = global_position
         # Compensate for drop chance to keep total expected XP consistent
-        new_gem.experience = int(float(experience) / _drop_xp_chance)
+        new_gem.experience = experience if _facemelt_drop == 1 else int(float(experience) / _drop_xp_chance)
         loot_base.call_deferred("add_child", new_gem)
 
     queue_free()

@@ -149,7 +149,7 @@ var ice_spikes = preload("res://Player/Attack/ice_spikes.tscn")
 @onready var RebellionTimer: Timer = get_node_or_null("%RebellionTimer")
 @onready var RebellionAttackTimer: Timer = get_node_or_null("%RebellionAttackTimer")
 @onready var grab_area: Area2D = $GrabArea
-@onready var grab_collision: CollisionShape2D = $GrabArea / CollisionShape2D
+@onready var grab_collision: CollisionShape2D = $GrabArea/CollisionShape2D
 @onready var camera2d = get_node("Camera2D")
 
 
@@ -905,23 +905,8 @@ func _input(event):
         elif event.keycode == KEY_B:
             upgrade_character("beer1")
 
-        # Debug: trigger Facemelt weapon (press F)
-        if event.keycode == KEY_F:
-            var fm_scene: PackedScene = facemelt_scene
-            var fm = fm_scene.instantiate()
-            if fm and fm.has_method("get_node"):
-                # We now use the overlay PackedScene directly (expects player, level)
-                get_tree().get_root().call_deferred("add_child", fm)
-                if fm.has_method("trigger"):
-                    fm.call("trigger", self, facemelt_level)
-            else:
-                # Fallback: try to preload script and call trigger
-                var fm_script = preload("res://Player/Attack/facemelt.gd")
-                var fm_obj = fm_script.new()
-                get_tree().get_root().call_deferred("add_child", fm_obj)
-                if fm_obj and fm_obj.has_method("trigger"):
-                    # Fallback: call overlay signature (player, level)
-                    fm_obj.call("trigger", self, facemelt_level)
+        if OS.is_debug_build() and event.keycode == KEY_F and not event.echo:
+            _cast_facemelt()
 
         # Cheat buffer using typed keys (letters/digits)
         var code: int = int(event.unicode)
@@ -2424,38 +2409,11 @@ func upgrade_character(upgrade):
                 RebellionTimer.start()
             else:
                 push_error("RebellionTimer or RebellionAttackTimer is null for rebellion4")
-        "facemelt1":
-            facemelt_level = 1
+        "facemelt1", "facemelt2", "facemelt3", "facemelt4":
+            facemelt_level = _level_suffix(upgrade)
             facemelt_baseammo = 1
-            facemelt_attackspeed = 60.0
-            if FacemeltTimer and FacemeltAttackTimer:
-                FacemeltTimer.start()
-            else:
-                push_error("FacemeltTimer or FacemeltAttackTimer is null for facemelt1")
-        "facemelt2":
-            facemelt_level = 2
-            facemelt_baseammo = 1
-            facemelt_attackspeed = 55.0
-            if FacemeltTimer and FacemeltAttackTimer:
-                FacemeltTimer.start()
-            else:
-                push_error("FacemeltTimer or FacemeltAttackTimer is null for facemelt2")
-        "facemelt3":
-            facemelt_level = 3
-            facemelt_baseammo = 1
-            facemelt_attackspeed = 50.0
-            if FacemeltTimer and FacemeltAttackTimer:
-                FacemeltTimer.start()
-            else:
-                push_error("FacemeltTimer or FacemeltAttackTimer is null for facemelt3")
-        "facemelt4":
-            facemelt_level = 4
-            facemelt_baseammo = 1
-            facemelt_attackspeed = 40.0
-            if FacemeltTimer and FacemeltAttackTimer:
-                FacemeltTimer.start()
-            else:
-                push_error("FacemeltTimer or FacemeltAttackTimer is null for facemelt4")
+            facemelt_attackspeed = [60.0, 55.0, 50.0, 40.0][facemelt_level - 1]
+            FacemeltTimer.start(facemelt_attackspeed)
         "corpse_rain1":
             corpse_rain_level = 1
             corpse_rain_baseammo = 5
@@ -2652,10 +2610,10 @@ func _try_update_container(container: Node, base: String, upgrade: String) -> bo
             u = child.get("upgrade")
         if u != null and _base_name(u) == base:
 
-            if child.has_method("set"):
+            if child.has_method("set_upgrade"):
+                child.set_upgrade(upgrade)
+            else:
                 child.set("upgrade", upgrade)
-            if child.has_node("ItemTexture"):
-                child.get_node("ItemTexture").texture = load(UpgradeDb.UPGRADES[upgrade]["icon"])
             return true
     return false
 
@@ -3095,21 +3053,16 @@ func _on_FacemeltTimer_timeout() -> void :
     if FacemeltAttackTimer:
         FacemeltAttackTimer.start()
 
-func _on_FacemeltAttackTimer_timeout() -> void :
+func _on_FacemeltAttackTimer_timeout() -> void:
+    FacemeltAttackTimer.stop()
     if facemelt_ammo > 0:
-        var fm = facemelt_scene.instantiate()
-        if fm:
-            fm.level = facemelt_level
-            fm.global_position = global_position
-            get_parent().add_child(fm)
-            if fm.has_method("trigger"):
-                # using overlay signature (player, level)
-                fm.call("trigger", self, facemelt_level)
-        facemelt_ammo -= 1
-        if facemelt_ammo > 0:
-            FacemeltAttackTimer.start()
-        else:
-            FacemeltAttackTimer.stop()
+        facemelt_ammo = 0
+        _cast_facemelt()
+
+func _cast_facemelt() -> void:
+    var effect := facemelt_scene.instantiate()
+    add_child(effect)
+    effect.call("trigger", self, maxi(1, facemelt_level))
 
 func _on_bomb_banger_timer_timeout() -> void :
     bomb_banger_ammo = bomb_banger_baseammo
