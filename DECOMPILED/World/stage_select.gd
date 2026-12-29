@@ -2,8 +2,8 @@ extends Control
 
 const LOADING_SCREEN = "res://World/loading_screen.tscn"
 
-var level1 = "res://World/world.tscn"
-var level2 = "res://World/level2.tscn"
+var level1 = "res://World/level2.tscn"
+var level2 = "res://World/world.tscn"
 var level3 = "res://World/level3.tscn"
 var level4 = "res://World/level5.tscn"
 var level5 = "res://World/level4.tscn"

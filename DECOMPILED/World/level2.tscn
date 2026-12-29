@@ -304,3 +304,4 @@ collision_mask = 0
 [connection signal="playerdeath" from="Player" to="Player" method="_on_playerdeath"]
 [connection signal="finished" from="AudioStreamPlayer" to="AudioStreamPlayer2" method="play"]
 [connection signal="finished" from="AudioStreamPlayer2" to="AudioStreamPlayer3" method="play"]
+[connection signal="finished" from="AudioStreamPlayer3" to="AudioStreamPlayer" method="play"]
