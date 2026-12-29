@@ -82,7 +82,8 @@ func run():
                 assert(pit.blocked(hit))
                 for j in 16:
                     var q=sp._safe_spawn(crowd[j],hit)
-                    assert(not pit.blocked(q,42 if j%8==0 else 14))
+                    var pad=42 if j%8==0 else 14
+                    assert(q.is_finite() and not pit.blocked(q,pad),"%s spawn blocked at %s from %s pad %d tile %s"%( [id,q,hit,pad,offset] ))
                     assert(q.distance_to(h.position)+0.1>=hit.distance_to(h.position))
                 var gem=Area2D.new()
                 gem.position=hit
@@ -90,6 +91,19 @@ func run():
                 h.cases.drop(hit)
                 await process_frame
                 assert(not pit.blocked(gem.position,12) and not pit.blocked(h.cases.drops[-1].global_position,12))
+            if id=="level6":
+                # Simulate stale grid entries for both sizes under every Glam landmark.
+                for j in [0,1]:
+                    var field=pit.heavy if j==0 else pit.normal
+                    var cell=field.cell(at)
+                    var slot=posmod(cell.y,field.H)*field.W+posmod(cell.x,field.W)
+                    var saved=field.blocked[slot]
+                    field.blocked[slot]=0
+                    var unsafe=at+board.period*Vector2(-2,3)
+                    var valid=sp._safe_spawn(crowd[j],unsafe)
+                    field.blocked[slot]=saved
+                    assert(not pit.blocked(valid,42 if j==0 else 14))
+                    assert(valid.distance_to(h.position)+0.1>=unsafe.distance_to(h.position))
             var dy=Vector2(0,rect.size.y*src.scale.y/2+94)
             h.position=pit.heavy.nearest(at+dy)
             pit.update_pool(true)

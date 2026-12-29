@@ -233,6 +233,30 @@ func spawn_at(e,p:Vector2) -> Vector2:
         # Preserve the distance of an off-screen spawn even if its footprint is blocked.
         at=rescue(p,field,hero.global_position,maxf(min_dist,p.distance_to(hero.global_position)))
         relocated+=1
+    if solid:
+        var clearance=42.0 if field==heavy else 14.0
+        # Verify the final coordinate, even if the route cache reported it safe.
+        if blocked(at,clearance):
+            var away=hero.global_position
+            var minimum=maxf(min_dist,p.distance_to(away))
+            var invalid=blocked.bind(clearance)
+            at=field.nearest(p,away,minimum,invalid)
+            if not at.is_finite():
+                # A complete repeat always has a connected clear cell.
+                # Search along the outward diagonal to preserve spawn distance.
+                var step_out=ground.period*Vector2(1 if p.x>=away.x else -1,1 if p.y>=away.y else -1)
+                var corner=base(ground.tile_at(p))+step_out*2
+                for i in field.blocked.size():
+                    if field.blocked[i]: continue
+                    var candidate=corner+field.center(Vector2i(i%field.W,i/field.W))-field.origin
+                    if candidate.distance_to(away)>=minimum and not blocked(candidate,clearance):
+                        at=candidate
+                        break
+                if not at.is_finite():
+                    push_error("No legal spawn on "+stage_key)
+                    at=hero.global_position+step_out*2
+            if not bad: relocated+=1
+            bad=true
     if sandbox:
         if history.size()>=32: history.pop_front()
         history.append([p,at,bad,time+4.0])

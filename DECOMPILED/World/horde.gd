@@ -39,20 +39,30 @@ func configure(terrain,polys,margin:float):
     rows=maxi(H,ceili(1024/step.y))
     blocked.resize(W*H)
     blocked.fill(0)
-    # Inflate by the actor radius and half a cell diagonal. Adjacent clear
-    # cells then share a traversable edge even along a diagonal wall.
+    # Measure clearance against each original edge. Avoid polygon offset
+    # joins that can lose thin features on different engine builds.
+    var radius=margin+step.length()*0.5
     for poly in polys:
-        var points=Transform2D.IDENTITY.scaled(terrain.scale)*poly
-        for ring in Geometry2D.offset_polygon(points,margin+step.length()*0.5,Geometry2D.JOIN_ROUND):
-            var bounds=Rect2(ring[0],Vector2.ZERO)
-            for p in ring: bounds=bounds.expand(p)
-            var lo=Vector2i((bounds.position/step).floor())
-            var hi=Vector2i((bounds.end/step).ceil())
-            for y in range(lo.y,hi.y):
-                for x in range(lo.x,hi.x):
-                    var c=Vector2i(x,y)
-                    if Geometry2D.is_point_in_polygon(center(c)-origin,ring):
-                        blocked[posmod(y,H)*W+posmod(x,W)]=1
+        var points=PackedVector2Array()
+        for vertex in poly: points.append(vertex*terrain.scale)
+        var bounds=Rect2(points[0],Vector2.ZERO)
+        for point_on_wall in points: bounds=bounds.expand(point_on_wall)
+        bounds=bounds.grow(radius)
+        var lo=Vector2i((bounds.position/step).floor())
+        var hi=Vector2i((bounds.end/step).ceil())
+        for y in range(lo.y,hi.y):
+            for x in range(lo.x,hi.x):
+                var idx=posmod(y,H)*W+posmod(x,W)
+                if blocked[idx]: continue
+                var p=(Vector2(x,y)+Vector2.ONE*0.5)*step
+                if Geometry2D.is_point_in_polygon(p,points):
+                    blocked[idx]=1
+                    continue
+                for edge in points.size():
+                    var q=Geometry2D.get_closest_point_to_segment(p,points[edge-1],points[edge])
+                    if p.distance_squared_to(q)<=radius*radius:
+                        blocked[idx]=1
+                        break
     # Trace each periodic component once. Retain only cells whose routes
     # reach neighbouring copies in both axes. Pockets are never spawn points.
     var seen=PackedByteArray()
@@ -137,7 +147,7 @@ func flood(low:Vector2i,goal:Vector2i) -> int:
                 tail+=1
     return tail
 
-func nearest(p:Vector2,away=Vector2.ZERO,minimum=0.0) -> Vector2:
+func nearest(p:Vector2,away=Vector2.ZERO,minimum=0.0,reject=Callable()) -> Vector2:
     var c=cell(p)
     var best=INF
     var result=Vector2.INF
@@ -150,7 +160,7 @@ func nearest(p:Vector2,away=Vector2.ZERO,minimum=0.0) -> Vector2:
                 var at=center(q)
                 if minimum>0 and at.distance_squared_to(away)<minimum*minimum: continue
                 var cost=at.distance_squared_to(p)
-                if cost<best:
+                if cost<best and (not reject.is_valid() or not reject.call(at)):
                     best=cost
                     result=at
         if best<r*r*step.x*step.x: break
