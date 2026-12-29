@@ -39,7 +39,7 @@ var maxhp: int = 80
 var last_movement = Vector2.UP
 var time = 0
 var _cheat_buffer: = ""
-var character_max_frames: int = 5
+var performer = preload("res://Player/performer.gd").new()
 
 
 var _fear_active: bool = false
@@ -334,30 +334,6 @@ const RazorPickScene = preload("res://Player/Attack/razor_pick.tscn")
 signal playerdeath
 
 
-func _sheet_max_frame() -> int:
-
-    if sprite == null:
-        return 0
-    var total: int = sprite.hframes * sprite.vframes
-    return max(total - 1, 0)
-
-func _sync_frame_cap() -> void :
-
-    if sprite == null:
-        return
-    character_max_frames = clamp(character_max_frames, 0, _sheet_max_frame())
-    sprite.frame = clamp(sprite.frame, 0, character_max_frames)
-
-func _advance_walk_frame() -> void :
-
-    if sprite == null:
-        return
-    _sync_frame_cap()
-    var span: = character_max_frames + 1
-    if span <= 0:
-        return
-    sprite.frame = (sprite.frame + 1) % span
-
 var ascensions = preload("res://Ascension/combat.gd").new()
 var cases = preload("res://Ascension/cases.gd").new()
 
@@ -590,108 +566,51 @@ func _finish_pause_menu_setup(pm: Node) -> void:
         levelPanel.anchor_bottom = levelPanel.anchor_top
 
 
+    performer.setup(sprite, str(Global.selected_character))
     if Global.selected_character:
-        sprite.texture = load(Global.selected_character)
         if Global.selected_character == "res://Textures/Player/axel_sprite.png":
-            sprite.scale = Vector2(0.5, 0.5)
-            sprite.hframes = 6
-            sprite.vframes = 1
-            character_max_frames = 5
             upgrade_character("mosh1")
 
         elif Global.selected_character == "res://Textures/Player/lucias_sprite.png":
-            sprite.scale = Vector2(0.128, 0.128)
-            sprite.hframes = 6
-            sprite.vframes = 1
-            character_max_frames = 5
             upgrade_character("iceSpikes1")
 
         elif Global.selected_character == "res://Textures/Player/brutus_sprite.png":
-            sprite.scale = Vector2(0.16, 0.11)
-            sprite.hframes = 6
-            sprite.vframes = 1
-            character_max_frames = 5
             upgrade_character("beer1")
 
         elif Global.selected_character == "res://Textures/Player/aiden_sprite.png":
-            sprite.scale = Vector2(0.128, 0.128)
-            sprite.hframes = 6
-            sprite.vframes = 1
-            character_max_frames = 5
             upgrade_character("icespear1")
 
         elif Global.selected_character == "res://Textures/Player/doug_sprite.png":
-            sprite.scale = Vector2(0.116, 0.11)
-            sprite.hframes = 6
-            sprite.vframes = 1
-            character_max_frames = 5
             upgrade_character("pentagram1")
             upgrade_character("bone_smash1")
 
         elif Global.selected_character == "res://Textures/Player/jesse_sprite.png":
-            sprite.scale = Vector2(0.128, 0.134)
-            sprite.hframes = 6
-            sprite.vframes = 1
-            character_max_frames = 5
-            sprite.position = Vector2(0, -5)
             upgrade_character("razorpick1")
 
         elif Global.selected_character == "res://Textures/Player/malcolm_sprite.png":
-            sprite.scale = Vector2(0.12, 0.12)
-            sprite.hframes = 6
-            sprite.vframes = 1
-            character_max_frames = 5
             upgrade_character("runeaxe1")
 
         elif Global.selected_character == "res://Textures/Player/xavier_sprite.png":
-            sprite.scale = Vector2(0.12, 0.12)
-            sprite.hframes = 6
-            sprite.vframes = 1
-            character_max_frames = 5
             upgrade_character("treble1")
             upgrade_character("bass1")
 
 
         elif Global.selected_character == "res://Textures/Player/stryker_sprite.png":
-            sprite.scale = Vector2(0.12, 0.12)
-            sprite.hframes = 6
-            sprite.vframes = 1
-            character_max_frames = 5
             upgrade_character("ampwave1")
 
         elif Global.selected_character == "res://Textures/Player/kyle_sprite.png":
-            sprite.scale = Vector2(0.12, 0.12)
-            sprite.hframes = 6
-            sprite.vframes = 1
-            character_max_frames = 5
             upgrade_character("corpse_rain1")
             upgrade_character("bomb_banger1")
 
         elif Global.selected_character == "res://Textures/Player/artie_sprite.png":
-            sprite.scale = Vector2(0.22, 0.22)
-            sprite.hframes = 3
-            sprite.vframes = 3
-            character_max_frames = 7
             upgrade_character("javelin1")
             upgrade_character("rebellion1")
         elif Global.selected_character == "res://Textures/Player/laurelei_sprite.png":
-            sprite.scale = Vector2(0.18, 0.18)
-            sprite.hframes = 3
-            sprite.vframes = 3
-            character_max_frames = 6
 
             upgrade_character("galdr1")
 
     else:
-        sprite.texture = load("res://Textures/Player/axel_sprite.png")
-        sprite.scale = Vector2(0.5, 0.5)
-        sprite.hframes = 6
-        sprite.vframes = 1
-        character_max_frames = 5
         upgrade_character("mosh1")
-
-
-        _sync_frame_cap()
 
     # Apply character-specific attribute modifiers (benefits & penalties)
     _apply_character_attributes()
@@ -1050,7 +969,9 @@ func _physics_process(delta):
     _update_debug_seq_timer(delta)
     if get_tree().paused:
         return
+    var start_position := global_position
     movement()
+    performer.advance(global_position - start_position, delta, _fear_active)
     _update_fear_shiver(delta)
     if camera2d:
         camera2d.global_position = global_position
@@ -1076,22 +997,11 @@ func movement() -> void :
     if _confusion_active:
         mov = - mov
 
-    if mov.x > 0:
-        sprite.flip_h = false
-    elif mov.x < 0:
-        sprite.flip_h = true
-
     if mov != Vector2.ZERO:
         last_movement = mov
     else:
         if last_movement == Vector2.ZERO:
             last_movement = Vector2.UP
-
-    if mov != Vector2.ZERO:
-        if walkTimer.is_stopped():
-            _advance_walk_frame()
-
-            walkTimer.start()
 
     velocity = mov.normalized() * movement_speed
     move_and_slide()
