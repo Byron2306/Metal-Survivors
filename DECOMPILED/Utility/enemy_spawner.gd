@@ -91,6 +91,7 @@ func _ready() -> void :
     else:
         push_warning("Player node not found in 'player' group.")
     bind_difficulty()
+    preload("res://World/tour_floor.gd").pilot(get_parent())
     timer.start()
 
     if DEBUG_SPAWN:
