@@ -20,16 +20,7 @@ const ART = [
     preload("res://Guitars/4.png"),preload("res://Guitars/5.png"),
     preload("res://Guitars/6.png"),preload("res://Guitars/7.png")]
 # Title, colour, perk, permanent unlock condition.
-const LIST = [
-    ["Hellrunner","ff802f","Every 45 pixels you run, leave a fire trap that erupts after 0.6s.","Starter"],
-    ["Cold Snap","6ae9ff","Block a hit and freeze nearby foes for 2s. Recharges in 10s.","Starter"],
-    ["Bloodletter","ff536e","Every 12 kills restore 3 HP. At full health, release a blood nova.","Slay 100 enemies in one run"],
-    ["Event Horizon","c38bff","Every 7s, drag enemies into a gravity well and crush them.","Reach level 15"],
-    ["Grave Choir","a1fa60","Every 6 kills, a phantom strikes the nearest foe for 55 damage.","Evolve a weapon"],
-    ["Thunderbolt","ffda46","Stand still for 1.5s to arc lightning through up to 6 enemies.","Starter"],
-    ["Ribcage","ffe1ba","Every 15 kills, grow a bone shield that blocks a hit. Stack up to 3.","Claim two chests in one run"],
-    ["Last Encore","fff4a4","Once per run, survive lethal damage at half HP with 4s of immunity.","Create a weapon union"]
-] + Vault.EXTRA
+const LIST = Vault.CATALOG
 var save_path := "user://guitar_vault.cfg"
 var owned := [0,1,5]
 var equipped := []

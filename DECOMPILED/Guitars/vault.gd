@@ -1,7 +1,15 @@
 extends RefCounted
 const Band = preload("res://Career/band.gd")
 const P = preload("res://Career/progression.gd")
-const EXTRA = [
+const CATALOG = [
+    ["Hellrunner","ff802f","Every 45 pixels you run, leave a fire trap that erupts after 0.6s.","Starter"],
+    ["Cold Snap","6ae9ff","Block a hit and freeze nearby foes for 2s. Recharges in 10s.","Starter"],
+    ["Bloodletter","ff536e","Every 12 kills restore 3 HP. At full health, release a blood nova.","Slay 100 enemies in one run"],
+    ["Event Horizon","c38bff","Every 7s, drag enemies into a gravity well and crush them.","Reach level 15"],
+    ["Grave Choir","a1fa60","Every 6 kills, a phantom strikes the nearest foe for 55 damage.","Evolve a weapon"],
+    ["Thunderbolt","ffda46","Stand still for 1.5s to arc lightning through up to 6 enemies.","Starter"],
+    ["Ribcage","ffe1ba","Every 15 kills, grow a bone shield that blocks a hit. Stack up to 3.","Claim two chests in one run"],
+    ["Last Encore","fff4a4","Once per run, survive lethal damage at half HP with 4s of immunity.","Create a weapon union"],
     ["Pit Viper","ff803e","Every 80 pixels, lash the nearest three enemies for 35 damage.","Axel • Mastery 7"],
     ["Whiteout","83e6ff","Every 6s, freeze and damage the crowd around you.","Lucias • Mastery 7"],
     ["Keg King","fcb043","Every 15 kills, fire a 65 damage blast at a nearby target.","Brutus • Mastery 7"],
@@ -41,7 +49,7 @@ static func when(i:int) -> int:
     return 130+20*(i%4)
 
 static func grant(d:Dictionary,i:int):
-    var title = EXTRA[i-8][0]
+    var title = CATALOG[i][0]
     if title not in d.guitars: d.guitars.append(title)
 
 static func reconcile(d:Dictionary):
