@@ -8,6 +8,7 @@ const PAPER := Color("fff5df")
 const MUTED := Color("bebacd")
 const RED := Color("ff826a")
 const POSTERS := ["Tour van","Band photo","Guitar rack","Amplifier","Noticeboard"]
+const D = preload("res://Career/difficulty.gd")
 const Tour = preload("res://Career/tour.gd")
 var chart
 var canvas := Control.new()
@@ -309,15 +310,17 @@ func ledger():
 
 func report():
     var r = d.last
+    var tier := int(r.get("tier",0))
     var name_id = P.key(r.character)
     var m = P.mastery(d,name_id)
     var i = P.stops().find(r.stage)
-    if r.get("bronze",false) and i>=0:
+    if (r.has("certificate") or r.get("bronze",false) or r.get("platinum",false)) and i>=0:
         art(Tour.cover(i),45,79,123,123)
         label(P.ALBUMS[i],37,204,140,24,11,GOLD,HORIZONTAL_ALIGNMENT_CENTER)
     else:
         portrait(name_id,43,82,133,144)
-    label(c.STAGES.get(r.stage,"Gig")+"   /   "+r.outcome.to_upper(),183,76,410,29,18,GOLD)
+    var difficulty = "Free Play" if r.get("free_play",false) else D.NAMES[tier]
+    label(c.STAGES.get(r.stage,"Gig")+"  /  "+difficulty+"  /  "+r.outcome.to_upper(),183,76,418,29,15,D.TINT[tier])
     label("%s   •   Mastery %d   •   %d total XP"%[name_id.capitalize(),m.level,m.xp],183,108,411,24)
     var xp = r.get("xp",r.minutes*10+r.kills+r.gates.size()*50+r.evolutions*100+r.unions*200+int(r.outcome=="win")*300)
     label("+%d Fame     +%d XP"%[r.earned,xp]+("     +%d gold"%r.gold if r.has("gold") else ""),183,139,411,30,16,ICE)
@@ -335,7 +338,15 @@ func report():
     elif i>=0 and not extra:
         var best = d.get("records",{}).get(r.stage,{})
         extra = "Tour best   /   %d kills   •   %d min"%[best.get("kills",0),best.get("minutes",0)]
-    label(extra,183,202,405,25,12,GOLD)
+    if tier:
+        extra = "+%d difficulty Fame included"%r.get("difficulty_bonus",0)
+        if r.has("certificate"):
+            extra = r.certificate.to_upper()+" earned   •   "+extra
+        if r.get("contract_bonus",0):
+            extra += "   •   Contract +150"
+    if r.get("platinum",false):
+        extra = "PLATINUM   /   Gold and all 12 performers"
+    label(extra,183,202,417,25,11,GOLD)
     var next = report_target()
     var note = goal
     if P.complete(d):
@@ -343,10 +354,20 @@ func report():
     elif next!="":
         var g = P.venues(d)[next]
         note = c.STAGES[next]+"   /   "+("Ready to play" if g.ready else "%d of %d Fame"%[d.fame,g.fame])
+    if tier and i>=0:
+        if r.outcome!="win":
+            note = "Retry "+difficulty+"   /   "+D.MOVES[i]
+        elif tier==1:
+            note = c.STAGES[r.stage]+"   /   Hellfest open"
+        else:
+            note = "Platinum   /   %d of 12 performers victorious"%D.artists(d,r.stage)
     label("NEXT   /   "+note,45,245,545,28,12,ICE)
     if c.STAGES.has(r.stage) and name_id in P.BAND:
         button("Retry gig",45,294,130,31,retry,true)
-    button("Next venue" if not P.complete(d) else "Record wall",184,294,146,31,report_map)
+    var caption = "Next venue" if not P.complete(d) else "Record wall"
+    if tier:
+        caption = "Hellfest" if tier==1 and r.outcome=="win" else "Tour map"
+    button(caption,184,294,146,31,report_map)
     button("Garage",339,294,131,31,back)
     button("Board",480,294,114,31,station.bind(4))
 
@@ -360,6 +381,13 @@ func report_target():
 
 func report_map():
     wallet.garage_focus = 0
+    var k = int(d.last.get("tier",0))
+    wallet.tour_tier = 0
+    if k>0:
+        wallet.tour_tier = mini(2,k+int(d.last.outcome=="win"))
+        wallet.tour_stop = P.stops().find(d.last.stage)
+        show_page("tour")
+        return
     wallet.tour_stop = P.stops().find(report_target())
     show_page("albums" if P.complete(d) else "tour")
 
@@ -367,9 +395,10 @@ func retry():
     var r = d.last
     wallet.selected_character = "res://Textures/Player/"+P.key(r.character)+"_sprite.png"
     var gate = P.venues(d)[r.stage]
-    play(r.stage,r.get("free_play",false) or not gate.live or not gate.ready)
+    play(r.stage,r.get("free_play",false) or (not gate.ready and c.slot!="Sandbox"),int(r.get("tier",0)))
 
 func go_goal():
+    wallet.tour_tier = 0
     if P.complete(d):
         wallet.garage_focus = 0
         show_page("albums")
@@ -379,11 +408,11 @@ func go_goal():
         wallet.tour_stop = P.stops().find(P.suggest(d))
         station(0)
 
-func play(stage,free):
+func play(stage,free,tier:=0):
     if busy:
         return
     busy = true
-    if wallet.gig(stage,free)!=OK:
+    if wallet.gig(stage,free,tier)!=OK:
         busy = false
         label("Unable to load stage",168,2,216,30,12,RED)
 

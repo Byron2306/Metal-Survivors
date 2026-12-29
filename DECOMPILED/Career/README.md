@@ -47,8 +47,22 @@ Open Play → Tour van. Choose a map pin or a genre tile. The direction pad move
 | Thrash | Thrash Metal · San Francisco | Death Metal · Tampa | Black Metal · Oslo | Doom Metal · Cairo |
 | Glam | Glam Metal · Sydney | Power Metal · São Paulo | Folk Metal · Mumbai | Viking Metal · Reykjavík |
 
-Earn the listed lifetime Fame and beat the previous venue in that row. Earlier wins stay replayable. Each Underground win stamps the current performer and stage. The first Tour clear awards Bronze, a boss trophy and an album, even if a prior Free Play win already paid the shared 500 Fame genre bonus. The game retains the best kill count, credited minutes, mini-boss count and evolutions separately for each genre. Win all twelve to finish Underground. The finale remains sealed. Headliner and Hellfest are outside R3A.
+Earn the listed lifetime Fame and beat the previous venue in that row. Earlier wins stay replayable. Each Underground win stamps the current performer and stage. The first Tour clear awards Bronze, a boss trophy and an album, even if a prior Free Play win already paid the shared 500 Fame genre bonus. The game retains the best kill count, credited minutes, mini-boss count and evolutions separately for each genre. Win all twelve to finish Underground. The finale remains sealed.
 
 Existing saved Tour wins receive the collectibles automatically. Only the last retained Tour result can seed detailed bests when migrating an older profile. Remaining detailed counts start with your next recorded gig. Legacy totals and first-win payments are preserved.
 
 Tests/tour.gd uses a separate disposable profile and synthetic boss scenes to exercise the real spawner under population pressure. For hardware comparisons run the installer with --baseline or --compare and --route punk, thrash or glam. Add --evolved for the five-evolution loadout. Choose Hellrunner, keep still and pick the first level-up choice. Use three matched runs per configuration. These benchmark sessions use disposable profiles.
+
+## R3B • Headliner and Hellfest
+
+Use Q/E, controller shoulders or the three World Tour tabs. Bronze unlocks Headliner at that venue. Silver opens Hellfest there. Gold plus wins by all twelve performers at the venue across any Tour tiers earns Platinum. Free Play stays Underground and awards no Tour stamps. F6 Sandbox allows immediate testing in debug builds.
+
+| Tier | Enemy HP | Damage | Speed | Repeatable Fame | Final encounter |
+| --- | --- | --- | --- | --- | --- |
+| Underground | unchanged | unchanged | unchanged | unchanged | original |
+| Headliner | +18% | +8% | +4% | +25% | hazards intensify at 72% and 38% HP |
+| Hellfest | +38% | +16% | +8% | +50% | echoes and changes at 82%, 55% and 25% HP |
+
+Punk's final boss uses a 500 HP base on the two higher tiers. The genre hazards use one pausable node with at most five marks. Step clear during the warning. Hellfest can rotate a second strike around the first position. Neither tier increases enemy or projectile limits. One-time bonuses stay flat. Records migrate on load and track personal bests by venue and difficulty.
+
+Tests/difficulty.gd verifies progression, controls, migration, attack geometry and simulated encounters. For a recorded high-tier run add --tier hellfest or --tier headliner to --compare --route thrash (or punk or glam).

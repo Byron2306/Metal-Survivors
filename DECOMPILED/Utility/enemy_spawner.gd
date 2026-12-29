@@ -57,6 +57,19 @@ var _all_enemy_scenes: Array[PackedScene] = []
 var _detected_genre: int = -1
 
 signal changetime(time)
+var tier := 0
+var arena
+
+func bind_difficulty():
+    var wallet = get_node_or_null("/root/Global")
+    if not wallet or not player:
+        return
+    var run = wallet.career.data.run
+    tier = int(run.get("tier",0))
+    if tier in [1,2] and run.stage in wallet.career.STAGES:
+        arena = preload("res://Career/hazards.gd").new()
+        add_child(arena)
+        arena.setup(player,run.stage,tier)
 
 func _ready() -> void :
 
@@ -72,6 +85,7 @@ func _ready() -> void :
         connect("changetime", Callable(player, "change_time"))
     else:
         push_warning("Player node not found in 'player' group.")
+    bind_difficulty()
     timer.start()
 
     if DEBUG_SPAWN:
@@ -100,6 +114,8 @@ func _on_timer_timeout() -> void :
 
 
     time += 1
+    if arena:
+        arena.clock = time
     emit_signal("changetime", time)
 
     if time <= time_end and spawns.size() > 0:
@@ -110,6 +126,8 @@ func _on_timer_timeout() -> void :
                 var enemy_scene = spawn.get("enemy") as PackedScene
                 if enemy_scene and enemy_scene.resource_path in boss_resource_paths:
                     var boss = enemy_scene.instantiate()
+                    if tier>0 and enemy_scene.resource_path.ends_with("/punk18.tscn"):
+                        boss.hp = maxi(boss.hp,500)
                     apply_enemy_scaling(boss, time)
                     enemy_array.append(boss)
                     add_child(boss)
@@ -120,6 +138,8 @@ func _on_timer_timeout() -> void :
                         if DEBUG_SPAWN:
                             print("Connected boss_defeated signal for boss:", enemy_scene.resource_path)
 
+                    if arena:
+                        arena.encounter(boss,true)
                     boss_spawned = true
                     if DEBUG_SPAWN:
                         print("Boss spawned:", enemy_scene.resource_path, "at time:", time)
@@ -376,6 +396,10 @@ func apply_enemy_scaling(enemy: Node, current_time: int) -> void :
     # XP Scale: Keep the base scaling but it will be combined with the drop chance compensation in enemy.gd
     var xp_scale: float = 0.5 + (float(current_time) / 1200.0) * 0.5
 
+    if tier>0:
+        hp_scale *= 1.18 if tier==1 else 1.38
+        damage_scale *= 1.08 if tier==1 else 1.16
+        enemy.movement_speed *= 1.04 if tier==1 else 1.08
     enemy.hp           = int(float(enemy.hp) * hp_scale)
     enemy.enemy_damage = int(float(enemy.enemy_damage) * damage_scale)
     enemy.experience   = maxi(1, int(float(enemy.experience) * xp_scale))
@@ -493,6 +517,8 @@ func _spawn_miniboss(gate_time: int) -> void:
     mb.set_meta("case_gate",gate_time)
     add_child(mb)
     mb.global_position = mb_pos
+    if arena:
+        arena.encounter(mb,false)
 
     # Blood-red pulsing tint
     mb.call_deferred("_apply_miniboss_tint")

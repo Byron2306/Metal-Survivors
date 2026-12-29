@@ -27,6 +27,10 @@ func _initialize():
 
 func launch(selected:String):
     var wallet = root.get_node("Global")
+    var tier := int(OS.get_environment("METAL_BENCH_TIER"))
+    if tier > 0:
+        wallet.switch_profile("Sandbox")
+        wallet.pending_tier = tier
     wallet.selected_character = "res://Textures/Player/axel_sprite.png"
     wallet.selected_level = "res://World/"+selected+".tscn"
     if change_scene_to_file("res://World/loading_screen.tscn")!=OK:
@@ -34,6 +38,8 @@ func launch(selected:String):
 
 func setup():
     var wallet = root.get_node("Global")
+    if "career" in wallet:
+        report["difficulty"] = wallet.career.data.run.get("tier",0)
     if wallet.has_method("practice"):
         wallet.practice()
     hero.debug_god_mode = true

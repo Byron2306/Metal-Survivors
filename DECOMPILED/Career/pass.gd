@@ -85,6 +85,10 @@ func refresh():
             show_report()
     elif c.slot=="Sandbox":
         summary = "SANDBOX   /   "+("Practice only" if c.transient else "Test profile")
+    if not title and not c.data.run.is_empty() and c.data.run.get("tier",0)>0:
+        var mode = int(c.data.run.tier)
+        var i = c.Progress.stops().find(c.data.run.stage)
+        summary = ("SANDBOX   •   " if c.slot=="Sandbox" else "")+c.D.NAMES[mode]+"   /   "+c.D.MOVES[i]+("   •   Echo" if mode==2 else "")
     if not c.message.is_empty():
         summary = c.message
     details.text = summary

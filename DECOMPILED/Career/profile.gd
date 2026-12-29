@@ -1,6 +1,7 @@
 extends RefCounted
 # Career v1. Slots own their wallet, purchases and guitars as one transaction.
 const Progress = preload("res://Career/progression.gd")
+const D = preload("res://Career/difficulty.gd")
 const VERSION := 1
 const RANKS := ["Garage Nobody","Local Noise","Opening Act","Underground Sensation","Rising Star","Headliner","Metal Icon","Living Legend","Metal God","Immortal"]
 const GATES := [0,500,1500,3000,5000,8000,12000,18000,26000,40000]
@@ -71,9 +72,16 @@ func valid(d) -> bool:
                 return false
     if not d.get("records",{}) is Dictionary:
         return false
+    if not d.get("charts",{}) is Dictionary:
+        return false
     for stage in d.get("records",{}):
-        var best = d.records[stage]
-        if not STAGES.has(stage) or not best is Dictionary or not best.get("artists") is Array:
+        if not STAGES.has(stage):
+            return false
+    for slot_id in d.get("charts",{}):
+        if slot_id.left(2) not in ["0/","1/","2/"] or not STAGES.has(slot_id.substr(2)):
+            return false
+    for best in d.get("records",{}).values()+d.get("charts",{}).values():
+        if not best is Dictionary or not best.get("artists") is Array:
             return false
         for stat in ["gigs","wins","kills","minutes","evolutions","minis"]:
             if not natural(best.get(stat)):
@@ -95,6 +103,8 @@ func valid(d) -> bool:
         if not r is Dictionary:
             return false
         if not r.is_empty():
+            if not natural(r.get("tier",0)) or r.get("tier",0)>2 or not natural(r.get("difficulty_bonus",0)) or not natural(r.get("base_fame",0)):
+                return false
             for k in ["id","minutes","kills","earned","evolutions","unions","boss_bonus","first_bonus"]:
                 if not natural(r.get(k)):
                     return false
@@ -221,7 +231,7 @@ func load_slot(which:String, upgrades:Dictionary, folder:="user://", seed:Dictio
         message = "Recovered from a verified copy"
     if not data.run.is_empty():
         finish("interrupted")
-    elif not data.has("unlocks") or not data.has("records"):
+    elif not data.has("unlocks") or not data.has("records") or not data.has("charts"):
         save()
     return not locked
 
@@ -256,19 +266,20 @@ func reached(level:int):
         if level==30:
             save()
 
-func begin(stage:String,character:String,free_play:=false):
+func begin(stage:String,character:String,free_play:=false,tier:=0):
+    if tier!=0 and (free_play or not STAGES.has(stage) or not D.allowed(data,stage,tier,false)):
+        return false
     if not data.run.is_empty():
         finish("interrupted")
     Progress.evaluate(data)
     data.serial = int(data.serial)+1
-    data.run = {"free_play":free_play,"before":data.unlocks.duplicate(),"gold_start":data.gold,"id":data.serial,"stage":stage,"character":character,"minutes":0,"kills":0,"earned":0,"gates":[],"evolutions":0,"unions":0,"boss_bonus":0,"first_bonus":0,"outcome":"active"}
-    save()
+    data.run = {"tier":tier,"base_fame":0,"difficulty_bonus":0,"free_play":free_play,"before":data.unlocks.duplicate(),"gold_start":data.gold,"id":data.serial,"stage":stage,"character":character,"minutes":0,"kills":0,"earned":0,"gates":[],"evolutions":0,"unions":0,"boss_bonus":0,"first_bonus":0,"outcome":"active"}
+    return save()
 
-func award(amount:int):
+func award(amount:int,flat:=0):
     if data.run.is_empty() or amount<=0:
         return
-    data.fame = int(data.fame)+amount
-    data.run.earned = int(data.run.earned)+amount
+    data.fame = int(data.fame)+D.credit(data.run,amount,flat)
     save()
 
 func tick(seconds:int):
@@ -295,7 +306,7 @@ func miniboss(gate:int):
     if data.get("contract","")=="active":
         data.contract = "paid"
         data.run.contract_bonus = 150
-        award(225)
+        award(75,150)
     else:
         award(75)
 
@@ -319,15 +330,15 @@ func finish(outcome:String) -> bool:
         var bonus := (20-int(r.minutes))*10+300
         r.minutes = 20
         r.boss_bonus = 300
-        if STAGES.has(r.stage) and not r.get("free_play",false) and r.stage not in data.tour:
+        if STAGES.has(r.stage) and not r.get("free_play",false) and not D.won(data,r.stage,int(r.get("tier",0))):
+            r.certificate = D.MEDALS[int(r.get("tier",0))]
+        if STAGES.has(r.stage) and not r.get("free_play",false) and int(r.get("tier",0))==0 and r.stage not in data.tour:
             data.tour.append(r.stage)
             r.bronze = true
         if STAGES.has(r.stage) and r.stage not in data.clears:
             data.clears.append(r.stage)
-            bonus += 500
             r.first_bonus = 500
-        data.fame = int(data.fame)+bonus
-        r.earned += bonus
+        data.fame = int(data.fame)+D.credit(r,bonus,int(r.first_bonus))
     if not data.performers.has(r.character):
         data.performers[r.character] = blank().totals
     for row in [data.totals,data.performers[r.character]]:
@@ -340,7 +351,10 @@ func finish(outcome:String) -> bool:
     if not data.has("records"):
         Progress.evaluate(data)
     if STAGES.has(r.stage) and not r.get("free_play",false):
+        var previous_medal := D.medal(data,r.stage)
         Progress.record(data,r)
+        if previous_medal<3 and D.medal(data,r.stage)==3:
+            r.platinum = true
     r.xp = Progress.points({"minutes":r.minutes,"kills":r.kills,"minibosses":r.gates.size(),"evolutions":r.evolutions,"unions":r.unions,"wins":int(outcome=="win")})
     r.gold = int(data.gold)-int(r.get("gold_start",data.gold))
     Progress.evaluate(data)

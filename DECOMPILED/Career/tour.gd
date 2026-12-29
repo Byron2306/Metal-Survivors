@@ -1,5 +1,8 @@
 extends Control
 const P = preload("res://Career/progression.gd")
+const D = preload("res://Career/difficulty.gd")
+var mode := 0
+var tabs := []
 const MAP = preload("res://Career/world.webp")
 const COVERS = preload("res://Career/albums.webp")
 const INK := Color("0c0b13")
@@ -28,16 +31,22 @@ static func cover(i:int):
 func build(r,sleeves:bool):
     room = r
     collection = sleeves
+    mode = r.wallet.tour_tier
     gates = P.venues(r.d)
+    var counts := [0,0,0]
+    for stage in stops:
+        gates[stage].ready = D.allowed(r.d,stage,mode,gates[stage].ready)
+        for tier in 3:
+            if D.won(r.d,stage,tier):
+                counts[tier] += 1
     var total := 0
     for stage in stops:
         if stage in r.d.get("tour",[]):
             total += 1
     r.panel(0,0,640,360,INK)
-    r.label("RECORD WALL" if collection else "WORLD TOUR",12,3,154,31,18,r.GOLD)
-    r.label("UNDERGROUND   /   %d of 12 Bronze"%total,167,4,235,29,12,BRONZE)
+    r.label("RECORD WALL" if collection else "WORLD TOUR",10,3,134,31,15,r.GOLD)
     var status = "%s   /   %d Fame"%[r.c.slot,r.d.fame]
-    r.label(status,399,4,228,29,12,r.ICE,HORIZONTAL_ALIGNMENT_RIGHT)
+    r.label(status,485,4,146,29,10,r.ICE,HORIZONTAL_ALIGNMENT_RIGHT)
     if not collection:
         r.art(MAP,10,38,392,196)
     r.panel(409,38,221,278,Color("191622"),Color("65505a"))
@@ -54,17 +63,21 @@ func build(r,sleeves:bool):
         var b = r.button("" if collection else P.GENRES[i],x,y,95,89 if collection else 24,activate.bind(i),false,10)
         tiles.append(b)
         b.focus_entered.connect(select.bind(i))
-        var won:bool = stops[i] in r.d.get("tour",[])
-        b.add_theme_color_override("font_color",BRONZE if won else (COLORS[line] if gates[stops[i]].ready else Color("aaa2b6")))
+        var won:bool = D.won(r.d,stops[i],mode)
+        var medal = D.medal(r.d,stops[i])
+        var metal = D.TINT[3 if medal==3 else mode]
+        b.add_theme_color_override("font_color",metal if won else (COLORS[line] if gates[stops[i]].ready else Color("aaa2b6")))
         if collection:
             var sleeve = r.art(cover(i),x+16,y+4,63,63)
-            if won:
-                r.place(Trophy.new(),x+65,y+46,22,22)
-            if not won:
+            if medal>=0:
+                var cup = Trophy.new()
+                cup.metal = D.TINT[medal]
+                r.place(cup,x+65,y+46,22,22)
+            if medal<0:
                 sleeve.modulate = Color("484054")
-            r.label(P.GENRES[i],x+1,y+67,93,20,10,BRONZE if won else r.MUTED,HORIZONTAL_ALIGNMENT_CENTER)
+            r.label(P.GENRES[i],x+1,y+67,93,20,10,metal if won else r.MUTED,HORIZONTAL_ALIGNMENT_CENTER)
         else:
-            r.panel(x+2,y+4,3,16,BRONZE if won else (COLORS[line] if gates[stops[i]].ready else Color("584f62")))
+            r.panel(x+2,y+4,3,16,metal if won else (COLORS[line] if gates[stops[i]].ready else Color("584f62")))
     var actions = [
         r.button("Tour map" if collection else "Albums",10,322,89,30,toggle),
         r.button("Performer",104,322,99,30,r.change_band),
@@ -73,6 +86,11 @@ func build(r,sleeves:bool):
     ]
     r.label("Tour complete  •  Finale sealed" if total==12 else "Finale sealed  /  12 Bronze required",409,322,221,30,12,r.GOLD,HORIZONTAL_ALIGNMENT_CENTER)
     start = r.button("",420,272,199,33,launch,true)
+    for k in 3:
+        var tab = r.button(D.NAMES[k]+" "+str(counts[k])+"/12",139+115*k,4,112,29,switch_tier.bind(k),mode==k,10)
+        tab.add_theme_color_override("font_color",D.TINT[k])
+        tab.tooltip_text = "Q / E   •   LB / RB   •   "+D.MEDALS[k]
+        tabs.append(tab)
     for i in 12:
         var b = tiles[i]
         var col = i%4
@@ -105,37 +123,41 @@ func select(i:int):
     var id = stops[i]
     var g = gates[id]
     var d = room.d
-    var won:bool = id in d.get("tour",[])
+    var won:bool = D.won(d,id,mode)
+    var medal = D.medal(d,id)
+    var metal = D.TINT[3 if medal==3 else mode]
     var ready:bool = g.ready and not room.c.locked
     var color = COLORS[floori(i/4.0)]
-    var best = d.get("records",{}).get(id,{})
+    var best = d.get("charts",{}).get(D.key(id,mode),{})
     var art = room.art(cover(i),420,48,62,62)
     details.append(art)
     if not won:
         art.modulate = Color("bfb7c4")
     details.append(room.label(P.GENRES[i],489,48,135,21,14,color))
     details.append(room.label(P.CITIES[i],489,69,135,20,12,room.PAPER))
-    details.append(room.label("ACT %d   /   "%g.act+("BRONZE" if won else ("OPEN" if ready else "LOCKED")),489,89,135,20,10,BRONZE if won else room.MUTED))
+    details.append(room.label("ACT %d   /   "%g.act+(D.MEDALS[mode].to_upper() if won else ("OPEN" if ready else "LOCKED")),489,89,135,20,10,metal if won else room.MUTED))
     row(P.ALBUMS[i],114,23,15,room.GOLD)
     if won:
         var cup := Trophy.new()
+        cup.metal = metal
         details.append(room.place(cup,461,90,22,22))
-        row("Boss trophy earned   •   Bronze",139,19,11,BRONZE)
+        row("Highest record   /   "+D.MEDALS[medal],139,19,11,D.TINT[medal])
     else:
-        row("Beat the boss to earn this album",139,19,11,room.MUTED)
+        row("Beat the boss for "+D.MEDALS[mode],139,19,11,room.MUTED)
     var prior:String = g.previous
     var need = "Opening gig   /   No prior win"
     if not prior.is_empty():
         need = ("Won   /   " if prior in d.get("tour",[]) else "Win   /   ")+room.c.STAGES[prior]
-    row(need,161,20,12,room.ICE if prior.is_empty() or prior in d.get("tour",[]) else room.RED)
-    row("%d / %d Fame"%[d.fame,g.fame] if g.fame else "No Fame required",181,19,12,room.ICE if d.fame>=g.fame else room.RED)
-    if best.is_empty():
-        row("No recorded bests yet",207,21,11,room.MUTED)
-        row("Four mini-bosses   /   Boss 19:40",229,19,11,room.MUTED)
+    if mode:
+        need = ("Beat "+D.NAMES[mode-1]+" here") if not ready else "Ready   /   +%d%% base Fame"%D.BONUS[mode]
+        row(need,161,20,11,room.ICE if ready else room.RED)
+        row(D.MOVES[i]+("   •   Echo" if mode==2 else ""),181,19,12,color)
     else:
-        row("Best   /   %d kills   •   %d min"%[best.kills,best.minutes],204,20,11,room.PAPER)
-        row("%d minis   •   %d evolutions"%[best.minis,best.evolutions],224,19,11,room.PAPER)
-    row("%d tracked wins   /   %d performers"%[best.get("wins",0),best.get("artists",[]).size()],244,18,10,room.MUTED)
+        row(need,161,20,12,room.ICE if prior.is_empty() or prior in d.get("tour",[]) else room.RED)
+        row("%d / %d Fame"%[d.fame,g.fame] if g.fame else "No Fame required",181,19,12,room.ICE if d.fame>=g.fame else room.RED)
+    row("Best   /   %d kills   •   %d min"%[best.kills,best.minutes] if best else "No recorded bests yet",204,20,11,room.PAPER)
+    row("%d wins   •   %d minis   •   %d evos"%[best.wins,best.minis,best.evolutions] if best else "Four mini-bosses   /   Boss 19:40",224,19,10,room.MUTED)
+    row("Platinum   /   Gold + %d of 12 artists"%D.artists(d,id),244,18,10,D.TINT[3] if medal==3 else room.MUTED)
     start.disabled = not ready
     start.text = ("Replay" if won else "Play")+"   /   "+P.key(room.wallet.selected_character).capitalize() if ready else ("Save unavailable" if room.c.locked else "Venue locked")
     start.focus_neighbor_left = tiles[i].get_path()
@@ -149,7 +171,23 @@ func activate(i:int):
 
 func launch():
     if not start.disabled:
-        room.play(stops[picked],false)
+        room.play(stops[picked],false,mode)
+
+func switch_tier(k:int):
+    room.wallet.tour_tier = posmod(k,3)
+    room.show_page(room.page)
+
+func _input(event):
+    var dir := 0
+    if event is InputEventKey and event.pressed and not event.echo:
+        if event.keycode==KEY_Q: dir = -1
+        if event.keycode==KEY_E: dir = 1
+    if event is InputEventJoypadButton and event.pressed:
+        if event.button_index==JOY_BUTTON_LEFT_SHOULDER: dir = -1
+        if event.button_index==JOY_BUTTON_RIGHT_SHOULDER: dir = 1
+    if dir:
+        get_viewport().set_input_as_handled()
+        switch_tier(mode+dir)
 
 func toggle():
     room.show_page("tour" if collection else "albums")
@@ -208,9 +246,9 @@ func _draw():
     for i in 12:
         var pos := point(i)
         var tint:Color = COLORS[floori(i/4.0)]
-        var won:bool = stops[i] in room.d.get("tour",[])
+        var won:bool = D.won(room.d,stops[i],mode)
         if won:
-            tint = BRONZE
+            tint = D.TINT[mode]
         if i==picked:
             draw_arc(pos,10.5+sin(pulse),0,TAU,32,Color.WHITE,1.5,true)
         draw_circle(pos,8,INK,true,-1,true)
@@ -218,8 +256,8 @@ func _draw():
         draw_string(ThemeDB.fallback_font,pos+Vector2(-6,3.5),str(i%4+1),HORIZONTAL_ALIGNMENT_CENTER,12,9,INK if gates[stops[i]].ready else tint)
 
 class Trophy extends Control:
+    var metal:Color = Color("f1a564")
     func _draw():
-        var metal := Color("f1a564")
         draw_circle(Vector2(11,11),11,Color("241417"),true,-1,true)
         draw_arc(Vector2(6,8),3,PI/2,PI*1.5,12,metal,1.5,true)
         draw_arc(Vector2(16,8),3,-PI/2,PI/2,12,metal,1.5,true)

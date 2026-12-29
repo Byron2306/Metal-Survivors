@@ -1,4 +1,5 @@
 extends RefCounted
+const D = preload("res://Career/difficulty.gd")
 
 const BAND := ["axel","lucias","brutus","aiden","doug","jesse","malcolm","xavier","stryker","kyle","laurelei","artie"]
 const XP := [0,250,750,1500,2500,4000,6000,8500,11500,15000]
@@ -58,6 +59,7 @@ static func evaluate(d:Dictionary):
         # Older builds retained only the most recent individual performance.
         if not d.last.is_empty() and d.last.stage in stops() and not d.last.get("free_play",false):
             record(d,d.last)
+    D.migrate(d)
     if not d.has("unlocks"):
         d.unlocks = []
     var ids := ["axel","lucias","brutus","aiden"]
@@ -76,6 +78,14 @@ static func evaluate(d:Dictionary):
             ids.append("bronze."+stage)
             ids.append("album."+stage)
             ids.append("trophy."+stage)
+            ids.append("headliner."+stage)
+            if D.won(d,stage,1):
+                ids.append("silver."+stage)
+                ids.append("hellfest."+stage)
+            if D.won(d,stage,2):
+                ids.append("gold."+stage)
+                if D.artists(d,stage)==12:
+                    ids.append("platinum."+stage)
     if complete(d):
         ids.append("tour.complete")
     for id in d.performers:
@@ -138,7 +148,12 @@ static func suggest(d:Dictionary) -> String:
     return fallback if fallback!="" else "level3"
 
 static func record(d:Dictionary,r:Dictionary):
-    var b = d.records.get(r.stage,{"gigs":0,"wins":0,"kills":0,"minutes":0,"evolutions":0,"minis":0,"artists":[]})
+    D.migrate(d)
+    update_best(d.records,r.stage,r)
+    update_best(d.charts,D.key(r.stage,int(r.get("tier",0))),r)
+
+static func update_best(table:Dictionary,slot:String,r:Dictionary):
+    var b = table.get(slot,{"gigs":0,"wins":0,"kills":0,"minutes":0,"evolutions":0,"minis":0,"artists":[]})
     b.gigs += 1
     b.kills = maxi(b.kills,r.kills)
     b.minutes = maxi(b.minutes,r.minutes)
@@ -149,4 +164,4 @@ static func record(d:Dictionary,r:Dictionary):
         var id := key(r.character)
         if id in BAND and id not in b.artists:
             b.artists.append(id)
-    d.records[r.stage] = b
+    table[slot] = b

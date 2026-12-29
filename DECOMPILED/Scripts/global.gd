@@ -232,6 +232,8 @@ func switch_profile(which:String):
     fresh.load_slot(which,META_UPGRADES,"user://",seed)
     career = fresh
     tour_stop = -1
+    tour_tier = 0
+    pending_tier = 0
     garage_page = ""
     garage_focus = 0
     garage_results = false
@@ -363,6 +365,8 @@ func _first_existing_path(paths: Array) -> String:
 
 const GARAGE := "res://Career/garage.tscn"
 var tour_stop := -1
+var tour_tier := 0
+var pending_tier := 0
 var garage_focus := 0
 var garage_page := ""
 var free_play := false
@@ -370,21 +374,27 @@ var garage_results := false
 var garage_music:AudioStream
 var garage_position := 0.0
 
-func gig(stage:String,free:bool) -> int:
+func gig(stage:String,free:bool,tier:=0) -> int:
     if not career.STAGES.has(stage):
         return ERR_INVALID_PARAMETER
     var gate = career.Progress.venues(career.data)[stage]
-    if not free and (career.locked or not gate.live or not gate.ready):
+    if free and tier!=0:
+        return ERR_UNAUTHORIZED
+    if not free and (career.locked or not gate.live or not career.D.allowed(career.data,stage,tier,gate.ready)):
         return ERR_UNAUTHORIZED
     var path := "res://World/"+stage+".tscn"
     if not ResourceLoader.exists(path):
         return ERR_FILE_NOT_FOUND
+    pending_tier = tier
     free_play = free
     selected_level = path
     garage_page = ""
     garage_focus = 0
     get_tree().paused = false
-    return get_tree().change_scene_to_file("res://World/loading_screen.tscn")
+    var err := get_tree().change_scene_to_file("res://World/loading_screen.tscn")
+    if err!=OK:
+        pending_tier = 0
+    return err
 
 func return_home(results:=false):
     get_tree().paused = false

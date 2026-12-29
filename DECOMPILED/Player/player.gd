@@ -369,7 +369,11 @@ func _ready() -> void :
         var actual := get_tree().current_scene.scene_file_path.get_file().get_basename()
         if Global.career.STAGES.has(actual):
             route = actual
-    Global.career.begin(route,str(Global.selected_character).get_file(),Global.free_play)
+    var difficulty := 0 if Global.free_play else Global.pending_tier
+    Global.pending_tier = 0
+    if not Global.career.begin(route,str(Global.selected_character).get_file(),Global.free_play,difficulty) and Global.career.data.run.is_empty():
+        Global.return_home.call_deferred()
+        return
     add_child(preload("res://Career/pass.gd").new())
     _mount_run_editor()
     ascensions.name = "Ascensions"
