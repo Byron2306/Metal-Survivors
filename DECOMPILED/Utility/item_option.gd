@@ -31,6 +31,12 @@ func _populate():
         return
 
     var meta: Dictionary = UpgradeDb.UPGRADES[item]
+    if meta.get("type")=="weapon":
+        for row in preload("res://Ascension/catalog.gd").ROWS:
+            if item.left(-1)==row[0]:
+                var passive = UpgradeDb.UPGRADES[row[1]]
+                tooltip_text = "%s + %s (both max) → %s" % [meta.displayname, passive.displayname, row[2]]
+                break
     if lblName:
         lblName.text = str(meta.get("displayname", ""))
     if lblDescription:

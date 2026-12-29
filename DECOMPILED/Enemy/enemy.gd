@@ -151,6 +151,8 @@ func kill_by_facemelt(drop_xp: bool) -> void:
     _on_hurt_box_hurt(maxi(1, ceili(hp)), Vector2.ZERO, 0.0, "Facemelt")
 
 func death() -> void :
+    if is_queued_for_deletion():
+        return
     emit_signal("remove_from_array", self)
 
     # Track enemy kill stat (prefer static class call, fallback to instance)
@@ -240,6 +242,8 @@ func _on_hurt_box_hurt(damage: int, angle: Vector2, knockback_amount: float, wea
         _flash_tint(Color(1, 0.25, 0.25, 1.0), 0.15)
 
 func _apply_status_effect(effect_name: String, duration: float, params: Dictionary) -> void :
+    if effect_name == "charm" and (has_meta("case_gate") or scene_file_path in boss_resource_paths):
+        return
 
 
     if not _status_effects.has(effect_name):

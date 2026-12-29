@@ -5,7 +5,7 @@ const SKULL = preload("res://Textures/Metal/scream.png")
 @export var overlay_duration_sec := 0.82
 var _active := false
 
-func trigger(player: Node, level: int) -> void:
+func trigger(player: Node, level: int, visual_only := false) -> void:
     if _active:
         return
     if not is_instance_valid(player) or not player.is_inside_tree():
@@ -21,7 +21,8 @@ func trigger(player: Node, level: int) -> void:
     var tween := create_tween()
     tween.tween_method(func(t: float): mat.set_shader_parameter("phase", t), 0.0, 1.0, overlay_duration_sec)
     tween.tween_callback(queue_free)
-    _apply_wipe(player, rank)
+    if not visual_only:
+        _apply_wipe(player, rank)
 
 func _apply_wipe(player: Node, level: int) -> void:
     var tree := get_tree()
@@ -71,6 +72,8 @@ func _apply_wipe(player: Node, level: int) -> void:
 func _is_boss(enemy: Node) -> bool:
     if enemy == null:
         return false
+    if enemy.has_meta("case_gate"):
+        return true
     if not ("boss_resource_paths" in enemy):
         return false
     var paths: Variant = enemy.get("boss_resource_paths")

@@ -24,7 +24,7 @@ const BASE_MAX_ENEMIES: int = 35
 const PEAK_MAX_ENEMIES: int = 80
 
 # Mini-boss gates — seconds at which a tier 14-17 mini-boss is inserted
-const MINIBOSS_TIMES: Array = [300, 600, 900]  # 5 min, 10 min, 15 min
+const MINIBOSS_TIMES: Array = [300, 600, 900, 1080]
 
 var time = 0
 var time_end = 1200
@@ -130,6 +130,12 @@ func _on_timer_timeout() -> void :
 
 
 
+        # Resolve gates before special waves can return early.
+        for gate in MINIBOSS_TIMES:
+            if time == gate and not _miniboss_spawned.has(gate) and not boss_spawned:
+                _spawn_miniboss(gate)
+                _miniboss_spawned[gate] = true
+
         var event_chance_mult: float = 3.0 if AGGRESSIVE_SPECIAL_EVENTS else 1.0
         if _should_trigger_special_event(event_chance_mult):
             _spawn_special_event()
@@ -141,12 +147,6 @@ func _on_timer_timeout() -> void :
 
         if EARLY_ENEMY_UNLOCK and time % 3 == 0:
             _spawn_from_dynamic_pool()
-
-        # ── Mini-boss at 5 / 10 / 15 minute marks ────────────────────────────
-        for gate in MINIBOSS_TIMES:
-            if time == gate and not _miniboss_spawned.has(gate) and not boss_spawned:
-                _spawn_miniboss(gate)
-                _miniboss_spawned[gate] = true
 
         # ── Minimum-enemy floor: refill when screen feels empty ───────────────
         var current_min: int = BASE_MIN_ENEMIES + clampi(int(float(time) / 120.0), 0, 6)
@@ -477,6 +477,7 @@ func _spawn_miniboss(gate_time: int) -> void:
         mb.get_node("Sprite2D").scale *= 2.5
 
     enemy_array.append(mb)
+    mb.set_meta("case_gate",gate_time)
     add_child(mb)
     mb.global_position = mb_pos
 
@@ -490,30 +491,8 @@ func _spawn_miniboss(gate_time: int) -> void:
     # use top_level = true and follow the mini-boss world position correctly.
     call_deferred("_attach_miniboss_widget", widget, mb, gate_index)
 
-    # ── Guaranteed loot drop on death ─────────────────────────────────────────
-    # When the mini-boss dies (tree_exiting fires), drop a special pickup at
-    # its last position. We capture the position via a lambda closure.
-    var SpecialPickupScene: PackedScene = preload("res://Objects/special_pickup.tscn")
-    var spawner_ref: Node = self   # capture for lambda
-    mb.tree_exiting.connect(func():
-        var drop_pos: Vector2 = mb.global_position
-        # Always drop a special pickup: 50% freeze, 35% wipe, 15% luck
-        var sp1 = SpecialPickupScene.instantiate()
-        var roll: float = randf()
-        if roll < 0.50:
-            sp1.pickup_kind = 0   # FREEZE
-        elif roll < 0.85:
-            sp1.pickup_kind = 1   # FACEMELT / Wipe
-        else:
-            sp1.pickup_kind = 2   # LUCK
-        sp1.global_position = drop_pos
-        spawner_ref.get_parent().call_deferred("add_child", sp1)
-        # Also always drop a second wipe/freeze (mini-boss is a big deal)
-        var sp2 = SpecialPickupScene.instantiate()
-        sp2.pickup_kind = 1 if randf() > 0.5 else 0
-        sp2.global_position = drop_pos + Vector2(randf_range(-20, 20), -16)
-        spawner_ref.get_parent().call_deferred("add_child", sp2)
-    )
+    # Real kills only. Scene teardown and despawns award nothing.
+    mb.remove_from_array.connect(_drop_case, CONNECT_ONE_SHOT)
 
     # Spawn a small escort to keep pressure on while the mini-boss is alive
     var escort_count: int = 4
@@ -527,6 +506,11 @@ func _spawn_miniboss(gate_time: int) -> void:
         add_child(escort)
         escort.global_position = e_pos
 
+func _drop_case(dead: Node2D) -> void:
+    if not is_instance_valid(player) or not dead.has_meta("case_gate"):
+        return
+    player.cases.call_deferred("drop",dead.global_position)
+
 func _attach_miniboss_widget(widget: Node, mb: Node, gate_index: int) -> void:
     if not is_instance_valid(mb) or not is_instance_valid(widget):
         return
@@ -536,10 +520,10 @@ func _attach_miniboss_widget(widget: Node, mb: Node, gate_index: int) -> void:
         level_root = get_tree().get_root()
     level_root.add_child(widget)
     # Give it a name that reflects which gate this is
-    var gate_names: Array = ["MINI-BOSS", "ELITE", "CHAMPION"]
+    var gate_names: Array = ["MINI-BOSS", "ELITE", "CHAMPION", "HEADLINER"]
     if widget.has_node("Name"):
         var lbl: Label = widget.get_node("Name")
-        lbl.text = gate_names[clampi(gate_index, 0, 2)]
+        lbl.text = gate_names[clampi(gate_index, 0, 3)]
     # Attach tracking
     if widget.has_method("attach_to_boss"):
         widget.call("attach_to_boss", mb)

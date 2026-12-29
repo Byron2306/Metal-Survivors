@@ -186,7 +186,6 @@ var metalSpike_baseammo = 0
 var metalSpike_attackspeed = 2.0
 var metalSpike_level = 0
 var metalSpike_instances = []
-var metalSpike_orbiter = metalSpike.instantiate()
 var orbit_radius: float = 50
 
 
@@ -356,7 +355,39 @@ func _advance_walk_frame() -> void :
         return
     sprite.frame = (sprite.frame + 1) % span
 
+var ascensions = preload("res://Ascension/combat.gd").new()
+var cases = preload("res://Ascension/cases.gd").new()
+
+func retire_weapon(base: String) -> void:
+    var key: String = preload("res://Ascension/catalog.gd").KEYS.get(base,base)
+    _stop_weapon_timer(key)
+    set(key+"_level",0)
+    match base:
+        "facemelt":
+            FacemeltTimer.stop()
+            FacemeltAttackTimer.stop()
+            facemelt_ammo = 0
+        "pentagram":
+            if is_instance_valid(pentagram_instance):
+                pentagram_instance.queue_free()
+                pentagram_instance = null
+        "javelin":
+            for horn in javelinBase.get_children():
+                horn.queue_free()
+        "metalSpike":
+            for spike in metalSpike_instances:
+                if is_instance_valid(spike):
+                    spike.queue_free()
+            metalSpike_instances.clear()
+        "ampwave":
+            AmpWaveAttackTimer.stop()
+
 func _ready() -> void :
+    ascensions.name = "Ascensions"
+    add_child(ascensions)
+    add_child(cases)
+    if FacemeltTimer:
+        FacemeltTimer.process_mode = Node.PROCESS_MODE_PAUSABLE
     var shape: = grab_collision.shape as CircleShape2D
     if shape:
         base_grab_radius = shape.radius
@@ -870,11 +901,20 @@ func _play_voice(cue: String) -> void :
     voice_player.play()
 
 func _input(event):
+    if cases.opened:
+        return
     # Handle pause toggle for both keyboard and controller buttons mapped to ui_cancel
     if event.is_action_pressed("ui_cancel"):
         _toggle_pause_menu()
 
     if event is InputEventKey and event.pressed and not event.echo:
+        if OS.is_debug_build() and event.keycode == KEY_O and not get_tree().paused:
+            if event.shift_pressed:
+                debug_add_full_upgrade("facemelt","weapon")
+                debug_add_full_upgrade("pentagram","weapon")
+                debug_add_full_upgrade("blood_oath","upgrade")
+            cases.drop(global_position)
+            return
         # Debug spawn: press P to create a test special pickup at player position
         if event.keycode == KEY_P:
             _spawn_test_pickup()
@@ -1510,6 +1550,8 @@ func _stop_weapon_timer(weapon_key: String) -> void :
                 galdr_node = null
 
 func _restart_weapon_timer(weapon_key: String) -> void :
+    if ascensions.spent.has(weapon_key):
+        return
 
     match weapon_key:
         "icespear":
@@ -1960,6 +2002,10 @@ func levelup():
     var optionsmax = 3
     while options < optionsmax:
         var choice_item = get_random_item()
+        if choice_item == null:
+            if options > 0:
+                break
+            choice_item = "food"
         var option_choice = itemOptions.instantiate()
         upgradeOptions.add_child(option_choice)
 
@@ -2003,6 +2049,8 @@ func _focus_first_upgrade_card() -> void:
 
 
 func upgrade_character(upgrade):
+    if ascensions.spent.has(_base_name(upgrade)):
+        return
     var old_mosh_level = mosh_level
     var old_pentagram_level = pentagram_level
     var old_iceSpikes_level = iceSpikes_level
@@ -2568,7 +2616,8 @@ func upgrade_character(upgrade):
     for i in option_children:
         i.queue_free()
     upgrade_options.clear()
-    collected_upgrades.append(upgrade)
+    if upgrade != "food":
+        collected_upgrades.append(upgrade)
     levelPanel.visible = false
     levelPanel.offset_left = 800.0
     levelPanel.offset_top = 50.0
@@ -2645,7 +2694,7 @@ func get_random_item():
             elif t == "upgrade":
                 owned_upgrade_bases[base] = true
 
-    var weapon_count = owned_weapon_bases.keys().size()
+    var weapon_count = owned_weapon_bases.keys().size() - ascensions.union_count()
     var upgrade_count = owned_upgrade_bases.keys().size()
 
     for i in UpgradeDb.UPGRADES:
@@ -2701,7 +2750,7 @@ func debug_add_full_upgrade(base: String, kind: String) -> void :
                 owned_weapon_bases[b] = true
             elif typ == "upgrade":
                 owned_upgrade_bases[b] = true
-    if kind == "weapon" and not owned_weapon_bases.has(base) and owned_weapon_bases.keys().size() >= 6:
+    if kind == "weapon" and not owned_weapon_bases.has(base) and owned_weapon_bases.keys().size() - ascensions.union_count() >= 6:
         return
     if kind == "upgrade" and not owned_upgrade_bases.has(base) and owned_upgrade_bases.keys().size() >= 6:
         return
