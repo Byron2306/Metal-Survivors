@@ -102,7 +102,7 @@ const UPGRADES = {
     "bomb_banger1": {
         "icon": "res://Textures/Metal/Base/bomb_banger.png",
         "displayname": "Bomb Banger", 
-        "details": "Drops a bomb that detonates on contact and ticks damage.", 
+        "details": "Summon a headbanger who explodes on enemy contact, dealing repeated damage.", 
         "level": "Level: 1", 
         "prerequisite": [], 
         "type": "weapon"
@@ -110,7 +110,7 @@ const UPGRADES = {
     "bomb_banger2": {
         "icon": "res://Textures/Metal/Base/bomb_banger.png",
         "displayname": "Bomb Banger", 
-        "details": "Improves Bomb Banger (cooldown).", 
+        "details": "Your headbanger returns faster and hits harder.", 
         "level": "Level: 2", 
         "prerequisite": ["bomb_banger1"], 
         "type": "weapon"
@@ -118,7 +118,7 @@ const UPGRADES = {
     "bomb_banger3": {
         "icon": "res://Textures/Metal/Base/bomb_banger.png",
         "displayname": "Bomb Banger", 
-        "details": "Improves Bomb Banger (more bombs).", 
+        "details": "A wider blast and a shorter wait between headbangers.", 
         "level": "Level: 3", 
         "prerequisite": ["bomb_banger2"], 
         "type": "weapon"
@@ -126,7 +126,7 @@ const UPGRADES = {
     "bomb_banger4": {
         "icon": "res://Textures/Metal/Base/bomb_banger.png",
         "displayname": "Ultimate Bomb Banger", 
-        "details": "Max Bomb Banger (more bombs + faster cooldown).", 
+        "details": "Maximum blast radius. A fresh headbanger every 1.6s before bonuses.", 
         "level": "Level: 4", 
         "prerequisite": ["bomb_banger3"], 
         "type": "weapon"

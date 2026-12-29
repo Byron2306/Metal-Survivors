@@ -28,7 +28,6 @@ var glow_base_scale: Vector2 = Vector2(0, 0)
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 func _ready() -> void :
-    preload("res://Utility/base_fx.gd").attach(self, "razor_pick")
 
     set_physics_process(true)
     _base_speed = speed

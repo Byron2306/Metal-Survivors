@@ -4,7 +4,7 @@ extends Node2D
 const STYLES = {
     # sprite, texture, local width, accent
     "ice_spear": ["Sprite2D", "icespear", 24, "65deff"],
-    "bomb_banger": ["AnimatedSprite2D", "bomb_banger", 28, "ff9829"],
+    "bomb_banger": ["AnimatedSprite2D", "", 0, "ff9829"],
     "bone_smash": ["BoneSprite", "bone_smash", 51, "ffe4b8"],
     "javelin": ["Sprite2D", "javelin", 34, "fa3146"],
     "tornado": ["Sprite2D", "tornado", 36, "ff7320"],
@@ -14,7 +14,6 @@ const STYLES = {
     "ice_spikes": ["Sprite2D", "iceSpikes", 0, "61eaff"],
     "beer": ["Sprite2D", "beer", 36, "bcff39"],
     "galdr_zone": ["Sprite2D", "galdr", 0, "87fbc8"],
-    "razor_pick": ["Sprite2D", "razorpick", 19, "ff3448"],
     "rune_axe": ["Sprite2D", "runeaxe", 36, "ffc043"],
     "treble": ["Sprite2D", "treble", 19, "ffdb42"],
     "bass": ["Sprite2D", "bass", 19, "488bff"],
@@ -36,7 +35,15 @@ var circle: CollisionShape2D
 
 static func attach(host: Node2D, kind: String) -> void:
     var style: Array = STYLES[kind]
-    var original := host.get_node_or_null(style[0]) as Node2D
+    var sprite_name: String = style[0]
+    var art: String = style[1]
+    if kind == "corpse_rain":
+        var part: String = host.get("sprite_type")
+        if part not in ["head", "arm", "foot", "torso", "hand"]:
+            part = "head"
+        sprite_name = part.capitalize() + "Sprite"
+        art = "corpse_rain" if part == "head" else "corpse_" + part
+    var original := host.get_node_or_null(sprite_name) as Node2D
     if not original:
         return
     var fx := new()
@@ -44,15 +51,18 @@ static func attach(host: Node2D, kind: String) -> void:
     fx.source = original
     fx.width = style[2]
     fx.accent = Color(style[3])
-    fx.icon = load("res://Textures/Metal/Base/" + style[1] + ".png")
-    if not fx.icon:
-        fx.free()
-        return
+    if not art.is_empty():
+        fx.icon = load("res://Textures/Metal/Base/" + art + ".png")
+        if not fx.icon:
+            fx.free()
+            return
     fx.circle = host.get_node_or_null("CollisionShape2D")
     fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     fx.z_index = original.z_index
     host.add_child(fx)
-    original.self_modulate.a = 0.0
+    # Bomb Banger uses the scene's animated metalhead and explosion throughout.
+    if fx.icon:
+        original.self_modulate.a = 0.0
 
 func _process(delta: float) -> void:
     clock += delta
@@ -64,6 +74,10 @@ func _process(delta: float) -> void:
         source.self_modulate.a = 1.0
         if impact < 0:
             impact = clock
+    if key == "bomb_banger" and impact < 0:
+        return
+    if key == "corpse_rain" and circle and circle.shape is CircleShape2D:
+        width = 2.8 * circle.shape.radius
     if width > 0 and impact < 0:
         history.append(source.global_position)
         if history.size() > 6:
@@ -91,6 +105,8 @@ func _draw() -> void:
                 var d := Vector2.from_angle(i * TAU / 12.0)
                 draw_line(p + d * reach * t, p + d * reach * (0.35 + 0.7*t), Color(accent, 1.0-t), 2.0)
         return
+    if not icon:
+        return
     if width == 0:
         if circle and circle.shape is CircleShape2D:
             field(circle.position, circle.shape.radius)
@@ -117,8 +133,6 @@ func _draw() -> void:
                 draw_set_transform(p, 0, Vector2(-1,1))
                 draw_texture_rect(icon, Rect2(-18,-18,36,36), false)
                 return
-        "bomb_banger":
-            draw_arc(p, 15 + pulse*2, 0, TAU, 22, Color(accent, 0.55), 1.5)
         "amp_wave", "rebellion", "treble", "bass":
             var radius := width * (0.55 + fmod(clock * 1.8, 1.0))
             for side in [0.0, PI]:
