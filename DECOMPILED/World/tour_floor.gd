@@ -35,6 +35,7 @@ static func mount(stage):
     stage.add_child(floor_sprite)
     if stage.has_node("Player"):
         preload("res://World/black_pit.gd").mount(stage,floor_sprite)
+        preload("res://World/living.gd").install(stage,floor_sprite)
 
 static func blend(image:Image,band:int):
     # Pair opposite strips. A separable second pass makes all four corners agree.
