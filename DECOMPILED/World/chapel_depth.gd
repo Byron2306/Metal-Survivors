@@ -85,6 +85,9 @@ var mat
 var enabled=true
 var shadow
 var shadow_color
+var notice:CanvasLayer
+var notice_label:Label
+var notice_timer:Timer
 
 static func bake(rows=ROOFS):
     var im=Image.create(768,512,false,Image.FORMAT_R8)
@@ -156,7 +159,25 @@ func _ready():
     shadow=sprite.get_node_or_null("FootShadow")
     if shadow: shadow_color=shadow.modulate
     _process(0)
+    sync_outfit.call_deferred()
     setup_us=Time.get_ticks_usec()-started
+
+# Player._finish_pause_menu_setup calls Performer.setup and Crew.dress
+# after the stage has mounted. Both the new shadow and outfit belong to it.
+func sync_outfit():
+    if not is_instance_valid(sprite) or not mat: return
+    if not is_instance_valid(shadow):
+        shadow=sprite.get_node_or_null("FootShadow")
+        if shadow: shadow_color=shadow.modulate
+    var outfit=sprite.material
+    if outfit==mat: return
+    if outfit and (not outfit is ShaderMaterial or not outfit.shader or outfit.shader.code!=Crew.SHADER):
+        return
+    if previous!=outfit:
+        previous=outfit
+        mat.set_shader_parameter("look",outfit.get_shader_parameter("look") if outfit else 0.0)
+        mat.set_shader_parameter("ink",outfit.get_shader_parameter("ink") if outfit else Color.WHITE)
+    if applied: sprite.material=mat
 
 func _process(_delta):
     if not is_instance_valid(hero) or not is_instance_valid(sprite) or not is_instance_valid(floor_node):
@@ -164,6 +185,7 @@ func _process(_delta):
         return
     if applied!=(enabled and floor_node.visible): apply_mode(enabled and floor_node.visible)
     if not applied: return
+    if sprite.material!=mat: sync_outfit()
     var anchor=(hero.position.y-floor_node.origin.y)/floor_node.period.y
     mat.set_shader_parameter("anchor_y",anchor)
     if is_instance_valid(shadow):
@@ -188,7 +210,7 @@ func apply_mode(value:bool):
     applied=value
     mat.set_shader_parameter("live",value)
     if is_instance_valid(sprite):
-        if value and sprite.material==previous: sprite.material=mat
+        if value: sync_outfit()
         elif not value and sprite.material==mat: sprite.material=previous
     if is_instance_valid(shadow) and not value: shadow.modulate=shadow_color
     for actor in get_tree().get_nodes_in_group("enemy"):
@@ -198,10 +220,37 @@ func apply_mode(value:bool):
         if value: attach(weakref(target))
         elif target.material==crowd: target.material=null
 
+func show_state():
+    if not notice:
+        notice=CanvasLayer.new()
+        notice.layer=102
+        add_child(notice)
+        notice_label=Label.new()
+        notice_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
+        notice_label.add_theme_font_size_override("font_size",13)
+        notice_label.add_theme_constant_override("outline_size",5)
+        notice_label.add_theme_color_override("font_outline_color",Color("100d18"))
+        notice_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+        notice.add_child(notice_label)
+        notice_timer=Timer.new()
+        notice_timer.one_shot=true
+        notice_timer.timeout.connect(notice.hide)
+        add_child(notice_timer)
+    var state="OFF"
+    if enabled:
+        state="ON" if applied and sprite.material==mat else "INACTIVE"
+    notice_label.text="F4    /    OCCLUSION   "+state
+    notice_label.position=Vector2(0,49)
+    notice_label.size=Vector2(get_viewport().get_visible_rect().size.x,24)
+    notice_label.modulate=Color("72f4eb") if state=="ON" else Color("ffba64")
+    notice.show()
+    notice_timer.start(1.6)
+
 func _unhandled_key_input(e):
     if mat and e.pressed and not e.echo and e.keycode==KEY_F4 and not e.alt_pressed:
         enabled=not enabled
         apply_mode(enabled and floor_node.visible)
+        show_state()
         get_viewport().set_input_as_handled()
 
 func _exit_tree():
