@@ -296,6 +296,8 @@ const PauseMenuScene: = preload("res://Player/GUI/pause_menu.tscn")
 var pause_menu: Control = null
 const DebugMenuScene: = preload("res://Player/GUI/debug_menu.tscn")
 var debug_menu: Control = null
+var editor_layer: CanvasLayer
+var editor_button: Button
 var run_editor = preload("res://Player/GUI/run_editor.gd").new()
 var debug_god_mode: bool = false
 
@@ -384,6 +386,7 @@ func retire_weapon(base: String) -> void:
             AmpWaveAttackTimer.stop()
 
 func _ready() -> void :
+    _mount_run_editor()
     ascensions.name = "Ascensions"
     add_child(ascensions)
     add_child(cases)
@@ -904,11 +907,6 @@ func _play_voice(cue: String) -> void :
 func _input(event):
     if debug_menu and debug_menu.visible:
         return
-    if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
-        if not get_tree().paused and not cases.opened and hp > 0:
-            get_viewport().set_input_as_handled()
-            _show_debug_menu()
-        return
     if cases.opened:
         return
     # Handle pause toggle for both keyboard and controller buttons mapped to ui_cancel
@@ -1283,17 +1281,24 @@ func _update_debug_seq_timer(delta: float) -> void :
             _debug_seq_index = 0
             _debug_seq_timer = 0.0
 
-func _show_debug_menu() -> void :
-    if not OS.is_debug_build() or get_tree().paused or gui_node == null:
+func _mount_run_editor() -> void:
+    if not OS.is_debug_build() or is_instance_valid(editor_layer):
         return
-    if debug_menu == null:
+    editor_layer = preload("res://Player/GUI/editor_launcher.gd").new()
+    editor_layer.name = "RunEditorLayer"
+    add_child(editor_layer)
+    editor_button = editor_layer.get_node("OpenEditor")
+
+func _show_debug_menu() -> void:
+    if not OS.is_debug_build() or get_tree().paused or cases.opened or hp <= 0:
+        return
+    _mount_run_editor()
+    if not is_instance_valid(debug_menu):
         debug_menu = DebugMenuScene.instantiate()
-        gui_node.add_child(debug_menu)
-        debug_menu.call("set_player", self)
-    elif debug_menu.has_method("set_player"):
-        debug_menu.call("set_player", self)
+        editor_layer.add_child(debug_menu)
+        debug_menu.set_player(self)
     get_tree().paused = true
-    debug_menu.call("open")
+    debug_menu.open()
 
 func _process(_delta: float) -> void:
     pass  # debug stats label disabled for production

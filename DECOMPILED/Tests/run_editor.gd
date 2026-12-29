@@ -14,6 +14,8 @@ func _initialize():
     run.call_deferred()
 
 func run():
+    root.content_scale_size = Vector2i(640,360)
+    root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
     var hero = CharacterBody2D.new()
     root.add_child(hero)
     hero.set_script(load("res://Player/player.gd"))
@@ -50,7 +52,36 @@ func run():
     var key = InputEventKey.new()
     key.keycode = KEY_F3
     key.pressed = true
-    hero._input(key)
+    hero._mount_run_editor()
+    await process_frame
+    await process_frame
+    var point = hero.editor_button.get_global_rect().get_center()
+    assert(root.get_visible_rect().has_point(point))
+    root.push_input(key)
+    assert(paused and hero.debug_menu.visible)
+    key.echo = true
+    root.push_input(key)
+    assert(paused)
+    key.echo = false
+    key.keycode = KEY_I
+    root.push_input(key)
+    assert(not paused)
+    key.keycode = KEY_NONE
+    key.physical_keycode = KEY_F3
+    root.push_input(key)
+    assert(paused)
+    key.physical_keycode = KEY_NONE
+    key.keycode = KEY_ESCAPE
+    root.push_input(key)
+    assert(not paused)
+    await process_frame
+    for down in [true,false]:
+        var click = InputEventMouseButton.new()
+        click.position = point
+        click.button_index = MOUSE_BUTTON_LEFT
+        click.pressed = down
+        root.push_input(click,true)
+    key.keycode = KEY_F3
     var ui = hero.debug_menu
     assert(paused and ui.visible)
     await process_frame
@@ -99,7 +130,8 @@ func run():
     sp.time = 1180
     ui.jump()
     assert(sp.time==1180)
-    ui._input(key)
+    root.push_input(key)
     assert(not paused and not ui.visible)
+    print("EDITOR_INPUT_PASS F3 I physical Escape click")
     print("RUN_EDITOR_PASS 31 items, slot limits, god mode, clock, pause")
     quit()

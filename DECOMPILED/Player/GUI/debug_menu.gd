@@ -70,18 +70,15 @@ func open() -> void:
     old_mouse = Input.mouse_mode
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     god.set_pressed_no_signal(player.debug_god_mode)
+    player.editor_button.hide()
     show()
     switch(kind)
 
 func close() -> void:
     hide()
+    player.editor_button.show()
     Input.mouse_mode = old_mouse
     get_tree().paused = false
-
-func _input(event: InputEvent) -> void:
-    if visible and (event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.keycode == KEY_F3 and event.pressed and not event.echo)):
-        get_viewport().set_input_as_handled()
-        close()
 
 func switch(category: String) -> void:
     kind = category
