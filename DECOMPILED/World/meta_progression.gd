@@ -6,6 +6,8 @@ const MENU_SCENE: = "res://TitleScreen/menu.tscn"
 @onready var upgrade_list: VBoxContainer = %UpgradeList
 
 func _ready() -> void :
+    if OS.is_debug_build():
+        add_child(preload("res://Scripts/debug_gold.gd").new())
     if typeof(Global) != TYPE_NIL:
         var gold_cb = Callable(self, "_on_gold_changed")
         if not Global.gold_changed.is_connected(gold_cb):

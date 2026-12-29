@@ -13,6 +13,8 @@ var music_player
 var slam_sfx
 
 func _ready():
+    if OS.is_debug_build():
+        add_child(preload("res://Scripts/debug_gold.gd").new())
     title_top = $TitleContainer/TitleTop
     title_bottom = $TitleContainer/TitleBottom
     fire_bg = $TitleContainer/FireBG
