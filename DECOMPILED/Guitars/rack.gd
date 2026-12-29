@@ -4,7 +4,7 @@ var screen := Control.new()
 var opened := false
 var selected := 0
 const SECTIONS := [0,8,14,20,28]
-const LABELS := ["Originals","Signatures I","Signatures II","Legend & Forbidden"]
+const LABELS := ["Originals  1–8","Signatures  9–14","Signatures  15–20","Legend / Forbidden  21–28"]
 
 func page() -> int:
     return SECTIONS.bsearch(selected,false)-1
@@ -13,8 +13,7 @@ func change_page(delta:int):
     selected=SECTIONS[posmod(page()+delta,4)]
 
 func step(delta:int):
-    var n=page()
-    selected=SECTIONS[n]+posmod(selected-SECTIONS[n]+delta,SECTIONS[n+1]-SECTIONS[n])
+    selected=posmod(selected+delta,rig.LIST.size())
 
 var preview := false
 var factor := 1.0
@@ -188,7 +187,7 @@ func paint():
     if selected==27:
         hint="First pick replaces weapons. Later picks add a smaller pulse."
     text_at(hint,15,324,12,MUTED,438)
-    var help:="Pages Q/E or LB/RB   •   Arrows + Enter."
+    var help:="Q/E or LB/RB tabs   •   ← → all 28   •   Enter"
     if OS.is_debug_build():
         help+="   F8  "+("Test on • unlocks paused" if rig.audition else ("Preview on" if preview else "Test locked"))
     text_at(help,15,345,11,GOLD if preview or rig.audition else MUTED,438)

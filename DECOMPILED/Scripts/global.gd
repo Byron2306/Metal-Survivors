@@ -232,7 +232,7 @@ func switch_profile(which:String):
     var seed := career.data
     var fresh := Profile.new()
     fresh.load_slot(which,META_UPGRADES,"user://",seed)
-    triple_rack = false
+    if which!="Sandbox" or career.slot!="Sandbox": triple_rack = false
     career = fresh
     bare_next = false
     tour_stop = -1

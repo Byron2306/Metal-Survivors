@@ -56,9 +56,7 @@ func _ready():
     process_mode = Node.PROCESS_MODE_PAUSABLE
     last_pos = hero.global_position
     if save_path=="user://guitar_vault.cfg":
-        for i in LIST.size():
-            if LIST[i][0] in get_node("/root/Global").career.data.guitars and i not in owned:
-                owned.append(i)
+        owned.assign(Vault.available(get_node("/root/Global").career.data))
     else:
         var file := ConfigFile.new()
         if file.load(save_path) == OK:
@@ -68,7 +66,6 @@ func _ready():
     if save_path=="user://guitar_vault.cfg":
         var data = get_node("/root/Global").career.data
         if data.slot=="Sandbox" and OS.is_debug_build():
-            owned.assign(range(LIST.size()))
             if get_node("/root/Global").triple_rack: slots=3
         if not data.run.get("free_play",true) and data.run.stage not in data.fragments:
             venue=Vault.P.stops().find(data.run.stage)

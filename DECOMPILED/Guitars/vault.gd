@@ -76,3 +76,13 @@ static func collect(profile,stage:String) -> bool:
     if profile.locked or stage not in P.stops() or stage in d.fragments or d.run.get("stage","")!=stage or d.run.get("free_play",false): return false
     d.fragments.append(stage)
     return profile.save()
+
+
+# Session access is independent of the permanent guitar receipts.
+static func available(d:Dictionary) -> Array:
+    if OS.is_debug_build() and d.get("slot","")=="Sandbox":
+        return range(CATALOG.size())
+    var ids := [0,1,5]
+    for i in CATALOG.size():
+        if i not in ids and CATALOG[i][0] in d.get("guitars",[]): ids.append(i)
+    return ids

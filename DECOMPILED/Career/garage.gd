@@ -304,7 +304,7 @@ func dressing():
         var b = button("%d   "%n+action,x,y,392,29,adjust.bind(str(n),n),cfg.job==n,10)
         b.disabled = blocked
     label("5    "+Crew.STATS[index][2]+("   •   Active" if lv>=5 else "   •   Locked"),x,139,391,24,11,ICE if lv>=5 else MUTED)
-    label("7    "+Crew.SIGNATURE[index]+("   •   In Guitar Vault" if "signature."+id in d.unlocks else "   •   Signature guitar"),x,198,392,24,11,GOLD)
+    label("7    "+Crew.SIGNATURE[index]+("   •   In Guitar Vault" if index+8 in Rig.Vault.available(d) else "   •   Signature guitar"),x,198,392,24,11,GOLD)
     label("10   Legend   /   "+Crew.STATS[(index+5)%12][2]+("   •   Active" if lv>=10 else "   •   Locked"),x,259,392,24,11,ICE if lv>=10 else MUTED)
     button("Band photo",45,294,143,31,show_page.bind("photo"))
     label("Choose one Tour objective per artist.",202,294,295,31,11,MUTED)
@@ -349,10 +349,14 @@ func rack():
     var row = Rig.LIST[index]
     art(Rig.icon(index),44,83,161,174)
     label(row[0],219,82,373,34,21,Color(row[1]))
-    label("Owned" if row[0] in d.guitars else "Locked   /   "+row[3],219,121,374,32,11,GOLD)
+    var available=Rig.Vault.available(d)
+    var status="Owned" if index in available else "Locked   /   "+row[3]
+    if c.slot=="Sandbox" and index in available: status="Sandbox   /   Ready to equip"
+    label(status,219,121,374,32,11,GOLD)
     var a = label(row[2],219,158,364,66,13)
     a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    label("%d / 28 owned   •   Slots at start, chest 1 and chest 3"%d.guitars.size(),219,230,376,24,11,MUTED)
+    var slots="3 slots at start" if wallet.triple_rack else "Slots at start, chest 1 and chest 3"
+    label("%d / 28 available   •   "%available.size()+slots,219,230,376,24,11,MUTED)
     button("Fragments   %d / 12"%d.get("fragments",[]).size(),378,294,119,31,open_lore,false,10)
     for j in 4:
         button(["Core","Band","Legend","Forbidden"][j],219+j*94,257,90,25,section.bind(j),false,10)
@@ -369,7 +373,7 @@ func board():
     else:
         label("Paid   /   +150 Fame" if state=="paid" else ("Active   /   0 of 1" if state=="active" else "Available at 500 Fame   /   %d earned"%d.fame),45,144,535,32,14,ICE)
     label("%d gigs   /   %d wins   /   %d kills   /   %d mini-bosses"%[d.totals.runs,d.totals.wins,d.totals.kills,d.totals.minibosses],45,190,550,25)
-    label("%d evolutions   /   %d unions   /   %d guitars"%[d.totals.evolutions,d.totals.unions,d.guitars.size()],45,216,540,25)
+    label("%d evolutions   /   %d unions   /   %d guitars"%[d.totals.evolutions,d.totals.unions,Rig.Vault.available(d).size()],45,216,540,25)
     if d.has("collection") and not c.locked:
         button("Rotating contracts",45,249,185,29,cabinet.move_to.bind(4,0,4),true,11)
         label("Three active   /   Earn Record Shards",240,249,341,27,11,ICE)
