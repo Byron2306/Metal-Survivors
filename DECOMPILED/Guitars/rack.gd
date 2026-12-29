@@ -72,6 +72,14 @@ func close_rack():
 
 func confirm():
     if opened and rig.equip(selected):
+        if get_node("/root/Global").triple_rack and rig.equipped.size()<rig.slots:
+            for offset in range(1,rig.LIST.size()+1):
+                var next_id=posmod(selected+offset,rig.LIST.size())
+                if next_id not in rig.equipped:
+                    selected=next_id
+                    break
+            screen.queue_redraw()
+            return
         close_rack()
 
 func card(i: int) -> Rect2:
@@ -175,6 +183,8 @@ func paint():
     text_at(unlock,213,263,12,MUTED,409)
     text_at(info[2],14,292,15,WHITE,612)
     var hint:="Next slots after chest rewards 1 and 3." if rig.slots<3 else "Guitars last until the run ends."
+    if get_node("/root/Global").triple_rack:
+        hint="Sandbox   •   Pick up to three. Press G to start early."
     if selected==27:
         hint="First pick replaces weapons. Later picks add a smaller pulse."
     text_at(hint,15,324,12,MUTED,438)

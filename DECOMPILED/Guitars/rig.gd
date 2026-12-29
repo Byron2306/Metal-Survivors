@@ -77,7 +77,8 @@ func _ready():
     if save_path=="user://guitar_vault.cfg":
         var data = get_node("/root/Global").career.data
         if data.slot=="Sandbox" and OS.is_debug_build():
-            owned.assign(range(28))
+            owned.assign(range(LIST.size()))
+            if get_node("/root/Global").triple_rack: slots=3
         if not data.run.get("free_play",true) and data.run.stage not in data.fragments:
             venue=Vault.P.stops().find(data.run.stage)
     menu = preload("res://Guitars/rack.gd").new()
@@ -110,7 +111,7 @@ func claimed(reward):
     sync_new()
     if cases == 2:
         unlock(6)
-    if cases in [1,3]:
+    if cases in [1,3] and slots<3:
         slots += 1
         prompt = true
 

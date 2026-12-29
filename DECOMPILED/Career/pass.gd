@@ -35,8 +35,38 @@ func layout():
     details.size = Vector2(size.x,20)
     details.position = Vector2(0, size.y-25 if title else size.y-51)
 
+var digits := ""
+var last_digit := 0
+func guitar_code(event:InputEventKey) -> bool:
+    if not OS.is_debug_build(): return false
+    var k = event.keycode if event.keycode!=KEY_NONE else event.physical_keycode
+    if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or event.shift_pressed:
+        digits=""
+        return false
+    var digit := -1
+    if k>=KEY_0 and k<=KEY_9: digit=k-KEY_0
+    elif k>=KEY_KP_0 and k<=KEY_KP_9: digit=k-KEY_KP_0
+    if digit<0:
+        digits=""
+        return false
+    var now=Time.get_ticks_msec()
+    if now-last_digit>2500: digits=""
+    digits=(digits+str(digit)).right(3)
+    last_digit=now
+    var normal=digits.ends_with("28")
+    if normal or digits in ["666","000"]:
+        var target="Sandbox" if digits!="000" else wallet.regular_slot
+        if wallet.career.slot!=target: wallet.switch_profile(target)
+        wallet.triple_rack=digits=="666" and wallet.career.slot=="Sandbox" and not wallet.career.locked
+        digits=""
+        refresh()
+    return true
+
 func _input(event):
     if not title or not event is InputEventKey or not event.pressed or event.echo:
+        return
+    if guitar_code(event):
+        get_viewport().set_input_as_handled()
         return
     if event.keycode == KEY_F6:
         next_slot()
@@ -78,7 +108,7 @@ func refresh():
         else:
             summary = "Select a career with F6 or click the rank above"
         if c.slot=="Sandbox":
-            summary = "SANDBOX   •   F7 tests next rank   •   F6 returns to career"
+            summary = "SANDBOX   •   28 guitars   /   "+("3 slots" if wallet.triple_rack else "Chest slots")+"   •   000 returns to career"
     elif c.data.run.is_empty() and not c.data.last.is_empty():
         summary = "+%d Fame    /    " % c.data.last.earned + c.status()
         if c.data.last.outcome in ["loss","win"]:

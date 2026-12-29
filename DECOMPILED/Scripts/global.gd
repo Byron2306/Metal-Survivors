@@ -220,6 +220,8 @@ func _ready() -> void:
             regular_slot = chosen
     switch_profile(regular_slot)
 
+var triple_rack := false
+
 func switch_profile(which:String):
     if which not in Profile.SLOTS:
         return
@@ -230,6 +232,7 @@ func switch_profile(which:String):
     var seed := career.data
     var fresh := Profile.new()
     fresh.load_slot(which,META_UPGRADES,"user://",seed)
+    triple_rack = false
     career = fresh
     bare_next = false
     tour_stop = -1
