@@ -360,7 +360,7 @@ func weather(view:Rect2,full:bool):
         p=start+(p-start).posmodv(span)
         if wind:
             var shift=Vector2(sin(phase+t)*2,0)
-            line(p+shift,p+shift-vel*0.045*k,Color(0.93,0.98,1.0,k*0.84),k*1.8)
+            glow(p+shift,Color("ecfaff"),3.3*k,k*0.92,1.28)
         elif rain:
             line(p,p+vel*k*0.07,Color(0.65,0.84,1.0,0.34*k),0.78)
             if full and i%7==0:

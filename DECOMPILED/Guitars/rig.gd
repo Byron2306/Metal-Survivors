@@ -1,5 +1,5 @@
 extends Node2D
-const Voltage=preload("res://Utility/voltage.gd")
+var relics=preload("res://Guitars/relic_fx.gd").new()
 
 const Vault = preload("res://Guitars/vault.gd")
 const SHEET = preload("res://Guitars/legendary.webp")
@@ -53,6 +53,7 @@ func _ready():
     hero = get_parent()
     top_level = true
     global_position = Vector2.ZERO
+    texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
     z_index = 10
     process_mode = Node.PROCESS_MODE_PAUSABLE
     last_pos = hero.global_position
@@ -162,6 +163,7 @@ func block() -> bool:
     if 25 in equipped and ward<=0:
         ward=8.0
         grace=0.45
+        burst(25,hero.global_position,64)
         guarded()
         return true
     if 1 in equipped and frost<=0:
@@ -331,43 +333,7 @@ func _physics_process(delta):
     queue_redraw()
 
 func _draw():
-    var pos: Vector2 = hero.global_position
-    var t: float = hero.ascensions.clock
-    if tape_active:
-        draw_line(pos,tape,Color("c380ff99"),1.5,true)
-        draw_arc(tape,16,t*2,t*2+5.4,32,Color("dd97ff"),3,true)
-        draw_arc(tape,11,-t,-t+4.9,28,Color.WHITE,1.5,true)
-    if 26 in equipped:
-        for n in 3:
-            var spirit=pos+Vector2.from_angle(orbit+n*TAU/3)*54
-            Voltage.flare(self,spirit,Color("79ffbb"),12,t*4)
-            draw_circle(spirit,3.5,Color("d2ffed"))
-            draw_arc(pos,54,orbit+n*TAU/3-0.48,orbit+n*TAU/3,12,Color("98ffb4aa"),2,true)
-    if grace>0:
-        draw_arc(pos,36,0,TAU,48,Color("ffedab"),2,true)
-    for n in shields:
-        var a:=t*2+n*TAU/shields
-        draw_arc(pos,39,a,a+1.3,15,Color("ffe1ba"),4,true)
-    for m in marks:
-        var tint := Color(LIST[m.id][1])
-        var radius := 104.0 if m.id==3 else 52.0
-        draw_circle(m.pos,radius,Color(tint,0.18))
-        draw_arc(m.pos,radius,0,TAU,48,Color("1c092dd0"),4,true)
-        draw_arc(m.pos,radius,0,TAU,48,tint,2,true)
-        for i in 3:
-            var a := t*5+i*TAU/3
-            draw_arc(m.pos,radius*minf(1,m.left+0.2),a,a+1.6,24,tint,4,true)
-    var lean=sparks.size()>12 or ("shot_budget" in hero and hero.shot_budget.live.size()>=40)
-    for s in sparks:
-        var u=clampf(s.age/0.46,0,1)
-        var c=Color(Color(LIST[s.id][1]),1.0-smoothstep(0.32,1.0,u))
-        if s.end==null:
-            Voltage.ring(self,s.pos,c,s.r,u,s.id,lean)
-        else:
-            Voltage.link(self,s.pos,s.end,c,u,s.id,lean)
-            if s.id==4:
-                var p: Vector2 = s.pos.lerp(s.end,sqrt(u))
-                draw_texture_rect(ART[4],Rect2(p-Vector2(22,22),Vector2(44,44)),false,Color(Color.WHITE,c.a))
+    relics.paint(self,self)
 
 var vow := false
 var venue := -1
@@ -437,6 +403,7 @@ func play_riffs(delta:float,pos:Vector2,moved:float):
             if pair[1] in combat.active and combat.jobs.size()<=48 and not hero._weapon_disabled:
                 combat.scan()
                 combat.cast(pair[0],pair[1])
+                burst(24,pos,64)
     for j in range(delays.size()-1,-1,-1):
         var d=delays[j]
         d.wait-=delta
