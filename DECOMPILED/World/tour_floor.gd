@@ -12,9 +12,9 @@ var smooth_tile:Texture2D
 var last_cell=Vector2.INF
 var last_grid=Vector2.ZERO
 
-# Standalone R8B hook, leaving other careers and gigs on their original renderer.
+# R8D sandbox hook. Other profiles retain their original renderer.
 static func pilot(stage):
-    if not OS.is_debug_build() or stage==null or stage.scene_file_path!="res://World/level2.tscn": return
+    if not OS.is_debug_build() or stage==null or stage.scene_file_path.get_file().get_basename() not in ROUTES.stops(): return
     var wallet=stage.get_node_or_null("/root/Global")
     if wallet and wallet.career.slot=="Sandbox" and not wallet.career.transient:
         install(stage)
@@ -36,7 +36,7 @@ static func mount(stage):
         return
     floor_sprite.name="TourFloor"
     stage.add_child(floor_sprite)
-    if stage.scene_file_path=="res://World/level2.tscn" and OS.is_debug_build():
+    if OS.is_debug_build():
         preload("res://World/black_pit.gd").mount(stage,floor_sprite)
 
 static func blend(image:Image,band:int):

@@ -1,10 +1,13 @@
 extends RefCounted
 # One flow per clearance. Coordinates are unwrapped. Only the obstruction mask repeats.
-const W=72
-const H=48
-const STRIDE=74
-const COUNT=3700
-const STEPS=[-1,1,-STRIDE,STRIDE]
+# Keep the route window at least 1536 x 1024 world units on the tighter tours.
+# W, H are a single terrain tile. cols, rows can span several tiles.
+var W:int
+var H:int
+var cols:int
+var rows:int
+var STRIDE:int
+var STEPS:Array
 var step:Vector2
 var origin:Vector2
 var period:Vector2
@@ -29,11 +32,13 @@ func occupied(c:Vector2i) -> bool:
 func configure(terrain,polys,margin:float):
     origin=terrain.origin
     period=terrain.period
+    W=clampi(roundi(period.x/17.0),48,72)
+    H=clampi(roundi(period.y/17.0),32,48)
     step=period/Vector2(W,H)
+    cols=maxi(W,ceili(1536/step.x))
+    rows=maxi(H,ceili(1024/step.y))
     blocked.resize(W*H)
     blocked.fill(0)
-    links.resize(COUNT)
-    queue.resize(COUNT)
     # Inflate by the actor radius and half a cell diagonal. Adjacent clear
     # cells then share a traversable edge even along a diagonal wall.
     for poly in polys:
@@ -48,23 +53,41 @@ func configure(terrain,polys,margin:float):
                     var c=Vector2i(x,y)
                     if Geometry2D.is_point_in_polygon(center(c)-origin,ring):
                         blocked[posmod(y,H)*W+posmod(x,W)]=1
-    var clear=blocked.find(0)
+    var clear=blocked.find(0,W*(H/2)+W/2)
+    if clear<0: clear=blocked.find(0)
     if clear<0: return
     fixed=center(Vector2i(clear%W,clear/W))
-    var reached=flood(Vector2i.ZERO,cell(fixed))
-    connected=reached==blocked.count(0)
-    var across=false
-    var down=false
-    for x in W:
-        if not blocked[x] and not blocked[(H-1)*W+x]: down=true
+    # Validate on three repetitions, so a lane can leave one tile and enter its neighbour.
+    var saved=Vector2i(cols,rows)
+    resize_window(W*3,H*3)
+    var seed_cell=cell(fixed)
+    flood(Vector2i(-W,-H),seed_cell)
+    connected=true
+    for dy in [-H,0,H]:
+        for dx in [-W,0,W]:
+            if links[index(seed_cell+Vector2i(dx,dy))]<=0: connected=false
+    var unreachable=0
     for y in H:
-        if not blocked[y*W] and not blocked[y*W+W-1]: across=true
-    connected=connected and across and down
+        for x in W:
+            if not blocked[y*W+x] and links[index(Vector2i(x,y))]<=0:
+                unreachable+=1
+    if unreachable>0 or not connected:
+        print("route gap ",margin," ",unreachable," wrap ",connected)
+        connected=false
+    resize_window(saved.x,saved.y)
     stamp=Vector2i(99999999,99999999)
+
+func resize_window(w:int,h:int):
+    cols=w
+    rows=h
+    STRIDE=cols+2
+    STEPS=[-1,1,-STRIDE,STRIDE]
+    links.resize(STRIDE*(rows+2))
+    queue.resize(STRIDE*(rows+2))
 
 func index(c:Vector2i) -> int:
     var local=c-start
-    if local.x<0 or local.y<0 or local.x>=W or local.y>=H: return 0
+    if local.x<0 or local.y<0 or local.x>=cols or local.y>=rows: return 0
     return (local.y+1)*STRIDE+local.x+1
 
 func point(i:int) -> Vector2:
@@ -74,10 +97,10 @@ func flood(low:Vector2i,goal:Vector2i) -> int:
     start=low
     links.fill(-1)
     var x0=posmod(low.x,W)
-    for y in H:
+    for y in rows:
         var base=posmod(low.y+y,H)*W
         var row=(y+1)*STRIDE+1
-        for x in W:
+        for x in cols:
             if not blocked[base+(x+x0)%W]: links[row+x]=0
     var head=0
     var tail=1
@@ -122,7 +145,7 @@ func ensure(target:Vector2):
     builds+=1
     var goal=c
     if occupied(goal): goal=cell(nearest(target))
-    flood(c-Vector2i(36,24),goal)
+    flood(c-Vector2i(cols/2,rows/2),goal)
 
 func waypoint(p:Vector2,target:Vector2) -> Vector2:
     ensure(target)

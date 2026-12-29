@@ -59,7 +59,7 @@ func run():
     assert(not stage.has_node("TourFloor"))
     assert(not stage.has_node("BlackPit"))
     w.switch_profile("Sandbox")
-    stage.scene_file_path="res://World/level3.tscn"
+    stage.scene_file_path="res://World/finale.tscn"
     Floor.pilot(stage)
     assert(not stage.has_node("BlackPit"))
     stage.scene_file_path="res://World/level2.tscn"
@@ -159,5 +159,5 @@ func run():
     await frames(2)
     assert(new_stage.get_node("BlackPit").solid)
     new_stage.free()
-    print("PIT_PASS Black Metal only, Sandbox only, 18 actor hits, 9 projectile crossings, tile repeats, spawn recovery, overlay, toggle, edit, cancel")
+    print("PIT_PASS Black Metal, Sandbox only, 18 actor hits, 9 projectile crossings, tile repeats, spawn recovery, overlay, toggle, edit, cancel")
     quit()

@@ -1,8 +1,16 @@
 extends Node2D
-# Tile coordinates refer to Black Metal, Jan 11 06_27_17, revision 1.
+# The original Black Metal traces are unchanged. Other gigs have independent source-pixel profiles.
+const Venues=preload("res://World/venues.gd")
+var source_size=Vector2(1536,1024)
+var venue="Black Metal"
+var labels=[]
+var initial=[]
+var stage_key=""
+static var bypass={}
+
 const SIZE=Vector2(1536,1024)
 const NAMES=["Cathedral","West wall","Ice ridge"]
-const COLORS=[Color("ffbf49"),Color("ff658f"),Color("47ffe8")]
+const COLORS=[Color("ffbf49"),Color("ff658f"),Color("47ffe8"),Color("8dbaff"),Color("da9eff"),Color("bdff72"),Color("fff192"),Color("ff8eeb")]
 const OUTLINES=[
     [[116,181],[176,149],[331,139],[389,156],[390,190],[347,213],[219,249],[191,245],[122,222]],
     [[209,359],[215,355],[253,354],[259,360],[258,368],[251,371],[213,371],[208,368]],
@@ -22,8 +30,8 @@ var idle=[]
 var history=[]
 var time=0.0
 var refresh=0.0
-var hud=CanvasLayer.new()
-var ink=Node2D.new()
+var hud
+var ink
 var note=""
 var note_end=0.0
 var editing=false
@@ -37,12 +45,22 @@ var relocated=0
 
 static func mount(stage,terrain):
     var wallet=stage.get_node_or_null("/root/Global")
-    if not OS.is_debug_build() or not wallet or stage.scene_file_path!="res://World/level2.tscn": return
-    if wallet.career.slot!="Sandbox" or wallet.career.transient or stage.has_node("BlackPit"): return
-    if not terrain.original.texture.get_size().is_equal_approx(SIZE):
-        push_warning("Black Metal collision skipped. Expected the 1536 x 1024 original.")
+    if not OS.is_debug_build() or not wallet or wallet.career.slot!="Sandbox" or wallet.career.transient or stage.has_node("BlackPit"): return
+    var key=stage.scene_file_path.get_file().get_basename()
+    if stage.scene_file_path!="res://World/"+key+".tscn": return
+    if key!="level2" and not Venues.DATA.has(key): return
+    var data=Venues.DATA.get(key,["Black Metal",SIZE,NAMES,OUTLINES])
+    if not terrain.original.texture.get_size().is_equal_approx(data[1]):
+        push_warning("R8D "+key+" floor left open. Expected "+str(data[1]))
         return
     var pilot=new()
+    pilot.stage_key=key
+    pilot.solid=not bypass.has(key)
+    pilot.venue=data[0]
+    pilot.source_size=data[1]
+    pilot.labels=data[2]
+    pilot.initial=traced(data[3])
+    if key!="level2": pilot.detail=0
     pilot.name="BlackPit"
     pilot.ground=terrain
     pilot.hero=stage.get_node_or_null("Player")
@@ -51,9 +69,9 @@ static func mount(stage,terrain):
         return
     stage.add_child(pilot)
 
-static func traced():
+static func traced(rows=OUTLINES):
     var result=[]
-    for row in OUTLINES:
+    for row in rows:
         var points=PackedVector2Array()
         for pair in row: points.append(Vector2(pair[0],pair[1]))
         result.append(points)
@@ -62,23 +80,25 @@ static func traced():
 func _ready():
     z_index=80
     process_mode=Node.PROCESS_MODE_ALWAYS
-    outlines=traced()
+    outlines=initial.duplicate(true)
     for i in outlines.size(): shapes.append(ConvexPolygonShape2D.new())
     if not fields(outlines):
-        push_error("No connected Black Metal route")
+        push_warning(venue+" left open because the route is disconnected")
         queue_free()
         return
     bake()
     hero.set_meta("pit",self)
     get_tree().node_added.connect(watch)
     sweep()
+    hud=CanvasLayer.new()
+    ink=Node2D.new()
     hud.layer=105
     add_child(hud)
     hud.add_child(ink)
     ink.draw.connect(draw_ui)
     var spawner=get_parent().get_node_or_null("EnemySpawner")
     if spawner: spawner.child_entered_tree.connect(new_enemy)
-    if blocked(hero.global_position,18):
+    if solid and blocked(hero.global_position,18):
         hero.global_position=rescue(hero.global_position,normal)
     update_pool(true)
 
@@ -103,7 +123,6 @@ func local_pixel(world):
 func blocked(world,pad=0.0,polys=outlines):
     var p=local_pixel(world)
     for poly in polys:
-        if poly[0].distance_squared_to(p)>(320.0+pad)*(320.0+pad): continue
         if Geometry2D.is_point_in_polygon(p,poly): return true
         if pad>0:
             for j in poly.size():
@@ -147,7 +166,7 @@ func update_pool(force=false):
                 for i in shapes.size():
                     var shape=CollisionShape2D.new()
                     shape.shape=shapes[i]
-                    shape.name=NAMES[i]
+                    shape.name=labels[i]
                     body.add_child(shape)
                 add_child(body)
             else: body=idle.pop_back()
@@ -183,7 +202,7 @@ func fields(polys):
     return true
 
 func large_actor(e):
-    return e.has_meta("case_gate") or e.is_in_group("boss") or e.scene_file_path.ends_with("/black18.tscn")
+    return e.has_meta("case_gate") or e.is_in_group("boss") or e.scene_file_path.ends_with("18.tscn")
 
 func rescue(p:Vector2,field,away=Vector2.ZERO,minimum=0.0) -> Vector2:
     var at=field.nearest(p,away,minimum)
@@ -302,11 +321,13 @@ func say(message):
 func toggle():
     if not solid:
         for actor in actors():
-            if blocked(actor.global_position,12):
+            if blocked(actor.global_position,42 if large_actor(actor) else 12):
                 say("Move actors clear first")
                 return
         if ground.mode==0: ground.select_mode(2)
     solid=not solid
+    if solid: bypass.erase(stage_key)
+    else: bypass[stage_key]=true
     if solid: sweep()
     for body in leased.values(): body.collision_layer=WALL if solid else 0
     say("Collision ON" if solid else "Collision OFF")
@@ -350,7 +371,7 @@ func _draw():
         for i in shapes.size():
             var tint=COLORS[i] if solid else Color("aba7b7")
             polygon(self,shapes[i].points,tint,0.23 if solid else 0.07)
-            line_label(self,shapes[i].points[0]+Vector2(0,-5),NAMES[i],tint)
+            line_label(self,shapes[i].points[0]+Vector2(0,-5),labels[i],tint)
         if detail==2:
             for rect in cells: draw_rect(rect,Color("ff5069cc"),false,1)
         draw_set_transform(Vector2.ZERO)
@@ -365,8 +386,8 @@ func _draw():
 
 func atlas():
     var size=get_viewport_rect().size
-    var factor=minf((size.x-10)/SIZE.x,(size.y-48)/SIZE.y)
-    return Rect2((size-SIZE*factor)/2,SIZE*factor)
+    var factor=minf((size.x-10)/source_size.x,(size.y-48)/source_size.y)
+    return Rect2((size-source_size*factor)/2,source_size*factor)
 
 func draw_ui():
     if not is_instance_valid(hero): return
@@ -375,12 +396,12 @@ func draw_ui():
         var map=atlas()
         ink.draw_rect(Rect2(Vector2.ZERO,size),Color("080917f8"))
         ink.draw_texture_rect(ground.original.texture,map,false)
-        var xf=Transform2D.IDENTITY.scaled(map.size/SIZE)
+        var xf=Transform2D.IDENTITY.scaled(map.size/source_size)
         xf.origin=map.position
         for i in draft.size(): polygon(ink,xf*draft[i],COLORS[i],0.33)
         ink.draw_circle(xf*local_pixel(hero.global_position),4,Color.WHITE)
-        line_label(ink,Vector2(10,16),"BLACK METAL    /    Drag a footprint    •    R reset    •    Enter apply for this gig    •    Esc cancel",Color.GOLD)
-        line_label(ink,Vector2(10,size.y-8),note if time<note_end else "Cathedral   /   West wall   /   Ice ridge        •        White dot = player",Color.WHITE)
+        line_label(ink,Vector2(10,16),venue.to_upper()+"  /  Drag    •    R reset    •    Enter apply    •    Esc cancel",Color.GOLD)
+        line_label(ink,Vector2(10,size.y-8),note if time<note_end else "   /   ".join(labels)+"    •    White dot = player",Color.WHITE)
         return
     if detail==0 and time>=note_end: return
     var p=Vector2(9,size.y-78)
@@ -393,7 +414,7 @@ func draw_ui():
         line_label(ink,Vector2(10,185),"Routes %d    Drops %d    Fallbacks %d"%[routes,saved_loot,fallback_count],Color.WHITE,10)
         var mini=Rect2(9,86,129,86)
         ink.draw_texture_rect(ground.original.texture,mini,false,Color(0.8,0.8,0.8,0.94))
-        var xf=Transform2D.IDENTITY.scaled(mini.size/SIZE)
+        var xf=Transform2D.IDENTITY.scaled(mini.size/source_size)
         xf.origin=mini.position
         for i in outlines.size(): ink.draw_colored_polygon(xf*outlines[i],COLORS[i])
         for mark in history:
@@ -412,7 +433,8 @@ func open_map():
 func close_map(apply_changes):
     if apply_changes:
         for actor in actors():
-            if blocked(actor.global_position,12,draft) and not blocked(actor.global_position,12):
+            var pad=42 if large_actor(actor) else 12
+            if blocked(actor.global_position,pad,draft) and not blocked(actor.global_position,pad):
                 say("An actor is in the way. Drag clear or press Esc.")
                 return
         if not fields(draft):
@@ -446,24 +468,24 @@ func _input(event):
                 KEY_ESCAPE,KEY_L: close_map(false)
                 KEY_ENTER,KEY_KP_ENTER: close_map(true)
                 KEY_R:
-                    draft=traced()
+                    draft=initial.duplicate(true)
                     dragged=-1
                     ink.queue_redraw()
         elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
             dragged=-1
             if event.pressed:
-                mouse_start=(event.position-atlas().position)*SIZE/atlas().size
+                mouse_start=(event.position-atlas().position)*source_size/atlas().size
                 for i in draft.size():
                     if Geometry2D.is_point_in_polygon(mouse_start,draft[i]):
                         dragged=i
                         poly_start=draft[i].duplicate()
                         break
         elif event is InputEventMouseMotion and dragged>=0:
-            var delta=(event.position-atlas().position)*SIZE/atlas().size-mouse_start
+            var delta=(event.position-atlas().position)*source_size/atlas().size-mouse_start
             var moved=Transform2D(0,delta.round())*poly_start
             var safe=true
             for pt in moved:
-                if not Rect2(Vector2(18,18),SIZE-Vector2(36,36)).has_point(pt): safe=false
+                if not Rect2(Vector2(18,18),source_size-Vector2(36,36)).has_point(pt): safe=false
             for i in draft.size():
                 if i!=dragged and not Geometry2D.intersect_polygons(moved,draft[i]).is_empty(): safe=false
             if safe:
