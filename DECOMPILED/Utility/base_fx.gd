@@ -41,6 +41,8 @@ var icon: Texture2D
 var accent: Color
 var width: float
 var clock := 0.0
+var pressure: RefCounted
+var reduced := false
 var sample := 0.0
 var history := PackedVector2Array()
 var impact := -1.0
@@ -68,6 +70,10 @@ static func attach(host: Node2D, kind: String) -> void:
     if not original:
         return
     var fx := new()
+    if host.is_inside_tree():
+        var hero := host.get_tree().get_first_node_in_group("player")
+        if hero and "shot_budget" in hero:
+            fx.pressure = hero.shot_budget
     fx.key = kind
     fx.source = original
     fx.width = style[2]
@@ -107,13 +113,14 @@ static func attach(host: Node2D, kind: String) -> void:
 func _process(delta: float) -> void:
     clock += delta
     # Rotate fields on every display frame. Keep projectile history sampled.
-    if width == 0 and icon:
+    reduced = pressure != null and pressure.live.size() >= 40
+    if width == 0 and icon and not reduced:
         queue_redraw()
         return
     sample -= delta
     if sample > 0.0:
         return
-    sample = 1.0 / 40.0
+    sample = 1.0 / (24.0 if reduced else 40.0)
     if (key == "bomb_banger" and get_parent().has_exploded) or (key == "beer" and get_parent().is_broken) or (key == "bone_smash" and not source.visible):
         if key != "beer":
             source.self_modulate.a = 1.0
@@ -125,7 +132,7 @@ func _process(delta: float) -> void:
         width = 2.8 * circle.shape.radius
     if width > 0 and impact < 0:
         history.append(source.global_position)
-        if history.size() > 6:
+        while history.size() > (3 if reduced else 6):
             history.remove_at(0)
     queue_redraw()
 
@@ -187,13 +194,13 @@ func _draw() -> void:
         "amp_wave":
             if is_instance_valid(wave) and wave.visible and circle and circle.shape is CircleShape2D:
                 # Three spreading sound fronts driven by the scene's original 42-frame timer.
-                for n in 3:
+                for n in (2 if reduced else 3):
                     var u := fposmod((wave.frame + n*7)/21.0,1.0)
                     var r := lerpf(17.0,circle.shape.radius,u)
                     var tint := Color(accent if n == 1 else Color("68dfff"),0.72*(1.0-u))
                     for j in 8:
                         var a := j*TAU/8 + u*0.32
-                        draw_arc(wave.position,r,a,a+0.65,24,tint,2.0,true)
+                        draw_arc(wave.position,r,a,a+0.65,8 if reduced else 24,tint,2.0,true)
                         var tip := Vector2.from_angle(a)
                         draw_line(wave.position + tip*r, wave.position + tip*(r+4+3*sin(clock*14+j)),tint,2.0,true)
         "rebellion", "treble", "bass":
@@ -205,7 +212,7 @@ func _draw() -> void:
 func field(p: Vector2, radius: float) -> void:
     var count := 5 if key == "pentagram" else 6
     var phase := clock * 0.44
-    draw_arc(p, radius, 0, TAU, 96, Color(accent, 0.56), 1.5, true)
+    draw_arc(p, radius, 0, TAU, 48 if reduced else 96, Color(accent, 0.56), 1.5, true)
     for i in count:
         var a := i * TAU / count + phase
         var tip := p + Vector2.from_angle(a) * radius

@@ -39,6 +39,7 @@ var maxhp: int = 80
 var last_movement = Vector2.UP
 var time = 0
 var _cheat_buffer: = ""
+var shot_budget := preload("res://Utility/shot_budget.gd").new()
 var performer = preload("res://Player/performer.gd").new()
 
 
@@ -974,6 +975,7 @@ func _physics_process(delta):
     _update_debug_seq_timer(delta)
     if get_tree().paused:
         return
+    shot_budget.advance(delta, get_viewport())
     var start_position := global_position
     movement()
     performer.advance(global_position - start_position, delta, _fear_active)
@@ -1558,6 +1560,10 @@ func _on_ice_spear_timer_timeout():
 
 
 func _on_ice_spear_attack_timer_timeout():
+    if shot_budget.available("ice_spear") <= 0:
+        icespear_ammo = 0
+        iceSpearAttackTimer.stop()
+        return
     if icespear_ammo > 0:
         var icespear_attack = iceSpear.instantiate()
         icespear_attack.position = position
@@ -1604,6 +1610,10 @@ func _on_ice_spikes_timer_timeout():
 
 
 func _on_ice_spikes_attack_timer_timeout():
+    if shot_budget.available("ice_spikes") <= 0:
+        iceSpikes_ammo = 0
+        iceSpikesAttackTimer.stop()
+        return
     if iceSpikes_ammo > 0:
         var ice_spikes_attack = ice_spikes.instantiate()
         var viewport_rect = get_viewport_rect()
@@ -1657,6 +1667,10 @@ func _on_beer_timer_timeout():
 
 
 func _on_beer_attack_timer_timeout():
+    if shot_budget.available("beer") <= 0:
+        beer_ammo = 0
+        beerAttackTimer.stop()
+        return
     if beer_ammo > 0:
         var beer_attack = beer.instantiate() as Area2D
         get_parent().add_child(beer_attack)
@@ -1744,8 +1758,8 @@ func spawn_metalSpike():
 
 func spawn_tornado():
 
-    var active = get_tree().get_nodes_in_group("enemy_tornado").size()
-    if active >= 8:
+    var slots := shot_budget.available("tornado")
+    if slots <= 0:
         return
 
 
@@ -1758,7 +1772,7 @@ func spawn_tornado():
 
 
     var base_angle = last_movement.angle()
-    for i in range(total):
+    for i in range(mini(total, slots)):
         var tw = tornado.instantiate() as Area2D
 
 
@@ -1814,6 +1828,8 @@ func _on_MoshAttackTimer_timeout():
         push_error("MoshAttackTimer is null in _on_MoshAttackTimer_timeout")
 
 func spawn_mosh() -> void :
+    if shot_budget.available("mosh_projectile") < (4 if mosh_level == 4 else 1):
+        return
 
     var base_dir = last_movement.normalized()
 
@@ -2854,7 +2870,8 @@ func _on_RazorTimer_timeout() -> void :
 
 func _on_RazorAttackTimer_timeout() -> void :
 
-    if razor_ammo <= 0:
+    if razor_ammo <= 0 or shot_budget.available("razor_pick") <= 0:
+        razor_ammo = 0
         RazorAttackTimer.stop()
         return
 
@@ -2947,6 +2964,10 @@ func _on_TrebleTimer_timeout() -> void :
 
 
 func _on_TrebleAttackTimer_timeout() -> void :
+    if shot_budget.available("treble") <= 0:
+        treble_ammo = 0
+        TrebleAttackTimer.stop()
+        return
     if treble_ammo > 0:
         var treble_attack = treble_scene.instantiate()
         treble_attack.camera_path = camera2d.get_path()
@@ -2975,6 +2996,10 @@ func _on_BassTimer_timeout() -> void :
 
 
 func _on_BassAttackTimer_timeout() -> void :
+    if shot_budget.available("bass") <= 0:
+        bass_ammo = 0
+        BassAttackTimer.stop()
+        return
     if bass_ammo > 0:
         var bass_attack = bass_scene.instantiate()
         bass_attack.camera_path = camera2d.get_path()
@@ -3002,6 +3027,10 @@ func _on_AmpWaveTimer_timeout() -> void :
 
 
 func _on_AmpWaveAttackTimer_timeout() -> void :
+    if shot_budget.available("amp_wave") <= 0:
+        amp_wave_ammo = 0
+        AmpWaveAttackTimer.stop()
+        return
     if amp_wave_ammo > 0:
         var amp_wave_attack = amp_wave_scene.instantiate()
         amp_wave_attack.global_position = global_position
@@ -3021,6 +3050,10 @@ func _on_RebellionTimer_timeout() -> void :
     RebellionAttackTimer.start()
 
 func _on_RebellionAttackTimer_timeout() -> void :
+    if shot_budget.available("rebellion") <= 0:
+        rebellion_ammo = 0
+        RebellionAttackTimer.stop()
+        return
     if rebellion_ammo > 0:
         var reb = rebellion_scene.instantiate()
         reb.level = rebellion_level
@@ -3104,7 +3137,8 @@ func _on_bone_smash_timer_timeout() -> void :
     BoneSmashAttackTimer.start()
 
 func _on_bone_smash_attack_timer_timeout() -> void :
-    if bone_smash_ammo <= 0:
+    if bone_smash_ammo <= 0 or shot_budget.available("bone_smash") <= 0:
+        bone_smash_ammo = 0
         BoneSmashAttackTimer.stop()
         return
 
@@ -3136,6 +3170,10 @@ func _on_CorpseRainTimer_timeout() -> void :
     CorpseRainAttackTimer.start()
 
 func _on_CorpseRainAttackTimer_timeout() -> void :
+    if shot_budget.available("corpse_rain") <= 0:
+        corpse_rain_ammo = 0
+        CorpseRainAttackTimer.stop()
+        return
     if corpse_rain_ammo > 0:
         var sprite_types = ["head", "arm", "foot", "torso", "hand"]
         var sprite_type = sprite_types[corpse_rain_ammo - 1] if corpse_rain_ammo <= 5 else sprite_types[randi() % 5]
@@ -3145,12 +3183,8 @@ func _on_CorpseRainAttackTimer_timeout() -> void :
         corpse_rain_attack.damage = corpse_rain_damage
 
 
-        var viewport_rect = camera2d.get_viewport_rect()
-        var camera_pos = camera2d.global_position
-        var spawn_x = camera_pos.x - viewport_rect.size.x / 2 + randf() * viewport_rect.size.x
-        var spawn_y = camera_pos.y - viewport_rect.size.y / 2 - 50
-        corpse_rain_attack.global_position = Vector2(spawn_x, spawn_y)
-
+        var bounds := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
+        corpse_rain_attack.global_position = Vector2(randf_range(bounds.position.x, bounds.end.x), bounds.position.y - 50.0)
         get_parent().add_child(corpse_rain_attack)
         corpse_rain_ammo -= 1
 

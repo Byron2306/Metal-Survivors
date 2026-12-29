@@ -44,6 +44,8 @@ var _base_scale: Vector2 = Vector2.ONE
 
 
 func _ready():
+    if not preload("res://Utility/shot_budget.gd").admit(self, "amp_wave"):
+        return
     preload("res://Utility/base_fx.gd").attach(self, "amp_wave")
     if player == null:
         queue_free()

@@ -185,26 +185,21 @@ static func get_movement(enemy: Node2D, player: Node2D, pattern: Pattern, delta:
         Pattern.SWARM:
 
             if not state.has("swarm_update"):
-                state["swarm_update"] = 0.0
+                state["swarm_update"] = randf_range(0.0, 0.5)
                 state["swarm_offset"] = Vector2(randf_range(-50, 50), randf_range(-50, 50))
 
             state["swarm_update"] += delta
             if state["swarm_update"] > 0.5:
                 state["swarm_update"] = 0.0
 
-                var nearby: Array = []
+                var center := Vector2.ZERO
+                var count := 0
                 for e in enemy.get_tree().get_nodes_in_group("enemy"):
-                    if e != enemy and is_instance_valid(e):
-                        var d: float = enemy.global_position.distance_to(e.global_position)
-                        if d < 150.0:
-                            nearby.append(e)
-
-                if nearby.size() > 0:
-                    var center: Vector2 = Vector2.ZERO
-                    for n in nearby:
-                        center += n.global_position
-                    center /= float(nearby.size())
-
+                    if e != enemy and enemy.global_position.distance_squared_to(e.global_position) < 22500.0:
+                        count += 1
+                        center += e.global_position
+                if count > 0:
+                    center /= float(count)
                     state["swarm_offset"] = (center - enemy.global_position) * 0.3
 
             result_dir = (base_dir + state["swarm_offset"].normalized() * 0.3).normalized()

@@ -31,6 +31,8 @@ var glow_tween: Tween
 @onready var player: Node = get_tree().get_first_node_in_group("player")
 
 func _ready() -> void :
+    if not preload("res://Utility/shot_budget.gd").admit(self, "beer"):
+        return
     preload("res://Utility/base_fx.gd").attach(self, "beer")
     _base_scale = scale
     add_to_group("beer")
@@ -139,19 +141,7 @@ func _physics_process(delta: float) -> void :
 
 func _get_floor_y() -> float:
 
-    var viewport: = get_viewport()
-    var view_size: Vector2 = viewport.get_visible_rect().size if viewport else get_viewport_rect().size
-
-    var cam: Camera2D = viewport.get_camera_2d() if viewport else null
-    if cam == null and player:
-        cam = player.get_node_or_null("Camera2D") as Camera2D
-
-    if cam:
-        var zoomed_size: = view_size * cam.zoom
-        return cam.global_position.y + zoomed_size.y * 0.5
-
-    var anchor_y: float = player.global_position.y if player else global_position.y
-    return anchor_y + view_size.y * 0.5
+    return (get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()).end.y
 
 func break_bottle() -> void :
     if is_broken:

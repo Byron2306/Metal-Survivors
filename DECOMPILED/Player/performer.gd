@@ -15,8 +15,8 @@ const SHEETS = {
     "artie_sprite.png": preload("res://Textures/Metal/Band/artie.png"),
     "laurelei_sprite.png": preload("res://Textures/Metal/Band/laurelei.png"),
 }
-# Each 144x136 cell occupies the same world space as the original 72x68.
-const ART_SCALE := Vector2(0.5, 0.5)
+# Each 288x272 cell occupies the same world space as the original 72x68.
+const ART_SCALE := Vector2(0.25, 0.25)
 const MAX_CYCLES := 2.125
 const BASE_SPEED := 60.0
 const SOLE := 30.0
@@ -32,15 +32,15 @@ func setup(target: Sprite2D, selection: String) -> void:
     sprite.vframes = 1
     sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
     sprite.centered = true
-    sprite.offset = Vector2(0, -68)
+    sprite.offset = Vector2(0, -136)
     sprite.position = Vector2(0, SOLE)
     sprite.scale = ART_SCALE
     sprite.flip_h = false
     var shade := Polygon2D.new()
     shade.name = "FootShadow"
     shade.color = Color(0.04,0.015,0.07,0.45)
-    shade.position = Vector2(0,-2)
-    shade.scale = Vector2(2,2)
+    shade.position = Vector2(0,-4)
+    shade.scale = Vector2(4,4)
     shade.show_behind_parent = true
     var points := PackedVector2Array()
     for i in 20:

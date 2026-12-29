@@ -27,6 +27,8 @@ func _get_player():
     return p
 
 func _ready():
+    if not preload("res://Utility/shot_budget.gd").admit(self, "bone_smash"):
+        return
     preload("res://Utility/base_fx.gd").attach(self, "bone_smash")
 
 

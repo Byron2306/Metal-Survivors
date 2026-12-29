@@ -17,12 +17,16 @@ var last_movement: Vector2 = Vector2.ZERO
 var angle: Vector2 = Vector2.ZERO
 var angle_less: Vector2 = Vector2.ZERO
 var angle_more: Vector2 = Vector2.ZERO
+var target_enemy: Node2D
+var retarget_in := 0.0
 var _age: float = 0.0
 var cam: Camera2D = null
 
 @onready var player = get_tree().get_first_node_in_group("player")
 
 func _ready() -> void :
+    if not preload("res://Utility/shot_budget.gd").admit(self, "tornado"):
+        return
     preload("res://Utility/base_fx.gd").attach(self, "tornado")
 
     add_to_group("enemy_tornado")
@@ -129,25 +133,25 @@ func _physics_process(delta: float) -> void :
 
 
     if cam:
-        var half = get_viewport_rect().size * 0.5 * cam.zoom
-        var bounds = Rect2(cam.global_position - half, half * 2).grow(100)
+        var bounds := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect().grow(100.0)
         if not bounds.has_point(global_position):
             queue_free()
             return
 
 
     if level >= 3:
-        var nearest: Node = null
-        var best_d: float = homing_radius
-        for e in get_tree().get_nodes_in_group("enemy"):
-            var d: float = e.global_position.distance_to(global_position)
-            if d < best_d:
-                best_d = d
-                nearest = e
-        if nearest:
-            var target_dir = (nearest.global_position - global_position).normalized()
-            angle = angle.lerp(target_dir, 0.1)
-
+        retarget_in -= delta
+        if retarget_in <= 0.0:
+            retarget_in = 0.15
+            target_enemy = null
+            var best_sq := homing_radius * homing_radius
+            for e in get_tree().get_nodes_in_group("enemy"):
+                var d := global_position.distance_squared_to(e.global_position)
+                if d < best_sq:
+                    best_sq = d
+                    target_enemy = e
+        if is_instance_valid(target_enemy):
+            angle = angle.lerp(global_position.direction_to(target_enemy.global_position), 0.1)
 
     position += angle * speed * delta
 

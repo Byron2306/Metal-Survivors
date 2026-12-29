@@ -28,6 +28,8 @@ var glow_base_scale: Vector2 = Vector2(0, 0)
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 func _ready() -> void :
+    if not preload("res://Utility/shot_budget.gd").admit(self, "razor_pick"):
+        return
 
     set_physics_process(true)
     _base_speed = speed
@@ -103,9 +105,7 @@ func _physics_process(delta: float) -> void :
 
 
     if cam:
-        var half = viewport_size * 0.5 * cam.zoom
-        var center = cam.global_position
-        var bounds = Rect2(center - half, half * 2)
+        var bounds := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
         if not bounds.has_point(global_position):
             queue_free()
 

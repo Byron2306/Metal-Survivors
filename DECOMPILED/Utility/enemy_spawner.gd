@@ -145,28 +145,28 @@ func _on_timer_timeout() -> void :
 
 
 
+        # Reserve capacity across the entire batch, including dynamic enemies.
+        var current_max := _normal_limit()
+        var active_count := get_tree().get_node_count_in_group("enemy")
+        if active_count >= current_max:
+            return
         if EARLY_ENEMY_UNLOCK and time % 3 == 0:
             _spawn_from_dynamic_pool()
+            active_count = get_tree().get_node_count_in_group("enemy")
 
         # ── Minimum-enemy floor: refill when screen feels empty ───────────────
         var current_min: int = BASE_MIN_ENEMIES + clampi(int(float(time) / 120.0), 0, 6)
-        var active_count: int = get_tree().get_nodes_in_group("enemy").size()
         if active_count < current_min and not boss_spawned and _all_enemy_scenes.size() > 0:
             var deficit: int = current_min - active_count
             var fill_scene: PackedScene = _all_enemy_scenes[randi() % _all_enemy_scenes.size()]
-            for _i in range(mini(deficit, 4)):  # spawn at most 4 per tick to avoid stutters
+            for _i in range(mini(mini(deficit, 4), current_max - active_count)):  # spawn at most 4 per tick to avoid stutters
                 var fill_enemy = fill_scene.instantiate()
                 apply_enemy_scaling(fill_enemy, time)
                 _assign_movement_pattern(fill_enemy, time)
                 enemy_array.append(fill_enemy)
                 add_child(fill_enemy)
+                active_count += 1
                 fill_enemy.global_position = get_random_position()
-
-        # ── Hard cap: skip normal spawning if screen is already full ──────────
-        var current_max: int = int(lerpf(float(BASE_MAX_ENEMIES), float(PEAK_MAX_ENEMIES), clampf(float(time) / 1200.0, 0.0, 1.0)))
-        active_count = get_tree().get_nodes_in_group("enemy").size()
-        if active_count >= current_max:
-            return
 
         for spawn in spawns:
             if spawn is Resource:
@@ -191,7 +191,8 @@ func _on_timer_timeout() -> void :
                     else:
                         spawn.set("spawn_delay_counter", 0)
                         var counter = 0
-                        while counter < enemy_num:
+                        while counter < enemy_num and active_count < current_max:
+                            active_count += 1
                             var enemy = enemy_scene.instantiate()
                             apply_enemy_scaling(enemy, time)
 
@@ -216,7 +217,13 @@ func _should_trigger_special_event(chance_multiplier: float) -> bool:
     var chance: float = (0.01 + (float(time) / 1200.0) * 0.02) * chance_multiplier
     return randf() < chance
 
+func _normal_limit() -> int:
+    return int(lerpf(float(BASE_MAX_ENEMIES), float(PEAK_MAX_ENEMIES), clampf(float(time) / 1200.0, 0.0, 1.0)))
+
 func _spawn_from_dynamic_pool() -> void :
+    var slots := _normal_limit() - get_tree().get_node_count_in_group("enemy")
+    if slots <= 0:
+        return
     if _all_enemy_scenes.is_empty() or not player:
         return
 
@@ -231,7 +238,7 @@ func _spawn_from_dynamic_pool() -> void :
 
 
     var spawn_count: int = 1 + randi() % 3
-    for i in range(spawn_count):
+    for i in range(mini(slots, spawn_count)):
         var enemy = scene.instantiate()
         apply_enemy_scaling(enemy, time)
         _assign_movement_pattern(enemy, time)
@@ -261,11 +268,16 @@ func _spawn_special_event() -> void :
         event_type, player.global_position, scenes_array, time, viewport_size
     )
 
+    # Allow special formations some headroom. Boss gates run before this.
+    var remaining := PEAK_MAX_ENEMIES + 16 - get_tree().get_node_count_in_group("enemy")
     for data in spawn_data:
+        if remaining <= 0:
+            break
         var scene: PackedScene = data.get("scene") as PackedScene
         if scene == null:
             continue
 
+        remaining -= 1
         var enemy = scene.instantiate()
         apply_enemy_scaling(enemy, time)
 

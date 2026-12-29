@@ -29,6 +29,8 @@ const AURA_PULSE_MULT: = 0.25
 const AURA_PULSE_SPEED: = 1.0
 
 func _ready() -> void :
+    if not preload("res://Utility/shot_budget.gd").admit(self, "ice_spear"):
+        return
     preload("res://Utility/base_fx.gd").attach(self, "ice_spear")
     _set_stats()
     sprite.scale = Vector2.ONE * attack_size
@@ -71,13 +73,20 @@ func _ready() -> void :
     if not despawn_timer.is_connected("timeout", timer_c):
         despawn_timer.connect("timeout", timer_c)
 
+    # The parent assigns every extra spear its target in the same volley.
+    if not spawn_extras:
+        despawn_timer.start()
+        return
     var enemies: Array = get_tree().get_nodes_in_group("enemy")
 
 
     if level > 1 and spawn_extras:
         spawn_extras = false
         var spears: Array = [self]
-        for i in range(level - 1):
+        var extras := level - 1
+        if player and "shot_budget" in player:
+            extras = mini(extras, player.shot_budget.available("ice_spear"))
+        for i in range(extras):
             var extra = IceSpearScene.instantiate() as Area2D
             extra.level = level
             extra.spawn_extras = false

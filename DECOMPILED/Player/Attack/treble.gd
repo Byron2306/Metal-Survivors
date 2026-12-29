@@ -15,6 +15,8 @@ var max_bounces: int = 0
 var _base_scale: Vector2 = Vector2.ONE
 
 func _ready() -> void :
+    if not preload("res://Utility/shot_budget.gd").admit(self, "treble"):
+        return
     preload("res://Utility/base_fx.gd").attach(self, "treble")
     set_physics_process(true)
     _base_scale = scale
@@ -41,10 +43,7 @@ func _ready() -> void :
 func _physics_process(delta: float) -> void :
     position += direction * speed * delta
     if cam:
-        viewport_size = get_viewport().get_visible_rect().size if get_viewport() else viewport_size
-        var half = (viewport_size * cam.zoom) * 0.5
-        var center = cam.global_position
-        var bounds = Rect2(center - half, half * 2)
+        var bounds := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
         if not bounds.has_point(global_position):
             queue_free()
 

@@ -28,6 +28,8 @@ const MIN_CHARM: int = 2
 const MAX_CHARM: int = 5
 
 func _ready() -> void :
+    if not preload("res://Utility/shot_budget.gd").admit(self, "rebellion"):
+        return
     preload("res://Utility/base_fx.gd").attach(self, "rebellion")
     _update_level_stats()
     lifetime_timer.wait_time = base_duration
@@ -43,12 +45,17 @@ func _ready() -> void :
     _clamp_growth_scale()
     _apply_growth()
 
+var charm_wait := 0.0
+
 func _process(delta: float) -> void :
     _elapsed += delta
     _growth_scale *= pow(1.0 + base_growth_rate, delta)
     _clamp_growth_scale()
     _apply_growth()
-    _apply_charm_to_overlaps()
+    charm_wait -= delta
+    if charm_wait <= 0.0:
+        charm_wait = 0.10
+        _apply_charm_to_overlaps()
 
 func _apply_growth() -> void :
     anarchy_sprite.scale = Vector2(_growth_scale, _growth_scale)
@@ -107,6 +114,8 @@ func _get_max_scale_for_viewport() -> float:
 
 func _apply_charm_to_overlaps() -> void :
     _clean_charmed_list()
+    if _charmed_enemies.size() >= MAX_CHARM:
+        return
     var overlaps = []
     for body in aura_area.get_overlapping_bodies():
         if body == null:

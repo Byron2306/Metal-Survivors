@@ -10,8 +10,6 @@ extends Area2D
 var hits_remaining: int = 2
 var velocity: Vector2 = Vector2.ZERO
 var sprite_size_scale: float = 1.0
-var viewport_rect: Rect2
-var is_bouncing: bool = false
 var enemies_in_range: Array = []
 var bounce_count: int = 0
 var max_bounces: int = 0
@@ -49,21 +47,12 @@ var base_scales: Dictionary = {
 var glow_tween: Tween
 
 func _ready() -> void :
+    if not preload("res://Utility/shot_budget.gd").admit(self, "corpse_rain"):
+        return
     preload("res://Utility/base_fx.gd").attach(self, "corpse_rain")
 
     collision_layer = 3
     collision_mask = 2
-
-
-    velocity = Vector2(0, fall_speed)
-
-
-    var camera = get_tree().get_first_node_in_group("player_camera")
-    if camera:
-        viewport_rect = camera.get_viewport_rect()
-        viewport_rect.position += camera.global_position - viewport_rect.size / 2
-    else:
-        viewport_rect = Rect2(Vector2.ZERO, get_viewport_rect().size)
 
 
     var sprite_nodes = {
@@ -79,8 +68,7 @@ func _ready() -> void :
             sprite_nodes[key].scale = base_scales[key]
         if not sprite_nodes[sprite_type].texture:
             push_error("No texture set for " + sprite_type + " sprite in CorpseRain")
-        else:
-            _update_glow(sprite_nodes[sprite_type])
+
     else:
         push_error("Invalid sprite_type: " + sprite_type + " in CorpseRain")
         sprite_type = "head"
@@ -90,11 +78,12 @@ func _ready() -> void :
 
 
     update_stats()
+    velocity = Vector2(0, fall_speed)
 
 
     var player = get_tree().get_first_node_in_group("player")
     if player:
-        max_bounces = int(floor((player.effect_duration_multiplier - 1.0) * 10))
+        max_bounces = clampi(roundi((player.effect_duration_multiplier - 1.0) * 10), 0, 3)
 
 
     if not is_connected("body_entered", Callable(self, "_on_body_entered")):
@@ -145,34 +134,22 @@ func update_stats() -> void :
     else:
         push_error("CollisionShape2D has no CircleShape2D in CorpseRain")
 
-    print("💀 [CORPSE DEBUG] Updated stats, type=", sprite_type, ", level=", level, ", damage=", damage, ", sprite_size_scale=", sprite_size_scale, ", sprite_scale=", sprite_nodes[sprite_type].scale)
 
-func _physics_process(delta: float) -> void :
-
-    if not is_bouncing:
-        velocity.y += 400 * delta
-
-
+func _physics_process(delta: float) -> void:
+    # Gravity must continue after both enemy and floor contacts.
+    velocity.y += 400.0 * delta
     global_position += velocity * delta
-
-
     rotation += rotation_speed * delta
-
-
-    var camera = get_tree().get_first_node_in_group("player_camera")
-    var viewport_bottom = viewport_rect.position.y + viewport_rect.size.y
-    if camera:
-        viewport_bottom = camera.global_position.y + 360
-
-    if global_position.y >= viewport_bottom:
-        if bounce_count < max_bounces:
-            bounce_count += 1
-            velocity.y = - abs(velocity.y) * 0.6
-            velocity.x = randf_range(-100, 100)
-            is_bouncing = true
-            hit_enemies.clear()
-        else:
+    var bounds := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
+    if global_position.y >= bounds.end.y and velocity.y > 0.0:
+        if bounce_count >= max_bounces:
             queue_free()
+            return
+        global_position.y = bounds.end.y - 1.0
+        bounce_count += 1
+        velocity.y = -minf(velocity.y * 0.55, 235.0)
+        velocity.x = randf_range(-100, 100)
+        hit_enemies.clear()
 
 func _update_glow(active_sprite: Sprite2D) -> void :
     if not glow_sprite or not active_sprite:
@@ -216,7 +193,6 @@ func _on_body_entered(body: Node) -> void :
             velocity = - angle * bounce_speed
             velocity.y = - abs(velocity.y)
             velocity.x += randf_range(-50, 50)
-            is_bouncing = true
             hit_enemies.clear()
         else:
             hits_remaining -= 1

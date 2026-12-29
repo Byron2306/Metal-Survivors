@@ -19,6 +19,8 @@ var _aura_base_scale: Vector2 = Vector2.ONE
 var _aura_active: bool = false
 
 func _ready() -> void :
+    if not preload("res://Utility/shot_budget.gd").admit(self, "bass"):
+        return
     preload("res://Utility/base_fx.gd").attach(self, "bass")
     set_physics_process(true)
     _base_scale = scale
@@ -75,10 +77,7 @@ func _physics_process(delta: float) -> void :
 
         aura_sprite.modulate.a = clamp(0.6 * (0.8 + 0.4 * (0.5 + 0.5 * sin(_aura_time * TAU * 1.0))), 0.05, 1.0)
     if cam:
-        viewport_size = get_viewport().get_visible_rect().size if get_viewport() else viewport_size
-        var half = (viewport_size * cam.zoom) * 0.5
-        var center = cam.global_position
-        var bounds = Rect2(center - half, half * 2)
+        var bounds := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
         if not bounds.has_point(global_position):
             queue_free()
 

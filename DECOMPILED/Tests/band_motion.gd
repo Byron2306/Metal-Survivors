@@ -18,12 +18,12 @@ func check():
         used[sprite.texture.resource_path] = true
         assert(sprite.frame == 0 and sprite.hframes == 5)
         var sheet := sprite.texture.get_image()
-        assert(sheet.get_size()==Vector2i(720,136))
+        assert(sheet.get_size()==Vector2i(1440,272))
         var poses := {}
         for i in 5:
-            var pose := sheet.get_region(Rect2i(i*144,0,144,136))
+            var pose := sheet.get_region(Rect2i(i*288,0,288,272))
             var rect := pose.get_used_rect()
-            assert(rect.size.y >= 96 and rect.end.y == 136 and rect.size.x > 36 and rect.position.x > 0 and rect.end.x < 144)
+            assert(rect.size.y >= 192 and rect.end.y == 272 and rect.size.x > 72 and rect.position.x > 0 and rect.end.x < 288)
             poses[hash(pose.get_data())] = true
         assert(poses.size()==5)
         var played := {}

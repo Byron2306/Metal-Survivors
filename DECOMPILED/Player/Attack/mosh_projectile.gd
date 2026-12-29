@@ -20,6 +20,8 @@ var level: int = 0
 @onready var snd_bounce: AudioStreamPlayer = $snd_bounce
 
 func _ready() -> void :
+    if not preload("res://Utility/shot_budget.gd").admit(self, "mosh_projectile"):
+        return
     # Animate the actual fighter instead of covering him with the inventory icon.
     sprite.texture = preload("res://Textures/Metal/mosher.png")
     sprite.hframes = 6
