@@ -364,6 +364,13 @@ func retire_weapon(base: String) -> void:
             AmpWaveAttackTimer.stop()
 
 func _ready() -> void :
+    var route := Global.selected_level.get_file().get_basename()
+    if get_tree().current_scene:
+        var actual := get_tree().current_scene.scene_file_path.get_file().get_basename()
+        if Global.career.STAGES.has(actual):
+            route = actual
+    Global.career.begin(route,str(Global.selected_character).get_file())
+    add_child(preload("res://Career/pass.gd").new())
     _mount_run_editor()
     ascensions.name = "Ascensions"
     add_child(ascensions)
@@ -839,6 +846,8 @@ func _input(event):
         _toggle_pause_menu()
 
     if event is InputEventKey and event.pressed and not event.echo:
+        if event.keycode in [KEY_P,KEY_T,KEY_B] or (OS.is_debug_build() and event.keycode in [KEY_O,KEY_F]):
+            Global.practice()
         if OS.is_debug_build() and event.keycode == KEY_O and not get_tree().paused:
             if event.shift_pressed:
                 debug_add_full_upgrade("facemelt","weapon")
@@ -909,6 +918,7 @@ func _spawn_test_pickup() -> void:
 
 
 func _activate_skip_cheat() -> void :
+    Global.practice()
 
     var target_time: = 1170
     var spawner = get_tree().get_first_node_in_group("enemy_spawner")
@@ -1163,6 +1173,7 @@ func _on_pause_resume() -> void :
     get_tree().paused = false
 
 func _on_pause_quit() -> void :
+    Global.career.finish("quit")
     if pause_menu:
         pause_menu.call("close")
     get_tree().paused = false
@@ -2689,6 +2700,7 @@ func get_random_item():
         return null
 
 func debug_add_full_upgrade(base: String, kind: String) -> void :
+    Global.practice()
     if not UpgradeDb or not UpgradeDb.UPGRADES:
         return
     var owned_weapon_bases: = {}
@@ -2731,6 +2743,7 @@ func debug_add_full_upgrade(base: String, kind: String) -> void :
 
 
 func change_time(argtime = 0):
+    Global.career.tick(int(argtime))
     time = argtime
     var get_m = int(time / 60.0)
     var get_s = time % 60
@@ -2778,29 +2791,9 @@ func death():
         return
 
     await get_tree().create_timer(0.1).timeout
-    var enemies = get_tree().get_nodes_in_group("enemy")
-    var boss_alive = false
-    for enemy in enemies:
-        if enemy.scene_file_path in [
-            "res://Enemy/death18.tscn", 
-            "res://Enemy/black18.tscn", 
-            "res://Enemy/enemy18.tscn", 
-            "res://Enemy/doom18.tscn", 
-            "res://Enemy/glam18.tscn", 
-            "res://Enemy/folk18.tscn", 
-            "res://Enemy/prog18.tscn", 
-            "res://Enemy/indus18.tscn", 
-            "res://Enemy/nu18.tscn", 
-            "res://Enemy/power18.tscn", 
-            "res://Enemy/punk18.tscn"
-        ]:
-            boss_alive = true
-            break
-    if time >= 1180 and not boss_alive:
-        _on_boss_defeated()
-    elif time >= 1200:
-        _on_boss_defeated()
-    else:
+    # Only the boss death signal grants victory, even at the time limit.
+    if not Global.career.data.run.is_empty():
+        Global.career.finish("loss")
         deathPanel.visible = true
         get_tree().paused = true
         var tween = deathPanel.create_tween()
@@ -2813,6 +2806,7 @@ func death():
 
 
 func _on_spawner_changetime(_time: int):
+    Global.career.tick(_time)
     if _time == 1180:
         var enemies = get_tree().get_nodes_in_group("enemy")
         for enemy in enemies:
@@ -2822,6 +2816,9 @@ func _on_spawner_changetime(_time: int):
 
 
 func _on_boss_defeated():
+    if Global.career.data.run.is_empty():
+        return
+    Global.career.finish("win")
 
     if deathPanel:
         deathPanel.visible = true

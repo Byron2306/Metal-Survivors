@@ -40,10 +40,8 @@ func _input(event: InputEvent) -> void:
 func _credit() -> void:
     if not OS.is_debug_build():
         return
+    Global.practice()
+    if Global.career.slot!="Sandbox":
+        return
     Global.add_gold(AMOUNT)
-    var file := FileAccess.open(Global.SAVE_PATH, FileAccess.READ)
-    var data = JSON.parse_string(file.get_as_text()) if file else null
-    if data is Dictionary and int(data.get("gold",-1)) == Global.gold:
-        balance.text = "Gold  %d   /   Saved" % Global.gold
-    else:
-        balance.text = "Gold  %d   /   SAVE FAILED" % Global.gold
+    balance.text = "%d  /  " % Global.gold + ("SAVE FAILED" if Global.career.locked else "Saved")

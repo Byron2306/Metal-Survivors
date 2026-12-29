@@ -50,11 +50,16 @@ func _ready():
     z_index = 10
     process_mode = Node.PROCESS_MODE_PAUSABLE
     last_pos = hero.global_position
-    var file := ConfigFile.new()
-    if file.load(save_path) == OK:
+    if save_path=="user://guitar_vault.cfg":
         for i in LIST.size():
-            if i not in owned and file.get_value("guitars",LIST[i][0],false)==true:
+            if LIST[i][0] in get_node("/root/Global").career.data.guitars and i not in owned:
                 owned.append(i)
+    else:
+        var file := ConfigFile.new()
+        if file.load(save_path) == OK:
+            for i in LIST.size():
+                if i not in owned and file.get_value("guitars",LIST[i][0],false)==true:
+                    owned.append(i)
     menu = preload("res://Guitars/rack.gd").new()
     add_child(menu)
 
@@ -62,10 +67,15 @@ func unlock(i: int):
     if i in owned or audition:
         return
     owned.append(i)
-    var file := ConfigFile.new()
-    for id in owned:
-        file.set_value("guitars",LIST[id][0],true)
-    save_failed = file.save(save_path)!=OK
+    if save_path=="user://guitar_vault.cfg":
+        if LIST[i][0] not in get_node("/root/Global").career.data.guitars:
+            get_node("/root/Global").career.data.guitars.append(LIST[i][0])
+        save_failed = not get_node("/root/Global").career.save()
+    else:
+        var file := ConfigFile.new()
+        for id in owned:
+            file.set_value("guitars",LIST[id][0],true)
+        save_failed = file.save(save_path)!=OK
     announce("Unlocked   /   "+LIST[i][0] if not save_failed else "Save failed   /   unlocked for this run only")
 
 func announce(message: String):
@@ -75,6 +85,7 @@ func announce(message: String):
 func claimed(reward):
     cases += 1
     if reward is int:
+        get_node("/root/Global").career.ascended(reward)
         unlock(7 if reward>=19 else 4)
     if cases == 2:
         unlock(6)
@@ -88,12 +99,14 @@ func equip(i: int) -> bool:
     if i not in owned:
         if not OS.is_debug_build() or not menu.preview:
             return false
+        get_node("/root/Global").practice()
         audition = true
     equipped.append(i)
     announce(LIST[i][0]+"   /   tuned up")
     return true
 
 func slain():
+    get_node("/root/Global").career.slain()
     kills += 1
     if kills == 100:
         unlock(2)

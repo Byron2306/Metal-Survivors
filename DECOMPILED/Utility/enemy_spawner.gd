@@ -43,8 +43,9 @@ var boss_resource_paths = [
     "res://Enemy/doom18.tscn", 
     "res://Enemy/black18.tscn", 
     "res://Enemy/enemy18.tscn", 
-        "res://Enemy/power18.tscn", 
-        "res://Enemy/viking18.tscn"
+    "res://Enemy/power18.tscn",
+    "res://Enemy/viking18.tscn",
+    "res://Enemy/punk18.tscn"
 
 ]
 
@@ -182,7 +183,7 @@ func _on_timer_timeout() -> void :
                 var enemy_spawn_delay: float = maxf(base_spawn_delay / SPAWN_DELAY_DIVISOR, 1.0)
 
 
-                if boss_spawned and enemy_scene and enemy_scene.resource_path in boss_resource_paths:
+                if enemy_scene and enemy_scene.resource_path in boss_resource_paths:
                     continue
 
                 if enemy_scene and time >= time_start and time <= time_end_spawn:
@@ -521,6 +522,7 @@ func _spawn_miniboss(gate_time: int) -> void:
 func _drop_case(dead: Node2D) -> void:
     if not is_instance_valid(player) or not dead.has_meta("case_gate"):
         return
+    get_node("/root/Global").career.miniboss(int(dead.get_meta("case_gate")))
     player.cases.call_deferred("drop",dead.global_position)
 
 func _attach_miniboss_widget(widget: Node, mb: Node, gate_index: int) -> void:

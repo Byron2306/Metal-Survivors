@@ -1,0 +1,294 @@
+extends RefCounted
+# Career v1. Slots own their wallet, purchases and guitars as one transaction.
+const VERSION := 1
+const RANKS := ["Garage Nobody","Local Noise","Opening Act","Underground Sensation","Rising Star","Headliner","Metal Icon","Living Legend","Metal God","Immortal"]
+const GATES := [0,500,1500,3000,5000,8000,12000,18000,26000,40000]
+const START := ["Hellrunner","Cold Snap","Thunderbolt"]
+const STAGES := {"level2":"Black Metal","world":"Death Metal","level3":"Thrash Metal","level5":"Power Metal","level4":"Doom Metal","level6":"Glam Metal","level7":"Folk Metal","level8":"Prog Metal","level9":"Industrial Metal","level10":"Nu Metal","level11":"Viking Metal","level12":"Punk Rock"}
+const SLOTS := ["Imported","Fresh","Sandbox"]
+var root := "user://"
+var slot := ""
+var data := {}
+var limits := {}
+var message := ""
+var locked := false
+var revision := 0
+var last_path := ""
+var transient := false
+
+func blank() -> Dictionary:
+    return {"version":VERSION,"slot":slot,"gold":0,"meta_upgrades":{},"guitars":START.duplicate(),"fame":0,"clears":[],"serial":0,"totals":{"runs":0,"wins":0,"minutes":0,"kills":0,"minibosses":0,"evolutions":0,"unions":0},"discoveries":[],"performers":{},"run":{},"last":{}}
+
+func file(name:String) -> String:
+    return root.path_join(name)
+
+func path(index:int) -> String:
+    return file("career_v1/"+slot.to_lower()+"."+str(index)+".json")
+
+func has_legacy() -> bool:
+    return FileAccess.file_exists(file("meta_progression.save")) or FileAccess.file_exists(file("guitar_vault.cfg")) or FileAccess.file_exists(file("career_v1/imported.0.json")) or FileAccess.file_exists(file("career_v1/imported.1.json"))
+
+func rank() -> int:
+    return GATES.bsearch(int(data.fame),false)
+
+func status() -> String:
+    var i := rank()
+    var next := " / %d" % GATES[i] if i < GATES.size() else ""
+    return "%s   •   %s   •   %d%s Fame" % [slot,RANKS[i-1],data.fame,next]
+
+func natural(v) -> bool:
+    return (v is int or v is float) and v >= 0 and v < 9007199254740992 and floor(v)==v
+
+func wallet_ok(d) -> bool:
+    if not d is Dictionary or not natural(d.get("gold")) or not d.get("meta_upgrades") is Dictionary:
+        return false
+    for k in d.meta_upgrades:
+        if not limits.has(k) or not natural(d.meta_upgrades[k]) or d.meta_upgrades[k] > limits[k].max_level:
+            return false
+    return true
+
+func valid(d) -> bool:
+    if not wallet_ok(d) or d.get("version")!=VERSION or d.get("slot")!=slot:
+        return false
+    if not natural(d.get("fame")) or not natural(d.get("serial")) or not d.get("guitars") is Array or not d.get("clears") is Array:
+        return false
+    if not d.get("totals") is Dictionary or not d.get("performers") is Dictionary or not d.get("discoveries") is Array:
+        return false
+    for row in [d.totals]+d.performers.values():
+        if not row is Dictionary:
+            return false
+        for k in blank().totals:
+            if not natural(row.get(k)):
+                return false
+    for key in START:
+        if key not in d.guitars:
+            return false
+    for item in d.guitars + d.clears:
+        if not item is String:
+            return false
+    for field in ["run","last"]:
+        var r = d.get(field)
+        if not r is Dictionary:
+            return false
+        if not r.is_empty():
+            for k in ["id","minutes","kills","earned","evolutions","unions","boss_bonus","first_bonus"]:
+                if not natural(r.get(k)):
+                    return false
+            if not r.get("gates") is Array or not r.get("stage") is String or not r.get("character") is String or not r.get("outcome") is String:
+                return false
+    return true
+
+func read_copy(p:String) -> Dictionary:
+    var f := FileAccess.open(p,FileAccess.READ)
+    if not f:
+        return {}
+    var json := JSON.new()
+    if json.parse(f.get_as_text()) != OK or not json.data is Dictionary:
+        return {}
+    var envelope:Dictionary = json.data
+    if envelope.get("version",0) != VERSION:
+        if envelope.has("version"):
+            locked = true
+            message = "Different save version. Writes blocked."
+        return {}
+    var body = envelope.get("body")
+    if not body is String or body.sha256_text() != envelope.get("checksum"):
+        return {}
+    if json.parse(body)!=OK or not valid(json.data) or not natural(json.data.get("revision")):
+        return {}
+    return json.data
+
+func fail(reason:String) -> bool:
+    message = reason
+    locked = true
+    push_warning(reason)
+    return false
+
+func write_text(p:String, content:String) -> bool:
+    var f := FileAccess.open(p,FileAccess.WRITE)
+    if not f:
+        return false
+    f.store_string(content)
+    f.flush()
+    var ok := f.get_error()==OK
+    f.close()
+    return ok and FileAccess.get_file_as_string(p)==content
+
+func migrate() -> bool:
+    var originals := {}
+    for name in ["meta_progression.save","guitar_vault.cfg"]:
+        var original := file(name)
+        if not FileAccess.file_exists(original):
+            continue
+        var backup := file("career_v1/original-"+name)
+        var bytes := FileAccess.get_file_as_bytes(original)
+        if bytes.is_empty():
+            return false
+        if not FileAccess.file_exists(backup):
+            if DirAccess.copy_absolute(original,backup)!=OK:
+                return false
+        if FileAccess.get_file_as_bytes(backup)!=bytes:
+            return false
+        originals[name] = backup
+    for name in originals:
+        var backup:String = originals[name]
+        if name.ends_with(".save"):
+            var doc := JSON.new()
+            if doc.parse(FileAccess.get_file_as_string(backup))!=OK or not wallet_ok(doc.data):
+                return false
+            data.gold = int(doc.data.gold)
+            data.meta_upgrades = doc.data.meta_upgrades.duplicate(true)
+        else:
+            var cfg := ConfigFile.new()
+            if cfg.load(backup)!=OK or not cfg.has_section("guitars"):
+                return false
+            for item in cfg.get_section_keys("guitars"):
+                var v = cfg.get_value("guitars",item)
+                if not v is bool:
+                    return false
+                if v and item not in data.guitars:
+                    data.guitars.append(item)
+    return true
+
+func load_slot(which:String, upgrades:Dictionary, folder:="user://", seed:Dictionary={}) -> bool:
+    if which not in SLOTS:
+        return false
+    root = folder
+    limits = upgrades
+    slot = which
+    data = blank()
+    locked = false
+    transient = false
+    message = ""
+    revision = 0
+    last_path = ""
+    if DirAccess.make_dir_recursive_absolute(file("career_v1"))!=OK:
+        return fail("Career storage unavailable")
+    var present := 0
+    var usable := 0
+    for i in 2:
+        var p := path(i)
+        if FileAccess.file_exists(p):
+            present += 1
+            var copy := read_copy(p)
+            if copy.is_empty():
+                continue
+            usable += 1
+            if copy.revision > revision:
+                revision = int(copy.revision)
+                data = copy
+                last_path = p
+    if locked:
+        return false
+    if present > 0 and revision == 0:
+        return fail("Career copies damaged. Originals preserved.")
+    if revision == 0:
+        if slot == "Imported" and not migrate():
+            data = blank()
+            return fail("Legacy import blocked. Check original saves.")
+        if slot == "Sandbox" and not seed.is_empty():
+            data = seed.duplicate(true)
+            data.slot = slot
+            data.run = {}
+        if not save():
+            return false
+        return save()
+    if usable < 2:
+        message = "Recovered from a verified copy"
+    if not data.run.is_empty():
+        finish("interrupted")
+    return not locked
+
+func save() -> bool:
+    if locked:
+        return false
+    if transient:
+        return true
+    if not valid(data):
+        return fail("Invalid career. Writes blocked.")
+    var dest := path(1) if last_path==path(0) else path(0)
+    data.revision = revision+1
+    var body := JSON.stringify(data)
+    var text := JSON.stringify({"version":VERSION,"body":body,"checksum":body.sha256_text()})
+    var tmp := dest+".tmp"
+    if not write_text(tmp,text) or read_copy(tmp).is_empty() or DirAccess.rename_absolute(tmp,dest)!=OK:
+        return fail("Career save failed. Previous copy retained.")
+    revision += 1
+    last_path = dest
+    return true
+
+func begin(stage:String,character:String):
+    if not data.run.is_empty():
+        finish("interrupted")
+    data.serial = int(data.serial)+1
+    data.run = {"id":data.serial,"stage":stage,"character":character,"minutes":0,"kills":0,"earned":0,"gates":[],"evolutions":0,"unions":0,"boss_bonus":0,"first_bonus":0,"outcome":"active"}
+    save()
+
+func award(amount:int):
+    if data.run.is_empty() or amount<=0:
+        return
+    data.fame = int(data.fame)+amount
+    data.run.earned = int(data.run.earned)+amount
+    save()
+
+func tick(seconds:int):
+    var r:Dictionary = data.run
+    if r.is_empty():
+        return
+    var minutes := clampi(floori(seconds/60.0),0,20)
+    var delta := minutes-int(r.minutes)
+    if delta>0:
+        r.minutes = minutes
+        award(delta*10)
+
+func slain():
+    if data.run.is_empty():
+        return
+    data.run.kills = int(data.run.kills)+1
+    if data.run.kills%100==0:
+        award(10)
+
+func miniboss(gate:int):
+    if data.run.is_empty() or gate not in [300,600,900,1080] or gate in data.run.gates:
+        return
+    data.run.gates.append(gate)
+    award(75)
+
+func ascended(id:int):
+    if data.run.is_empty():
+        return
+    if id not in data.discoveries:
+        data.discoveries.append(id)
+    if id>=19:
+        data.run.unions += 1
+        award(100)
+    else:
+        data.run.evolutions += 1
+        award(50)
+
+func finish(outcome:String) -> bool:
+    var r:Dictionary = data.run
+    if r.is_empty() or outcome not in ["win","loss","quit","interrupted"]:
+        return false
+    if outcome=="win":
+        var bonus := (20-int(r.minutes))*10+300
+        r.minutes = 20
+        r.boss_bonus = 300
+        if STAGES.has(r.stage) and r.stage not in data.clears:
+            data.clears.append(r.stage)
+            bonus += 500
+            r.first_bonus = 500
+        data.fame = int(data.fame)+bonus
+        r.earned += bonus
+    if not data.performers.has(r.character):
+        data.performers[r.character] = blank().totals
+    for row in [data.totals,data.performers[r.character]]:
+        row.runs += 1
+        row.wins += int(outcome=="win")
+        row.minibosses += r.gates.size()
+        for k in ["minutes","kills","evolutions","unions"]:
+            row[k] += r[k]
+    r.outcome = outcome
+    data.last = r
+    data.run = {}
+    return save()

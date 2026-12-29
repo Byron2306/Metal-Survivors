@@ -207,23 +207,84 @@ const CHARACTER_AUDIO: = {
 signal gold_changed(new_amount: int)
 signal meta_upgrades_changed()
 
-func _ready() -> void :
-    load_progress()
+const Profile = preload("res://Career/profile.gd")
+var career := Profile.new()
+var regular_slot := "Fresh"
+
+func _ready() -> void:
+    regular_slot = "Imported" if career.has_legacy() else "Fresh"
+    var pref := "user://career_v1/selected"
+    if FileAccess.file_exists(pref):
+        var chosen := FileAccess.get_file_as_string(pref)
+        if chosen == "Fresh" or (chosen=="Imported" and career.has_legacy()):
+            regular_slot = chosen
+    switch_profile(regular_slot)
+
+func switch_profile(which:String):
+    if which not in Profile.SLOTS:
+        return
+    if not career.data.get("run",{}).is_empty():
+        return
+    if which=="Sandbox" and not OS.is_debug_build():
+        return
+    var seed := career.data
+    var fresh := Profile.new()
+    fresh.load_slot(which,META_UPGRADES,"user://",seed)
+    career = fresh
+    if not career.locked and which!="Sandbox":
+        regular_slot = which
+        career.write_text("user://career_v1/selected",which)
+    sync_wallet()
+
+func sync_wallet():
+    gold = int(career.data.gold)
+    meta_upgrades = career.data.meta_upgrades.duplicate(true)
+    _validate_meta_levels()
     gold_changed.emit(gold)
     meta_upgrades_changed.emit()
 
-func add_gold(amount: int) -> void :
-    gold += amount
-    gold_changed.emit(gold)
-    save_progress()
+func practice():
+    if career.slot=="Sandbox":
+        return
+    if career.data.run.is_empty():
+        switch_profile("Sandbox")
+        return
+    # Bank legitimate milestones up to the edit, then fork only in memory.
+    var snapshot := career.data.duplicate(true)
+    career.finish("interrupted")
+    career = Profile.new()
+    career.slot = "Sandbox"
+    career.limits = META_UPGRADES
+    career.data = snapshot
+    career.data.slot = "Sandbox"
+    career.transient = true
 
-func spend_gold(amount: int) -> bool:
-    if gold >= amount:
+func title_return():
+    if not career.data.run.is_empty():
+        career.finish("quit")
+    if career.transient:
+        switch_profile(regular_slot)
+
+func add_gold(amount:int) -> void:
+    if amount<=0 or career.locked:
+        return
+    gold += amount
+    if not save_progress():
         gold -= amount
-        gold_changed.emit(gold)
-        save_progress()
-        return true
-    return false
+        career.data.gold = gold
+        return
+    gold_changed.emit(gold)
+
+func spend_gold(amount:int) -> bool:
+    if amount < 0 or amount > gold or career.locked:
+        return false
+    gold -= amount
+    if not save_progress():
+        gold += amount
+        career.data.gold = gold
+        return false
+    gold_changed.emit(gold)
+    return true
 
 func get_meta_level(id: String) -> int:
     return int(meta_upgrades.get(id, 0))
@@ -246,35 +307,30 @@ func purchase_meta_upgrade(id: String) -> bool:
     if level >= max_level:
         return false
     var cost = get_meta_cost(id)
-    if not spend_gold(cost):
+    if gold < cost or career.locked:
         return false
-    meta_upgrades[id] = level + 1
-    save_progress()
+    gold -= cost
+    meta_upgrades[id] = level+1
+    if not save_progress():
+        gold += cost
+        meta_upgrades[id] = level
+        career.data.gold = gold
+        career.data.meta_upgrades = meta_upgrades.duplicate(true)
+        return false
+    gold_changed.emit(gold)
     meta_upgrades_changed.emit()
     return true
 
-func save_progress() -> void :
-    var data = {
-        "gold": gold, 
-        "meta_upgrades": meta_upgrades
-    }
-    var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-    if file == null:
-        return
-    file.store_string(JSON.stringify(data))
+func save_progress() -> bool:
+    career.data.gold = gold
+    career.data.meta_upgrades = meta_upgrades.duplicate(true)
+    return career.save()
 
-func load_progress() -> void :
-    if not FileAccess.file_exists(SAVE_PATH):
-        return
-    var file = FileAccess.open(SAVE_PATH, FileAccess.READ)
-    if file == null:
-        return
-    var parsed = JSON.parse_string(file.get_as_text())
-    if typeof(parsed) != TYPE_DICTIONARY:
-        return
-    gold = int(parsed.get("gold", gold))
-    meta_upgrades = parsed.get("meta_upgrades", {})
-    _validate_meta_levels()
+func load_progress() -> void:
+    if not career.transient and career.data.run.is_empty():
+        switch_profile(career.slot)
+    else:
+        sync_wallet()
 
 func _validate_meta_levels() -> void :
     var cleaned: Dictionary = {}

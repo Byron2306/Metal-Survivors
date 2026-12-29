@@ -43,7 +43,10 @@ func _ready() -> void:
     head.add_child(label)
     god = CheckButton.new()
     god.text = "God mode"
-    god.toggled.connect(func(on): player.debug_god_mode = on)
+    god.toggled.connect(func(on):
+        get_node("/root/Global").practice()
+        player.debug_god_mode = on
+    )
     head.add_child(god)
     button(head,"Resume   [F3]",close)
     var bar := HBoxContainer.new()
@@ -144,6 +147,7 @@ func refresh() -> void:
             b.modulate = Color("ffbd57") if n == selected and n > 0 else Color.WHITE
 
 func edit(base: String, rank: int) -> void:
+    get_node("/root/Global").practice()
     status.text = player.run_editor.set_rank(player,base,rank)
     refresh()
 
@@ -153,14 +157,17 @@ func refresh_clock() -> void:
         jumps[gate].disabled = not sp or sp.boss_spawned or sp.time >= gate or sp._miniboss_spawned.has(gate)
 
 func jump(gate: int = Editor.FINAL) -> void:
+    get_node("/root/Global").practice()
     status.text = player.run_editor.jump(get_tree(),gate)
     refresh_clock()
 
 func chest() -> void:
+    get_node("/root/Global").practice()
     player.cases.drop(player.global_position)
     status.text = "Chest dropped at your feet. Resume to open."
 
 func phase(which: int) -> void:
+    get_node("/root/Global").practice()
     var method := "_enter_phase%d" % which
     for enemy in get_tree().get_nodes_in_group("enemy"):
         if enemy.has_method(method):

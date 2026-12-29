@@ -13,6 +13,10 @@ var music_player
 var slam_sfx
 
 func _ready():
+    Global.title_return()
+    var card = preload("res://Career/pass.gd").new()
+    card.title = true
+    add_child(card)
     if OS.is_debug_build():
         add_child(preload("res://Scripts/debug_gold.gd").new())
     title_top = $TitleContainer/TitleTop

@@ -1,0 +1,89 @@
+extends CanvasLayer
+# A compact title card for profile selection and a read-only in-run badge.
+var title := false
+var banner := Button.new()
+var details := Label.new()
+var wallet
+var prior := ""
+var elapsed := 0.0
+
+func _ready():
+    layer = 99
+    process_mode = Node.PROCESS_MODE_ALWAYS
+    wallet = get_node("/root/Global")
+    add_child(banner)
+    banner.clip_text = true
+    banner.focus_mode = Control.FOCUS_NONE
+    banner.add_theme_font_size_override("font_size",11)
+    banner.add_theme_color_override("font_color",Color("ffdb67"))
+    banner.pressed.connect(next_slot)
+    banner.visible = title
+    add_child(details)
+    details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    details.add_theme_font_size_override("font_size",11)
+    details.add_theme_constant_override("outline_size",4)
+    details.add_theme_color_override("font_outline_color",Color("120d1c"))
+    details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    get_viewport().size_changed.connect(layout)
+    layout()
+    refresh()
+
+func layout():
+    var size := get_viewport().get_visible_rect().size
+    banner.size = Vector2(330,25)
+    banner.position = Vector2(size.x-335,3)
+    details.size = Vector2(size.x,20)
+    details.position = Vector2(0, size.y-25 if title else size.y-22)
+
+func _input(event):
+    if not title or not event is InputEventKey or not event.pressed or event.echo:
+        return
+    if event.keycode == KEY_F6:
+        next_slot()
+    elif event.keycode == KEY_F7 and OS.is_debug_build() and wallet.career.slot=="Sandbox":
+        var c = wallet.career
+        c.data.fame = c.GATES[c.rank()] if c.rank()<10 else 0
+        c.save()
+        refresh()
+    else:
+        return
+    get_viewport().set_input_as_handled()
+
+func next_slot():
+    if not title:
+        return
+    var c = wallet.career
+    var options := ["Fresh"]
+    if c.has_legacy():
+        options.push_front("Imported")
+    if OS.is_debug_build():
+        options.append("Sandbox")
+    wallet.switch_profile(options[(options.find(c.slot)+1)%options.size()])
+    refresh()
+
+func _process(delta):
+    elapsed += delta
+    if elapsed >= 0.25:
+        elapsed = 0.0
+        refresh()
+
+func refresh():
+    var c = wallet.career
+    banner.text = "[F6]  "+c.status().replace("   •   "," • ")
+    banner.tooltip_text = c.status()
+    var summary := ""
+    if title:
+        if not c.data.last.is_empty():
+            summary = "Last gig   •   %s   •   +%d Fame" % [c.data.last.outcome.to_upper(),c.data.last.earned]
+        else:
+            summary = "Select a career with F6 or click the rank above"
+        if c.slot=="Sandbox":
+            summary = "SANDBOX   •   F7 tests next rank   •   F6 returns to career"
+    elif c.data.run.is_empty() and not c.data.last.is_empty():
+        summary = "+%d Fame    /    " % c.data.last.earned + c.status()
+    elif c.slot=="Sandbox":
+        summary = "SANDBOX   /   "+("Practice only" if c.transient else "Test profile")
+    if not c.message.is_empty():
+        summary = c.message
+    details.text = summary
+    details.modulate = Color("ff8064") if c.locked or c.slot=="Sandbox" else Color("ffda7e")
