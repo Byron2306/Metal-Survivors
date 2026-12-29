@@ -27,7 +27,7 @@ XDG_DATA_HOME="$profile" METAL_TEST_PROFILE="$profile" godot --headless --path .
 
 ## Garage • R1 completion and R2 pilot
 
-Play opens the Garage. Select a landmark or use D-pad, A and B. The photo cycles the 12 performers and opens Backstage. The amp leads to upgrades. The rack lists the eight guitars and their requirements. Pick equipment when entering a stage. The board tracks recruit conditions and offers First Blood at 500 Fame. Accept it and defeat a mini-boss to collect 150 Fame once. The extra Fame and contract completion use the same save as the mini-boss award.
+Play opens the Garage. Select a landmark or use D-pad, A and B. The photo cycles the 12 performers and opens Backstage. The amp leads to upgrades. The rack lists the 28 guitars and their requirements. Pick equipment when entering a stage. The board tracks recruit conditions and offers First Blood at 500 Fame. Accept it and defeat a mini-boss to collect 150 Fame once. The extra Fame and contract completion use the same save as the mini-boss award.
 
 The van starts Punk, Thrash or Glam. Win Thrash on Tour and reach 1,500 Fame to play Death Metal. Existing Foundation clears count. Free Play keeps every performer and stage selectable. New Free Play victories grant regular Fame, mastery, discoveries and genre records, but only Tour runs qualify for the next venue. The first-clear bonus is shared across modes. After a win or loss the result appears automatically. Quitting via pause also gives a report. Retry uses the recorded performer, stage and mode. Returning from temporary editor practice discards its rewards.
 
@@ -71,7 +71,7 @@ Tests/difficulty.gd verifies progression, controls, migration, attack geometry a
 
 Start Tour with Axel, Lucias, Brutus and Aiden. View each recruit condition in Band photo or Noticeboard. Prior careers retain earned XP and unlocks. Free Play keeps its open roster. Choose Bare Bones on the Tour map to play one gig with the standard opening weapons, native character stats, no amplifier purchases applied and no mastery stat bonuses. Victory recruits Artie. Retry repeats this setting. Switching it off before launch restores the standard rules. Purchases never leave the wallet.
 
-Band photo → Backstage opens each musician's loadout. The biography appears at 2. Cycle the original palette and looks unlocked at 3, 8 and 10. Choose an alternate opener at 4. Passive and legendary bonuses apply automatically at 5 and 10. At 7 the signature is permanently recorded for R6. F6 Sandbox allows testing any musician. Test level cycles that musician's effective mastery without writing XP to the regular profile.
+Band photo → Backstage opens each musician's loadout. The biography appears at 2. Cycle the original palette and looks unlocked at 3, 8 and 10. Choose an alternate opener at 4. Passive and legendary bonuses apply automatically at 5 and 10. At 7 the signature is permanently added to the Guitar Vault. F6 Sandbox allows testing any musician. Test level cycles that musician's effective mastery without writing XP to the regular profile.
 
 Select one objective per musician. Level 6 contracts pay 200 Fame once for the listed kill count in a single Tour run, including a loss or voluntary quit. Level 9 trials pay 400 once for winning the specified genre on Headliner or Hellfest. The bonuses are flat. Interruptions and Free Play do not complete objectives. Press the selected objective again to deselect it.
 
@@ -97,3 +97,32 @@ Passes grant 2 shards. Bronze through Platinum grant 2, 3, 4 and 5. First evolut
 Browse the 36 stage MP3s in Soundtrack. Play, pause, resume or stop. At track end playback advances to the next available local MP3. Leaving the tab restores Garage audio. Missing files stay unavailable. The installer includes no music.
 
 Each standard gig includes one reroll, one banish of a new item family and one skip. Select Banish then a new card, or press Cancel banish. The ban lasts for that run. Skip spends the level without taking an item. Bare Bones disables these actions. No gold or shard cost.
+
+## R6 • Legendary Instruments
+
+Press G during play or tap the guitar strip. Switch between four pages with Q/E, shoulder buttons or the tabs. Use arrows and Enter or select a card and press Equip. Closing the first choice starts the normal opening loadout. You can fill empty slots later. Each run starts with one slot, grows to two after the first claimed boss chest and reaches three after the third. Deferred chests do not count. No duplicate instruments or mid-run swaps. F6 Sandbox makes all 28 available in the run. On debug builds F8 preview of a locked guitar forks the run into practice.
+
+Originals retain their previous conditions. Each performer grants a signature at mastery 7. Prior signatures migrate automatically. All musicians can play any owned signature.
+
+| Performer | Instrument | Perk |
+| --- | --- | --- |
+| Axel | Pit Viper | Moving lashes three foes |
+| Lucias | Whiteout | Frost nova |
+| Brutus | Keg King | Kill-triggered blast |
+| Aiden | North Star | XP boost and level-up shockwave |
+| Doug | Grave Tax | Healing and bone shields |
+| Jesse | Switchblade | Double strike |
+| Malcolm | Keelbreaker | Boss-seeking strike |
+| Xavier | Twin Suns | Flanking explosions |
+| Stryker | Siege Engine | Armor and block retaliation |
+| Kyle | Last Laugh | Explosions and gold |
+| Laurelei | Stormglass | Moving lightning arcs |
+| Artie | Black Flag | Speed, pull and blast |
+
+Blood Cathedral needs Death Metal Bronze. World Eater needs a 1,000-kill Tour record. Ragnarök needs Viking Bronze. Black Mass needs The Black Mass evolution. Apocalypse Engine needs three distinct lifetime unions. Its repeat is limited to one pending direct evolved attack and cannot schedule another repeat.
+
+Open Garage → Guitar Vault → Fragments. Each Tour venue hides one tape. Touch its violet ring within 30 seconds of its appearance. Act I starts at 2:10, II at 2:30, III at 2:50 and IV at 3:10. Each tape is saved once. A missed tape can be retried. Three tapes unlock The Hollow One, six unlock The Conductor and twelve unlock The Silent String.
+
+The Hollow One caps health at one, doubles damage and blocks a hit every eight seconds. Last Encore revives it once at one HP. The Conductor uses three orbiting spirits. The Silent String replaces weapons with level-scaled attacks only if chosen at the opening prompt. A later pick adds a smaller pulse and preserves existing weapons.
+
+Tests/instruments.gd exercises profile migration, tapes, all pairs and selected trios with simulated enemies. Use a disposable profile as for Tests/garage.gd.

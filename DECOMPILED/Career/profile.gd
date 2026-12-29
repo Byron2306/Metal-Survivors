@@ -1,4 +1,5 @@
 extends RefCounted
+const Vault = preload("res://Guitars/vault.gd")
 const Archive = preload("res://Career/collection.gd")
 const Crew = preload("res://Career/band.gd")
 # Career v1. Slots own their wallet, purchases and guitars as one transaction.
@@ -52,6 +53,11 @@ func wallet_ok(d) -> bool:
     return true
 
 func valid(d) -> bool:
+    if not d.get("fragments",[]) is Array: return false
+    var seen_stages := {}
+    for stage in d.get("fragments",[]):
+        if not STAGES.has(stage) or seen_stages.has(stage): return false
+        seen_stages[stage] = true
     if d.has("collection") and not Archive.valid(d.collection): return false
     if not wallet_ok(d) or d.get("version")!=VERSION or d.get("slot")!=slot:
         return false
@@ -245,7 +251,7 @@ func load_slot(which:String, upgrades:Dictionary, folder:="user://", seed:Dictio
         message = "Recovered from a verified copy"
     if not data.run.is_empty():
         finish("interrupted")
-    elif not data.has("unlocks") or not data.has("records") or not data.has("charts") or not data.has("kits") or not data.has("collection"):
+    elif not data.has("unlocks") or not data.has("records") or not data.has("charts") or not data.has("kits") or not data.has("collection") or not data.has("fragments"):
         save()
     return not locked
 
@@ -254,6 +260,7 @@ func save() -> bool:
         return false
     Progress.evaluate(data)
     Archive.init(data)
+    Vault.reconcile(data)
     if transient:
         return true
     if not valid(data):

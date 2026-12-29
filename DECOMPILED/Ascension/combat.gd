@@ -133,6 +133,8 @@ func _physics_process(delta):
             var cd = 1.0 if part == 0 else clampf(1.0-hero.spell_cooldown,0.4,1.0)
             cooldowns[part] = row[3]*cd
             cast(part,id)
+            if "guitars" in hero and hero.guitars and hero.guitars.has_method("repeat_original"):
+                hero.guitars.repeat_original(part,id)
     while not jobs.is_empty() and jobs[0].at <= clock:
         execute(jobs.pop_front())
 

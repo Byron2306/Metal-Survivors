@@ -35,7 +35,11 @@ var additional_attacks: int = 0
 var base_grab_radius: float = 0.0
 
 var hp: int = 80
-var maxhp: int = 80
+var hollow := false
+var silent_run := false
+var maxhp: int = 80:
+    set(value):
+        maxhp = 1 if hollow else value
 var last_movement = Vector2.UP
 var time = 0
 var _cheat_buffer: = ""
@@ -596,8 +600,7 @@ func _finish_pause_menu_setup(pm: Node) -> void:
     var member_index = Global.career.Progress.BAND.find(member)
     crew.dress(sprite,member,kit.look)
     opening = (crew.ALT if kit.alt and not bare else crew.STOCK)[member_index]
-    for item in opening:
-        upgrade_character(item)
+    opening_waits = true
     if not bare:
         crew.traits(self,member,kit.level)
     _apply_character_attributes()
@@ -620,7 +623,7 @@ func _finish_pause_menu_setup(pm: Node) -> void:
     _play_voice("intro")
 
     set_expbar(experience, calculate_experiencecap())
-    _on_hurt_box_hurt(0, 0, 0)
+    if healthBar: healthBar.value = hp
 
 
     var gui_node_gold = get_node_or_null("GUILayer/GUI")
@@ -911,6 +914,16 @@ func _activate_skip_cheat() -> void :
 
 
 var opening := []
+var opening_waits := false
+func begin_set(vow:bool):
+    if not opening_waits: return
+    opening_waits = false
+    silent_run = vow
+    if vow:
+        opening = []
+    else:
+        for item in opening: upgrade_character(item)
+
 func _max_starting_weapon() -> void:
     var chosen = opening.duplicate()
     if "rebellion1" in chosen and "javelin1" in chosen:
@@ -2044,6 +2057,7 @@ func _focus_first_upgrade_card() -> void:
 
 
 func upgrade_character(upgrade, editing := false):
+    if silent_run and UpgradeDb.UPGRADES.get(upgrade,{}).get("type")=="weapon": return
     if banning and not editing and levelPanel.visible:
         var base_id = _base_name(upgrade)
         if bans_left<=0 or upgrade not in upgrade_options or base_id+"1" in collected_upgrades:
@@ -2704,6 +2718,7 @@ func get_random_item():
     var upgrade_count = owned_upgrade_bases.keys().size()
 
     for i in UpgradeDb.UPGRADES:
+        if silent_run and UpgradeDb.UPGRADES[i].type=="weapon": continue
         if i in avoid or (not banned.is_empty() and banned.has(_base_name(i))):
             continue
         if i in collected_upgrades:

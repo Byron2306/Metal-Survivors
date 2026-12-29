@@ -3,6 +3,19 @@ var rig
 var screen := Control.new()
 var opened := false
 var selected := 0
+const SECTIONS := [0,8,14,20,28]
+const LABELS := ["Originals","Signatures I","Signatures II","Legend & Forbidden"]
+
+func page() -> int:
+    return SECTIONS.bsearch(selected,false)-1
+
+func change_page(delta:int):
+    selected=SECTIONS[posmod(page()+delta,4)]
+
+func step(delta:int):
+    var n=page()
+    selected=SECTIONS[n]+posmod(selected-SECTIONS[n]+delta,SECTIONS[n+1]-SECTIONS[n])
+
 var preview := false
 var factor := 1.0
 var inset := Vector2.ZERO
@@ -32,7 +45,7 @@ func resize():
     screen.size=Vector2(640,360)
 
 func _process(_delta):
-    if not opened and not get_tree().paused and rig.hero.hp>0 and (rig.first or rig.prompt):
+    if not opened and not get_tree().paused and rig.hero.hp>0 and (rig.first or rig.prompt) and not rig.hero.cases.opened:
         rig.first=false
         rig.prompt=false
         open_rack()
@@ -54,6 +67,7 @@ func close_rack():
         opened=false
         preview=false
         get_tree().paused=false
+        if rig.hero.has_method("begin_set"): rig.hero.begin_set(rig.vow)
         screen.queue_redraw()
 
 func confirm():
@@ -61,7 +75,8 @@ func confirm():
         close_rack()
 
 func card(i: int) -> Rect2:
-    return Rect2(14+154*(i%4),48+99*floori(i/4.0),150,95)
+    var local=i-SECTIONS[page()]
+    return Rect2(14+154*(local%4),67+88*floori(local/4.0),150,85)
 
 func _input(e):
     var key := e as InputEventKey
@@ -78,10 +93,12 @@ func _input(e):
             open_rack()
         return
     if e is InputEventMouseMotion or tap:
-        for i in 8:
+        for i in range(SECTIONS[page()],SECTIONS[page()+1]):
             if card(i).has_point(point):
                 selected=i
         if tap:
+            for j in 4:
+                if Rect2(14+154*j,36,150,27).has_point(point): selected=SECTIONS[j]
             if Rect2(470,311,158,43).has_point(point):
                 confirm()
             elif Rect2(536,0,104,45).has_point(point):
@@ -90,12 +107,19 @@ func _input(e):
         close_rack()
     elif key and key.pressed and not key.echo and key.keycode==KEY_F8 and OS.is_debug_build():
         preview=not preview
+    elif code==KEY_Q or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_LEFT_SHOULDER):
+        change_page(-1)
+    elif code==KEY_E or (e is InputEventJoypadButton and e.pressed and e.button_index==JOY_BUTTON_RIGHT_SHOULDER):
+        change_page(1)
     elif code==KEY_LEFT or e.is_action_pressed("ui_left"):
-        selected=posmod(selected-1,8)
+        step(-1)
     elif code==KEY_RIGHT or e.is_action_pressed("ui_right"):
-        selected=(selected+1)%8
+        step(1)
     elif code in [KEY_UP,KEY_DOWN] or e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down"):
-        selected=(selected+4)%8
+        var local=selected-SECTIONS[page()]
+        if local>=4: selected-=4
+        elif selected+4<SECTIONS[page()+1]: selected+=4
+        else: selected=SECTIONS[page()]+local-2+4
     elif code in [KEY_ENTER,KEY_KP_ENTER] or e.is_action_pressed("ui_accept"):
         confirm()
     get_viewport().set_input_as_handled()
@@ -116,7 +140,7 @@ func paint():
         text_at("GUITARS  [G]",220,350,11,GOLD)
         for i in rig.equipped.size():
             var id=rig.equipped[i]
-            screen.draw_texture_rect(rig.ART[id],Rect2(300+i*37,333,24,24),false)
+            screen.draw_texture_rect(rig.icon(id),Rect2(300+i*37,333,24,24),false)
             if id==6 or id==1 or id==7:
                 var status=str(rig.shields) if id==6 else (str(ceili(rig.frost)) if id==1 else ("0" if rig.revived else "1"))
                 text_at(status,324+i*37,351,10,WHITE)
@@ -126,9 +150,12 @@ func paint():
         return
     screen.draw_rect(Rect2(-inset/factor,screen.size+2*inset/factor),Color("100e19fa"))
     text_at("GUITAR VAULT",15,29,21,GOLD)
-    text_at("EQUIPPED  %d / %d     •     UNLOCKED  %d / 8" % [rig.equipped.size(),rig.slots,rig.owned.size()],190,27,12,MUTED)
+    text_at("EQUIPPED  %d / %d     •     UNLOCKED  %d / 28" % [rig.equipped.size(),rig.slots,rig.owned.size()],190,27,12,MUTED)
     text_at("CLOSE  [G]",536,27,12,WHITE,90)
-    for i in 8:
+    for j in 4:
+        screen.draw_rect(Rect2(14+154*j,36,150,27),GOLD if page()==j else Color("302840"))
+        text_at(LABELS[j],14+154*j,54,12,DARK if page()==j else WHITE,150)
+    for i in range(SECTIONS[page()],SECTIONS[page()+1]):
         var area:=card(i)
         var p:=area.position
         var c:=Color(rig.LIST[i][1])
@@ -136,22 +163,24 @@ func paint():
         var chosen:bool=i in rig.equipped
         screen.draw_rect(area,Color("292238") if selected==i else Color("1c1928"))
         screen.draw_rect(area,c if selected==i else Color("40384e"),2 if selected==i else 1)
-        screen.draw_texture_rect(rig.ART[i],Rect2(p+Vector2(40,3),Vector2(70,70)),false,Color(1,1,1,0.52 if locked and not preview else 1.0))
+        screen.draw_texture_rect(rig.icon(i),Rect2(p+Vector2(44,2),Vector2(62,62)),false,Color(1,1,1,0.52 if locked and not preview else 1.0))
         var tag: String = "ON" if chosen else (("TEST" if preview else "LOCK") if locked else "")
         text_at(tag,p.x+6,p.y+15,10,MINT if chosen else MUTED)
-        text_at(rig.LIST[i][0],p.x,p.y+87,14,c,150)
+        text_at(rig.LIST[i][0],p.x,p.y+78,13,c,150)
     var info=rig.LIST[selected]
-    text_at(info[0].to_upper(),15,265,16,Color(info[1]))
+    text_at(info[0].to_upper(),13,263,15,Color(info[1]),198)
     var unlock:String="Unlocked" if selected in rig.owned else info[3]
     if rig.save_failed: unlock="Save failed. Unlocks are temporary."
-    text_at(unlock,188,265,13,MUTED)
+    text_at(unlock,213,263,12,MUTED,409)
     text_at(info[2],14,292,15,WHITE,612)
     var hint:="Next slots after chest rewards 1 and 3." if rig.slots<3 else "Guitars last until the run ends."
-    text_at(hint,15,324,12,MUTED)
-    var help:="Arrows + Enter or click a guitar and equip."
+    if selected==27:
+        hint="First pick replaces weapons. Later picks add a smaller pulse."
+    text_at(hint,15,324,12,MUTED,438)
+    var help:="Pages Q/E or LB/RB   •   Arrows + Enter."
     if OS.is_debug_build():
         help+="   F8  "+("Test on • unlocks paused" if rig.audition else ("Preview on" if preview else "Test locked"))
-    text_at(help,15,345,11,GOLD if preview or rig.audition else MUTED)
+    text_at(help,15,345,11,GOLD if preview or rig.audition else MUTED,438)
     var action:="EQUIP"
     if selected in rig.equipped: action="EQUIPPED"
     elif rig.equipped.size()>=rig.slots: action="SLOTS FULL"

@@ -154,12 +154,13 @@ func show_page(which:String,focus:=0):
     else:
         panel(0,0,640,360,Color("070712a8"))
         panel(25,18,590,324,Color("111019f8"),Color("86513b"))
-        label({"kit":"BACKSTAGE","tour":"WORLD TOUR","photo":"THE BAND","rack":"GUITAR VAULT","board":"NOTICEBOARD","report":"GIG REPORT","ledger":"UNLOCKS"}[page],45,30,340,27,18,GOLD)
+        label({"lore":"LOST TAPES","kit":"BACKSTAGE","tour":"WORLD TOUR","photo":"THE BAND","rack":"GUITAR VAULT","board":"NOTICEBOARD","report":"GIG REPORT","ledger":"UNLOCKS"}[page],45,30,340,27,18,GOLD)
         label("%s   /   %d Fame"%[c.slot,d.fame],370,30,218,27,12,ICE,HORIZONTAL_ALIGNMENT_RIGHT)
         panel(45,64,550,1,Color("664639"))
         match page:
             "photo": photo()
             "kit": dressing()
+            "lore": lore()
             "rack": rack()
             "board": board()
             "ledger": ledger()
@@ -298,7 +299,7 @@ func dressing():
         var b = button("%d   "%n+action,x,y,392,29,adjust.bind(str(n),n),cfg.job==n,10)
         b.disabled = blocked
     label("5    "+Crew.STATS[index][2]+("   •   Active" if lv>=5 else "   •   Locked"),x,139,391,24,11,ICE if lv>=5 else MUTED)
-    label("7    "+Crew.SIGNATURE[index]+("   •   Banked for R6" if "signature."+id in d.unlocks else "   •   Signature guitar"),x,198,392,24,11,GOLD)
+    label("7    "+Crew.SIGNATURE[index]+("   •   In Guitar Vault" if "signature."+id in d.unlocks else "   •   Signature guitar"),x,198,392,24,11,GOLD)
     label("10   Legend   /   "+Crew.STATS[(index+5)%12][2]+("   •   Active" if lv>=10 else "   •   Locked"),x,259,392,24,11,ICE if lv>=10 else MUTED)
     button("Band photo",45,294,143,31,show_page.bind("photo"))
     label("Choose one Tour objective per artist.",202,294,295,31,11,MUTED)
@@ -341,13 +342,17 @@ func cycle(direction,count):
 
 func rack():
     var row = Rig.LIST[index]
-    art(Rig.ART[index],44,83,161,174)
+    art(Rig.icon(index),44,83,161,174)
     label(row[0],219,82,373,34,21,Color(row[1]))
-    label("Owned" if row[0] in d.guitars else "Locked   /   "+row[3],219,121,374,32,12,GOLD)
+    label("Owned" if row[0] in d.guitars else "Locked   /   "+row[3],219,121,374,32,11,GOLD)
     var a = label(row[2],219,158,364,66,13)
     a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    label("Choose your first guitar at the start of each gig.",219,233,376,28,12,MUTED)
-    pager(8)
+    label("%d / 28 owned   •   Slots at start, chest 1 and chest 3"%d.guitars.size(),219,230,376,24,11,MUTED)
+    button("Fragments   %d / 12"%d.get("fragments",[]).size(),378,294,119,31,open_lore,false,10)
+    for j in 4:
+        button(["Core","Band","Legend","Forbidden"][j],219+j*94,257,90,25,section.bind(j),false,10)
+
+    pager(Rig.LIST.size())
     button("Book a gig",230,294,150,31,station.bind(0),true)
 
 func board():
@@ -519,7 +524,9 @@ func leave(path):
         busy = get_tree().change_scene_to_file(path)==OK
 
 func back():
-    if page=="kit":
+    if page=="lore":
+        section_return()
+    elif page=="kit":
         show_page("photo",3)
     elif page=="photo" and band_return!="":
         var target = band_return
@@ -538,3 +545,33 @@ func _unhandled_input(event):
 func _exit_tree():
     if is_instance_valid(music) and music.is_inside_tree() and music.playing:
         wallet.garage_position = music.get_playback_position()
+
+func section(n:int):
+    index = [0,8,20,25][n]
+    show_page("rack")
+
+var last_guitar := 0
+func open_lore():
+    last_guitar=index
+    index=0
+    for i in 12:
+        if P.stops()[i] not in d.get("fragments",[]):
+            index=i
+            break
+    show_page("lore")
+
+func lore():
+    var at = Rig.Vault.when(index)
+    var found = P.stops()[index] in d.get("fragments",[])
+    art(Tour.cover(index),45,93,149,149)
+    label(P.GENRES[index],213,84,375,30,18,GOLD)
+    label("Recovered" if found else "Tour   /   %d:%02d   •   Follow the violet thread."%[at/60,at%60],213,118,377,28,12,ICE)
+    var copy = label(Rig.Vault.STORY[index] if found else "Touch the broken ring within 30 seconds. Missed it? Return on your next gig.",213,151,365,80,13,PAPER)
+    copy.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+    label("Forbidden instruments   /   3, 6 and 12 fragments",210,245,380,25,11,MUTED)
+    pager(12)
+    button("Guitar Vault",222,294,138,31,section_return)
+
+func section_return():
+    index=last_guitar
+    show_page("rack")

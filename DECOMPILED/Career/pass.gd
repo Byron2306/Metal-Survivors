@@ -33,7 +33,7 @@ func layout():
     banner.size = Vector2(330,25)
     banner.position = Vector2(size.x-335,3)
     details.size = Vector2(size.x,20)
-    details.position = Vector2(0, size.y-25 if title else size.y-22)
+    details.position = Vector2(0, size.y-25 if title else size.y-51)
 
 func _input(event):
     if not title or not event is InputEventKey or not event.pressed or event.echo:

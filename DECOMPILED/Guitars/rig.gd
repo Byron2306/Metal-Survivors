@@ -1,5 +1,19 @@
 extends Node2D
 
+const Vault = preload("res://Guitars/vault.gd")
+const SHEET = preload("res://Guitars/legendary.webp")
+static var icons := {}
+static func icon(i:int) -> Texture2D:
+    if i<8: return ART[i]
+    if not icons.has(i):
+        var cell := SHEET.get_size()/Vector2(4,5)
+        var tile := AtlasTexture.new()
+        tile.atlas=SHEET
+        tile.region=Rect2(Vector2((i-8)%4,(i-8)/4)*cell+Vector2.ONE,cell-Vector2(2,2))
+        tile.filter_clip=true
+        icons[i]=tile
+    return icons[i]
+
 const ART = [
     preload("res://Guitars/0.png"),preload("res://Guitars/1.png"),
     preload("res://Guitars/2.png"),preload("res://Guitars/3.png"),
@@ -15,7 +29,7 @@ const LIST = [
     ["Thunderbolt","ffda46","Stand still for 1.5s to arc lightning through up to 6 enemies.","Starter"],
     ["Ribcage","ffe1ba","Every 15 kills, grow a bone shield that blocks a hit. Stack up to 3.","Claim two chests in one run"],
     ["Last Encore","fff4a4","Once per run, survive lethal damage at half HP with 4s of immunity.","Create a weapon union"]
-]
+] + Vault.EXTRA
 var save_path := "user://guitar_vault.cfg"
 var owned := [0,1,5]
 var equipped := []
@@ -60,6 +74,12 @@ func _ready():
             for i in LIST.size():
                 if i not in owned and file.get_value("guitars",LIST[i][0],false)==true:
                     owned.append(i)
+    if save_path=="user://guitar_vault.cfg":
+        var data = get_node("/root/Global").career.data
+        if data.slot=="Sandbox" and OS.is_debug_build():
+            owned.assign(range(28))
+        if not data.run.get("free_play",true) and data.run.stage not in data.fragments:
+            venue=Vault.P.stops().find(data.run.stage)
     menu = preload("res://Guitars/rack.gd").new()
     add_child(menu)
 
@@ -87,6 +107,7 @@ func claimed(reward):
     if reward is int:
         get_node("/root/Global").career.ascended(reward)
         unlock(7 if reward>=19 else 4)
+    sync_new()
     if cases == 2:
         unlock(6)
     if cases in [1,3]:
@@ -94,7 +115,7 @@ func claimed(reward):
         prompt = true
 
 func equip(i: int) -> bool:
-    if i<0 or i>=LIST.size() or i in equipped or equipped.size()>=slots:
+    if i<0 or i>=LIST.size() or i in equipped or equipped.size()>=mini(3,slots):
         return false
     if i not in owned:
         if not OS.is_debug_build() or not menu.preview:
@@ -102,12 +123,35 @@ func equip(i: int) -> bool:
         get_node("/root/Global").practice()
         audition = true
     equipped.append(i)
+    match i:
+        11:
+            hero.xp_multiplier+=0.15
+            prior_level=hero.experience_level
+        16: hero.armor+=2
+        19: hero.movement_speed*=1.15
+        25:
+            hero.hollow=true
+            hero.maxhp=1
+            hero.hp=1
+            hero.damage_multiplier*=2
+            if hero.healthBar:
+                hero.healthBar.max_value=1
+                hero.healthBar.value=1
+        27:
+            vow = equipped.size()==1 and hero.opening_waits
+
     announce(LIST[i][0]+"   /   tuned up")
     return true
 
 func slain():
     get_node("/root/Global").career.slain()
     kills += 1
+    for id in [10,12,17]:
+        if id in equipped:
+            counter[id]=counter.get(id,0)+1
+            if counter[id]>={10:15,12:18,17:10}[id]:
+                counter[id]=0
+                if pending.count(id)<2: pending.append(id)
     if kills == 100:
         unlock(2)
     for id in [2,4,6]:
@@ -125,15 +169,22 @@ func slain():
 func block() -> bool:
     if grace>0:
         return true
+    if 25 in equipped and ward<=0:
+        ward=8.0
+        grace=0.45
+        guarded()
+        return true
     if 1 in equipped and frost<=0:
         frost = 10.0
         grace = 0.35
         pending.append(1)
+        guarded()
         return true
     if shields>0:
         shields -= 1
         grace = 0.35
         burst(6,hero.global_position,64)
+        guarded()
         return true
     return false
 
@@ -179,12 +230,12 @@ func burst(id: int, pos: Vector2, radius: float, end = null):
 func nova(id: int, pos: Vector2, reach: float, power: int):
     burst(id,pos,reach)
     for e in targets(pos,reach,32):
-        if id==1 and e.has_method("_apply_status_effect"):
+        if id in [1,9] and e.has_method("_apply_status_effect"):
             e._apply_status_effect("freeze",0.3 if hero.ascensions.boss(e) else 2.0,{})
         if power>0:
             strike(e,power,id)
 
-func discharge():
+func discharge(id:=5):
     var start: Vector2 = hero.global_position
     var seen := []
     for n in 6:
@@ -193,9 +244,9 @@ func discharge():
             break
         var e=found[0]
         seen.append(e)
-        burst(5,start,0,e.global_position)
+        burst(id,start,0,e.global_position)
         start=e.global_position
-        strike(e,22,5)
+        strike(e,22,id)
 
 func _physics_process(delta):
     if hero.hp<=0:
@@ -208,6 +259,8 @@ func _physics_process(delta):
     grace=maxf(0,grace-delta)
     if hero.experience_level>=15 and 3 not in owned:
         unlock(3)
+    if venue>=0: encounter()
+    if not equipped.is_empty(): play_riffs(delta,pos,moved)
     if 0 in equipped:
         distance+=minf(moved,45.0)
         if distance>=45:
@@ -229,6 +282,15 @@ func _physics_process(delta):
     pending=[]
     for id in procs:
         match id:
+            10,17:
+                var chosen=targets(pos,290,1)
+                if not chosen.is_empty(): nova(id,chosen[0].global_position,66,65 if id==10 else 39)
+                if id==17: get_node("/root/Global").add_gold(1)
+            12:
+                hero.heal(4)
+                shields=mini(3,shields+1)
+                burst(id,pos,40)
+            16: nova(16,pos,87,45)
             1: nova(1,pos,126,12)
             2:
                 if hero.hp<hero.maxhp:
@@ -259,6 +321,16 @@ func _physics_process(delta):
 func _draw():
     var pos: Vector2 = hero.global_position
     var t: float = hero.ascensions.clock
+    if tape_active:
+        draw_line(pos,tape,Color("c380ff99"),1.5,true)
+        draw_arc(tape,16,t*2,t*2+5.4,32,Color("dd97ff"),3,true)
+        draw_arc(tape,11,-t,-t+4.9,28,Color.WHITE,1.5,true)
+    if 26 in equipped:
+        for n in 3:
+            var spirit=pos+Vector2.from_angle(orbit+n*TAU/3)*54
+            draw_circle(spirit,7,Color("79ffbb66"))
+            draw_circle(spirit,3.5,Color("d2ffed"))
+            draw_arc(pos,54,orbit+n*TAU/3-0.48,orbit+n*TAU/3,12,Color("98ffb4aa"),2,true)
     if grace>0:
         draw_arc(pos,36,0,TAU,48,Color("ffedab"),2,true)
     for n in shields:
@@ -279,7 +351,7 @@ func _draw():
             for j in 12:
                 var v: Vector2 = Vector2.from_angle(TAU*j/12)*s.r
                 draw_line(s.pos+v*u,s.pos+v*(u+0.13),c,2,true)
-        elif s.id==5:
+        elif s.id!=4:
             var last: Vector2 = s.pos
             for j in range(1,9):
                 var pt: Vector2 = s.pos.lerp(s.end,j/8.0)
@@ -292,3 +364,170 @@ func _draw():
             var p: Vector2 = s.pos.lerp(s.end,sqrt(u))
             draw_line(s.pos,p,c,3,true)
             draw_texture_rect(ART[4],Rect2(p-Vector2(22,22),Vector2(44,44)),false,Color(Color.WHITE,c.a))
+
+var vow := false
+var venue := -1
+var tape := Vector2.ZERO
+var tape_active := false
+var delays := []
+var timers := {}
+var prior_level := 1
+var ward := 0.0
+var orbit := 0.0
+var echo_lock := 0.0
+var echo := []
+var echo_wait := 0.0
+
+func sync_new():
+    if audition or save_path!="user://guitar_vault.cfg": return
+    var profile=get_node("/root/Global").career
+    for i in range(8,28):
+        if i not in owned and LIST[i][0] in profile.data.guitars:
+            owned.append(i)
+            announce("Unlocked   /   "+LIST[i][0])
+
+func encounter():
+    var at := Vault.when(venue)
+    if hero.time<at: return
+    if hero.time>=at+30:
+        venue=-1
+        tape_active=false
+        return
+    if not tape_active:
+        tape_active=true
+        tape=hero.global_position+Vector2.from_angle(venue*2.4)*78
+        announce("LOST TAPE   /   Touch the violet ring")
+    elif hero.global_position.distance_to(tape)<22:
+        var c=get_node("/root/Global").career
+        if Vault.collect(c,Vault.P.stops()[venue]):
+            announce("Lost tape recovered   /   %d of 12"%c.data.fragments.size())
+            sync_new()
+        else: announce("Tape not saved   /   Check career")
+        venue=-1
+        tape_active=false
+
+func guarded():
+    if 16 in equipped and 16 not in pending: pending.append(16)
+
+func after(id:int,pos:Vector2,wait:float):
+    if delays.size()<6:
+        delays.append({"id":id,"pos":pos,"wait":wait})
+
+func repeat_original(part:int,source:int):
+    if 24 not in equipped or not echo.is_empty() or echo_lock>0: return
+    if part not in [5,6,9,11,12,13,14,15,16,17]: return
+    echo=[part,source]
+    echo_wait=0.35
+    echo_lock=3
+
+func play_riffs(delta:float,pos:Vector2,moved:float):
+    ward=maxf(0,ward-delta)
+    echo_lock=maxf(0,echo_lock-delta)
+    if not echo.is_empty():
+        echo_wait-=delta
+        if echo_wait<=0:
+            var combat=hero.ascensions
+            var pair=echo
+            echo=[]
+            if pair[1] in combat.active and combat.jobs.size()<=48 and not hero._weapon_disabled:
+                combat.scan()
+                combat.cast(pair[0],pair[1])
+    for j in range(delays.size()-1,-1,-1):
+        var d=delays[j]
+        d.wait-=delta
+        if d.wait<=0:
+            delays.remove_at(j)
+            nova(d.id,d.pos,62,52)
+    for id in equipped:
+        if id<8: continue
+        if id==11 and hero.experience_level>prior_level:
+            prior_level=hero.experience_level
+            nova(11,pos,145,84)
+        if id in [8,19]:
+            counter[id]=counter.get(id,0.0)+minf(45,moved)
+            var gap=80 if id==8 else 100
+            if counter[id]<gap: continue
+            counter[id]-=gap
+            if id==8:
+                for e in targets(pos,172,3):
+                    burst(8,pos,0,e.global_position)
+                    strike(e,35,8)
+            else:
+                for e in targets(pos,125,14):
+                    if not hero.ascensions.boss(e): e.global_position=e.global_position.move_toward(pos,32)
+                nova(19,pos,105,43)
+        if id==26: orbit=fmod(orbit+delta*2,TAU)
+        if id not in PERIOD: continue
+        timers[id]=timers.get(id,0.0)-delta
+        if timers[id]>0: continue
+        if id==18 and moved<0.01: continue
+        timers[id]=PERIOD[id]
+        match id:
+            9: nova(id,pos,111,26)
+            13:
+                var victims=targets(pos,256,1)
+                if not victims.is_empty():
+                    var victim=victims[0]
+                    burst(id,pos,0,victim.global_position)
+                    strike(victim,40,id)
+                    strike(victim,40,id)
+            14:
+                var pack=targets(pos,350,96)
+                if pack.is_empty(): continue
+                var victim=pack[0]
+                for foe in pack:
+                    if hero.ascensions.boss(foe):
+                        victim=foe
+                        break
+                burst(id,pos,0,victim.global_position)
+                strike(victim,150 if hero.ascensions.boss(victim) else 50,id)
+            15:
+                for side in [-1,1]: nova(id,pos+Vector2(side*76,0),81,48)
+            18: discharge(id)
+            20:
+                var pack=targets(pos,125,5)
+                if not pack.is_empty():
+                    hero.heal(pack.size()*2)
+                    nova(id,pos,125,31)
+            21:
+                var pack=targets(pos,310,1)
+                if pack.is_empty(): continue
+                var aim=pack[0].global_position
+                burst(id,aim,116)
+                for e in targets(aim,116,24): strike(e,270 if hero.ascensions.boss(e) else 90,id)
+            22:
+                var pack=targets(pos,285,3)
+                for n in 3:
+                    if pack.is_empty(): break
+                    var aim=pack[n%pack.size()].global_position
+                    burst(id,aim+Vector2.UP*130,0,aim)
+                    after(id,aim,0.1+n*0.17)
+            23:
+                if not targets(pos,131,1).is_empty():
+                    hero.hp=maxi(1,hero.hp-3)
+                    if hero.healthBar: hero.healthBar.value=hero.hp
+                    nova(id,pos,131,92)
+            26:
+                for n in 3:
+                    var origin=pos+Vector2.from_angle(orbit+n*TAU/3)*54
+                    var pack=targets(origin,220,1)
+                    if not pack.is_empty():
+                        burst(id,origin,0,pack[0].global_position)
+                        strike(pack[0],27,id)
+            27:
+                var power:int = 20+mini(hero.experience_level,50)*3 if vow else 28
+                nova(27,pos,175 if vow else 90,power)
+                if vow:
+                    var pack=targets(pos,440,1)
+                    if not pack.is_empty():
+                        burst(id,pos,0,pack[0].global_position)
+                        strike(pack[0],power*2,id)
+
+const PERIOD := {9:6.0,13:2.0,14:4.0,15:5.0,18:3.0,20:5.0,21:8.0,22:6.0,23:4.0,26:1.2,27:1.0}
+
+func _exit_tree():
+    delays.clear()
+    echo.clear()
+    marks.clear()
+    sparks.clear()
+    pending.clear()
