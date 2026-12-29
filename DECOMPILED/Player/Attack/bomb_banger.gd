@@ -88,11 +88,17 @@ func _on_body_entered(body: Node) -> void :
 func _trigger_explosion() -> void :
     has_exploded = true
 
-    animated_sprite.play("bomb", true)
+    # Keep the original thirteen ticks at 12 fps, with the fire centred on the hit area.
+    var reach := damage_radius * absf(collision_shape.scale.x)
+    animated_sprite.scale = Vector2.ONE * (reach * 3.0 / 128.0)
+    animated_sprite.play("bomb")
+    animated_sprite.frame = 0
     if glow_purple:
         glow_purple.visible = false
     if glow_explosion:
         glow_explosion.visible = true
+        glow_explosion.scale = Vector2.ONE * (reach * 3.6 / maxf(1.0,glow_explosion.texture.get_width()))
+        create_tween().tween_property(glow_explosion,"modulate:a",0.0,0.55)
 
     audio_player.play()
 
@@ -108,7 +114,7 @@ func _on_DamageTimer_timeout() -> void :
     for body in get_overlapping_bodies():
         if body.is_in_group("enemy") and body.has_method("_on_hurt_box_hurt"):
             var dir = (body.global_position - global_position).normalized()
-            body._on_hurt_box_hurt(damage, dir, 0)
+            body._on_hurt_box_hurt(damage, dir, 0, "Bomb Banger")
 
 func _on_animation_finished() -> void :
 

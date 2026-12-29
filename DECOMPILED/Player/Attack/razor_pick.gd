@@ -18,8 +18,7 @@ var max_bounces: int = 0
 
 var _base_speed: float = 0.0
 var _base_scale: Vector2 = Vector2(0, 0)
-var glow_tween: Tween
-var glow_base_scale: Vector2 = Vector2(0, 0)
+const TINT := [Color("ff4837"),Color("2bd7ff"),Color("bcff24"),Color("c063ff")]
 
 
 @onready var sprite: Sprite2D = $Sprite2D
@@ -34,8 +33,7 @@ func _ready() -> void :
     set_physics_process(true)
     _base_speed = speed
     _base_scale = scale
-    glow_base_scale = glow_sprite.scale if glow_sprite else Vector2.ONE
-    _start_gold_pulse()
+
 
 
     if camera_path and has_node(camera_path):
@@ -56,17 +54,6 @@ func _ready() -> void :
     if not is_connected("body_entered", cb):
         connect("body_entered", cb)
 
-func _start_gold_pulse() -> void :
-    var target = glow_sprite if glow_sprite else sprite
-    if not target:
-        return
-    if glow_tween:
-        glow_tween.kill()
-    target.modulate = Color(1, 0.85, 0.35, 0.9)
-    glow_tween = create_tween().set_loops()
-    glow_tween.tween_property(target, "modulate", Color(1, 1, 0.6, 0.9), 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-    glow_tween.tween_property(target, "modulate", Color(1, 0.85, 0.35, 0.9), 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-
 func initialize(dir: Vector2, pick_index: int = 0) -> void :
 
     direction = dir.normalized()
@@ -84,12 +71,17 @@ func initialize(dir: Vector2, pick_index: int = 0) -> void :
 
 
     if textures.size() > 0:
+        # Keep the colour cycle going across short volleys, including rank one.
+        if player:
+            pick_index = int(player.get_meta("next_pick_style", pick_index))
+            player.set_meta("next_pick_style", (pick_index + 1) % textures.size())
         var tex = textures[pick_index % textures.size()]
         sprite.texture = tex
 
         sprite.scale = initial_scale
         if glow_sprite:
-            glow_sprite.scale = initial_scale * 7
+            glow_sprite.modulate = Color(TINT[posmod(pick_index,4)],0.44)
+            glow_sprite.scale = Vector2.ONE * (26.0 / maxf(1.0,glow_sprite.texture.get_width()))
             glow_sprite.position = sprite.position
 
 
@@ -111,7 +103,7 @@ func _physics_process(delta: float) -> void :
 
 func _on_body_entered(body: Node) -> void :
     if body.is_in_group("enemy") and body.has_method("_on_hurt_box_hurt"):
-        body._on_hurt_box_hurt(damage, direction, 0)
+        body._on_hurt_box_hurt(damage, direction, 0, "Razor Picks")
         hits += 1
 
 
