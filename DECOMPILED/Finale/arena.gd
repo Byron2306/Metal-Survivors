@@ -1,0 +1,319 @@
+extends Node2D
+@onready var wallet=get_node("/root/Global")
+const P = preload("res://Career/progression.gd")
+const Foe = preload("res://Finale/foe.gd")
+const ART = preload("res://Finale/arena.webp")
+const SCORE = preload("res://Finale/requiem.ogg")
+const MIDDLE := Vector2(320,180)
+const GOLD := Color("ffca63")
+const ICE := Color("61ffea")
+const RED := Color("ff3959")
+const ACTS := ["","I   /   DEAD AIR","II   /   CUT THE STRINGS","III   /   THE LAST CHORD"]
+signal changetime(time)
+var time := 0
+var boss_spawned := true
+var timer:Timer
+var hero
+var lead
+var enemies := []
+var restored := 0
+var elapsed := 0.0
+var wait := 2.2
+var echo := 0.0
+var spawn := 3.0
+var strike := 0.0
+var grace := 0.0
+var beat := 0
+var warning := 0.0
+var duration := 0.0
+var mute := 0.0
+var blast := 0.0
+var zones := []
+var rays := []
+var rings := []
+var finished := false
+var secret := false
+var move := 0
+var sound := AudioStreamPlayer.new()
+var filter := AudioEffectLowPassFilter.new()
+var bus := ""
+var overlay := Node2D.new()
+var caption := "XIII    /    THE END OF ALL MUSIC"
+var line := "Bring back the twelve voices."
+var banner := 2.2
+
+func _ready():
+    process_mode=PROCESS_MODE_PAUSABLE
+    add_to_group("enemy_spawner")
+    secret=wallet.lost_mix
+    if not wallet.career.finale_open(secret):
+        wallet.return_home.call_deferred()
+        return
+    var loot=Node2D.new()
+    loot.name="Loot"
+    loot.add_to_group("loot")
+    add_child(loot)
+    hero=get_node_or_null("Player")
+    if not hero:
+        hero=load("res://World/player.tscn").instantiate()
+        hero.position=Vector2(320,231)
+        add_child(hero)
+    if wallet.career.data.run.get("stage")!="finale": return
+    changetime.connect(hero.change_time)
+    if hero.has_node("Camera2D"):
+        hero.get_node("Camera2D").global_position=MIDDLE
+    overlay.z_index=24
+    overlay.draw.connect(hud)
+    add_child(overlay)
+    bus="LastChord"+str(get_instance_id())
+    var slot=AudioServer.bus_count
+    AudioServer.add_bus()
+    AudioServer.set_bus_name(slot,bus)
+    AudioServer.add_bus_effect(slot,filter)
+    sound.stream=SCORE.duplicate()
+    sound.stream.loop=true
+    add_child(sound)
+    sound.bus=bus
+    mix()
+    sound.play()
+
+func _exit_tree():
+    if bus!="":
+        var slot=AudioServer.get_bus_index(bus)
+        if slot>0: AudioServer.remove_bus(slot)
+
+func mix():
+    filter.cutoff_hz=300.0*pow(1.42,restored)
+    sound.volume_db=-23+restored*1.4 if mute<=0 else -42
+
+func node_at(i):
+    return MIDDLE+Vector2.from_angle(-PI/2+i*TAU/12)*Vector2(206,113)
+
+func summon(i):
+    var e=Foe.new()
+    var life=25+5*restored
+    if i>=0: life=270+100*i+9*i*i if i<12 else 14400
+    e.configure(i,life)
+    e.tint=Color.from_hsv(fmod(0.78+0.087*restored,1.0),0.66,1)
+    e.position=node_at(i) if i>=0 else node_at(randi()%12)
+    if i==12: e.position=Vector2(320,103)
+    if e.position.distance_to(hero.position)<80: e.position=MIDDLE*2-e.position
+    e.fallen.connect(fallen)
+    enemies.append(e)
+    add_child(e)
+    if i<0: return
+    lead=e
+    beat=0
+    strike=1.3
+    echo=0.8
+    if i==12:
+        e.movement.connect(transition)
+        transition(1)
+    else:
+        caption=P.GENRES[i].to_upper()+"    /    "+P.CITIES[i].to_upper()
+        line=P.ALBUMS[i]
+        banner=1.2
+
+func transition(n):
+    move=n
+    caption="THE SILENCE    •    "+ACTS[n]
+    line=["","No one remembers your name.","Take away the strings. What remains?","You. And everyone who came to hear you."][n]
+    banner=1.6
+    strike=2.2
+    warning=0
+    zones.clear()
+    beat=0
+    rings.append([lead.position,0.0,ICE])
+
+func fallen(e):
+    enemies.erase(e)
+    if finished or hero.hp<=0: return
+    hero.guitars.slain()
+    if e.index<0: return
+    lead=null
+    warning=0
+    zones.clear()
+    rings.append([e.position,0.0,GOLD])
+    if e.index==12:
+        finished=true
+        win.call_deferred()
+        return
+    restored+=1
+    mix()
+    wait=2.4 if restored==12 else 1.55
+    banner=wait
+    caption="%02d / 12    •    %s RETURNS"%[restored,P.GENRES[e.index].to_upper()]
+    line="The needle drops. Something is listening." if restored==12 else "The mix grows louder."
+    reward.call_deferred(e.position)
+
+func reward(at):
+    if hero.hp<=0: return
+    hero.heal(9)
+    if restored%3==0: hero.cases.drop(at)
+    hero.calculate_experience(hero.calculate_experiencecap())
+
+func win():
+    if hero.hp<=0 or wallet.career.data.run.get("stage")!="finale": return
+    var route="secret" if secret else "standard"
+    if wallet.career.finish("win",route):
+        wallet.credits_route=route
+        get_tree().paused=false
+        get_tree().change_scene_to_file("res://Finale/credits.tscn")
+    else:
+        wallet.return_home(true)
+
+func harm(n):
+    if grace<=0 and hero.hp>0:
+        grace=0.85
+        hero._on_hurt_box_hurt(n,Vector2.ZERO,0)
+
+# Each warning and its hit test share the same capsule endpoints and radius.
+func telegraph():
+    zones.clear()
+    beat+=1
+    duration=1.45-0.13*move
+    warning=duration
+    var target=hero.position
+    var origin=lead.position
+    var kind=(restored%3)+1 if move==0 else move
+    var count=1+int(restored/4.0) if move==0 else 5
+    match kind:
+        1:
+            zones.append([target,target,38.0])
+            for i in count:
+                var at=target+Vector2.from_angle(beat*1.7+i*TAU/count)*108
+                zones.append([at,at,32.0])
+        2:
+            var dir=Vector2.from_angle(beat*PI/4)
+            for i in range(-count,count+1):
+                var center=target+dir.orthogonal()*i*88
+                zones.append([center-dir*800,center+dir*800,14.0])
+        3:
+            var angle=origin.angle_to_point(target)
+            for i in (count+3):
+                zones.append([origin,origin+Vector2.from_angle(angle+TAU*i/(count+3))*680,12.0])
+            if move==3: zones.append([target,target,32.0])
+
+func dangerous(at):
+    for z in zones:
+        var nearest=z[0] if z[0]==z[1] else Geometry2D.get_closest_point_to_segment(at,z[0],z[1])
+        if at.distance_to(nearest)<=z[2]: return true
+    return false
+
+func silencing():
+    return move>=2 and beat%3==1
+
+func resolve():
+    blast=0.22
+    if dangerous(hero.position): harm(8+move*2)
+    if silencing() and hero.hp>0:
+        mute=2.5
+        mix()
+        hero.disable_random_weapon(mute)
+
+func _physics_process(dt):
+    if finished or not hero or hero.hp<=0 or wallet.career.data.run.get("stage")!="finale": return
+    hero.position=hero.position.clamp(Vector2(22,52),Vector2(618,285))
+    elapsed+=dt
+    if int(elapsed)!=time:
+        time=int(elapsed)
+        changetime.emit(time)
+    grace-=dt
+    banner-=dt
+    blast-=dt
+    if mute>0:
+        mute-=dt
+        if mute<=0: mix()
+    for list in [rays,rings]:
+        for item in list.duplicate():
+            item[1]+=dt
+            if item[1]>=0.55: list.erase(item)
+    queue_redraw()
+    overlay.queue_redraw()
+    if not lead:
+        wait-=dt
+        if wait<=0: summon(restored)
+        return
+    spawn-=dt
+    if spawn<=0 and enemies.size()<22:
+        summon(-1)
+        spawn=2.3-restored*0.09
+    # Status damage may remove either the actor or the current champion.
+    for e in enemies.duplicate():
+        e.tick_effects(dt,lead)
+        if not lead: return
+        if e.hp<=0: continue
+        e.step(dt,lead.position if e._is_charmed else hero.position)
+        if not e._is_charmed and e.guard<=0 and e.position.distance_to(hero.position)<e.radius+6:
+            harm(e.enemy_damage)
+    if hero.hp<=0: return
+    strike-=dt
+    if strike<=0:
+        telegraph()
+        strike=3.9-0.56*move
+    if warning>0:
+        warning-=dt
+        if warning<=0: resolve()
+    echo-=dt
+    if echo<=0 and lead.guard<=0 and hero.hp>0:
+        echo=1.35 if move==0 else 1.0
+        var start=hero.position if restored==0 else node_at(randi()%restored)
+        rays.append([start,0.0,lead.position])
+        var power=34+restored*12
+        if move>0 and secret: power+=48
+        lead._on_hurt_box_hurt(power,Vector2.ZERO,0,"The Last Chord")
+
+func _draw():
+    draw_texture_rect(ART,Rect2(0,0,640,360),false)
+    draw_rect(Rect2(0,0,640,360),Color(0.02,0,0.05,0.32 if mute>0 else 0.10))
+    if move>0 and lead:
+        var ink=[GOLD,Color("985aff"),Color("ff438a"),GOLD][move]
+        for i in 12:
+            var start=node_at(i)
+            var t=fmod(elapsed*(0.52+move*0.12)+i/12.0,1)
+            var center=start.lerp(lead.position,t)
+            draw_line(start,lead.position,Color(ink,0.14),1,true)
+            draw_circle(center,1.8,Color(ink,0.85))
+    for i in 12:
+        var at=node_at(i)
+        var ink=ICE if secret else GOLD
+        draw_circle(at,10,Color("170822"))
+        draw_arc(at,9,0,TAU,24,ink if i<restored else Color("70507c"),2,true)
+        if i<restored:
+            draw_circle(at,3+sin(elapsed*5+i),ink)
+            draw_arc(at,14+sin(elapsed*5+i)*3,0,TAU,24,Color(ink,0.45),1,true)
+    for r in rings:
+        draw_arc(r[0],r[1]*315,0,TAU,80,Color(r[2],1-r[1]/0.55),4,true)
+    for r in rays:
+        draw_line(r[0],r[2],Color(ICE,0.6-r[1]),6,true)
+        draw_line(r[0],r[2],Color(GOLD,1-r[1]/0.55),2,true)
+    if warning>0 or blast>0:
+        for z in zones:
+            var col=Color(RED,0.3+0.12*sin(elapsed*12)) if warning>0 else Color("ffdfa4bd")
+            if z[0]==z[1]:
+                draw_circle(z[0],z[2],col)
+                draw_arc(z[0],z[2],0,TAU,48,RED,2,true)
+                if warning>0: draw_arc(z[0],z[2]*warning/duration,0,TAU,48,Color.WHITE,1,true)
+            else:
+                draw_line(z[0],z[1],col,2*z[2],true)
+                var edge=z[0].direction_to(z[1]).orthogonal()*z[2]
+                for offset in [edge,-edge]: draw_line(z[0]+offset,z[1]+offset,RED,1.5,true)
+
+func text_at(t,y,px,color):
+    overlay.draw_string(ThemeDB.fallback_font,Vector2(0,y),t,HORIZONTAL_ALIGNMENT_CENTER,640,px,color)
+
+func hud():
+    if banner>0:
+        overlay.draw_rect(Rect2(73,78,494,49),Color("100818ea"))
+        text_at(caption,98,15,GOLD)
+        text_at(line,117,12,Color.WHITE)
+    if not lead: return
+    overlay.draw_rect(Rect2(122,292,396,35),Color("0d0717ee"))
+    var title="%02d / 12    •    "%restored + (P.GENRES[restored] if move==0 else "THE SILENCE    "+ACTS[move])
+    if warning>0 and silencing(): title="MUTE IN %.1fs   /   ONE WEAPON   •   2.5s"%warning
+    elif mute>0: title="MUTED   %.1fs    /    RECORDS STILL FIRING"%mute
+    text_at(title,308,12,ICE if mute>0 else GOLD)
+    overlay.draw_rect(Rect2(132,315,376,6),Color("593545"))
+    overlay.draw_rect(Rect2(132,315,376.0*lead.hp/lead.maximum,6),ICE if lead.guard>0 else RED)
+    if move>0:
+        for i in [1,2]: overlay.draw_rect(Rect2(132+376.0*i/3,315,2,6),Color.WHITE)

@@ -248,12 +248,33 @@ func discharge(id:=5):
         start=e.global_position
         strike(e,22,id)
 
+const RIDERS := [
+    "Ramones soundcheck cancelled. Nobody can count past four.",
+    "Korn asked for a backwards R. Roadie reversed the entire van.",
+    "Rammstein applied for a fire permit. The form caught fire.",
+    "Dream Theater booked 13/8. Venue insists August has 31 days.",
+    "Metallica want their snare back. Check the recycling bins.",
+    "Cannibal Corpse requested finger food. Catering has resigned.",
+    "Immortal refused the gig. The fog machine was set to warm.",
+    "Black Sabbath started soundcheck yesterday. Still on note one.",
+    "Mötley Crüe charged excess baggage for four tiny dots.",
+    "DragonForce finished the encore before the doors opened.",
+    "Korpiklaani drank the tavern dry. Even the mop is missing.",
+    "Amon Amarth demand a refund. The venue has no fjord parking."
+]
+var rider_seen := false
 func _physics_process(delta):
     if hero.hp<=0:
         return
     var pos: Vector2 = hero.global_position
     var moved := pos.distance_to(last_pos)
     last_pos=pos
+    if not rider_seen and "time" in hero and hero.time>=66 and notice_time<=0:
+        rider_seen = true
+        var stop := Vault.P.stops().find(get_node("/root/Global").career.data.run.get("stage",""))
+        if stop>=0:
+            announce(RIDERS[stop])
+            notice_time = 6.0
     notice_time=maxf(0,notice_time-delta)
     frost=maxf(0,frost-delta)
     grace=maxf(0,grace-delta)

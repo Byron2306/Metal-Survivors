@@ -401,6 +401,21 @@ func gig(stage:String,free:bool,tier:=0) -> int:
         pending_tier = 0
     return err
 
+var lost_mix := false
+var credits_route := ""
+func last_chord(secret:bool) -> int:
+    if not career.finale_open(secret) or not career.data.run.is_empty() or not career.Crew.open(career.data,career.Progress.key(selected_character)):
+        return ERR_UNAUTHORIZED
+    lost_mix = secret
+    bare_next = false
+    free_play = false
+    pending_tier = 0
+    garage_page = ""
+    garage_focus = 0
+    selected_level = "res://Finale/finale.tscn"
+    get_tree().paused = false
+    return get_tree().change_scene_to_file(selected_level)
+
 func return_home(results:=false):
     get_tree().paused = false
     garage_results = results and not career.transient

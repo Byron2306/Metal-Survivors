@@ -126,3 +126,11 @@ Open Garage → Guitar Vault → Fragments. Each Tour venue hides one tape. Touc
 The Hollow One caps health at one, doubles damage and blocks a hit every eight seconds. Last Encore revives it once at one HP. The Conductor uses three orbiting spirits. The Silent String replaces weapons with level-scaled attacks only if chosen at the opening prompt. A later pick adds a smaller pulse and preserves existing weapons.
 
 Tests/instruments.gd exercises profile migration, tapes, all pairs and selected trios with simulated enemies. Use a disposable profile as for Tests/garage.gd.
+
+## R7A • The Last Chord
+
+Earn all twelve Bronze records, then choose The Last Chord or Go to goal in the Garage. F6 at the title cycles into Sandbox on debug builds. Sandbox can rehearse both endings independently of the main career. The normal route is always replayable. Collect all twelve Lost Tape fragments for the alternate mix, stronger record strikes during the final battle and a second ending. Replay credits from the briefing without awarding another win.
+
+Each champion restores one step of the filtered stereo mix, heals nine HP and grants a level’s worth of XP. Every third champion drops a case. Keep moving out of red circles and lanes. The automatic record strike bypasses weapon suppression and works with The Silent String. The three movements have protected transitions. A mute lasts 2.5 seconds of gameplay. Victory saves before credits, and abandoning a gig leaves both endings intact. Regular stages have a one-off backstage rider at 1:06 when the announcement area is free.
+
+Run Tests/last_chord.gd with isolated test storage like Tests/garage.gd. This accelerates the Tour and injects a test musician. Check feel, controller movement, the live mix and a full unassisted run on the target build before release.

@@ -121,7 +121,7 @@ static func evaluate(d:Dictionary):
 
 static func next_goal(d:Dictionary) -> String:
     if complete(d):
-        return "Tour complete   •   12 Bronze records   •   Finale sealed"
+        return "Encore   /   The Last Chord" if d.has("endings") else "12 Bronze records   •   The End of All Music"
     if d.fame<500:
         return "First Blood contract   •   %d / 500 Fame"%d.fame
     if d.get("contract","")=="active":

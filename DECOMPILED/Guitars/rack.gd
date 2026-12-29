@@ -145,8 +145,9 @@ func paint():
                 var status=str(rig.shields) if id==6 else (str(ceili(rig.frost)) if id==1 else ("0" if rig.revived else "1"))
                 text_at(status,324+i*37,351,10,WHITE)
         if rig.notice_time>0:
-            screen.draw_rect(Rect2(122,299,396,26),DARK)
-            text_at(rig.notice,122,317,13,MINT,396)
+            var y = 49 if get_node("/root/Global").career.data.run.get("stage")=="finale" else 299
+            screen.draw_rect(Rect2(122,y,396,26),DARK)
+            text_at(rig.notice,122,y+18,13,MINT,396)
         return
     screen.draw_rect(Rect2(-inset/factor,screen.size+2*inset/factor),Color("100e19fa"))
     text_at("GUITAR VAULT",15,29,21,GOLD)

@@ -154,10 +154,11 @@ func show_page(which:String,focus:=0):
     else:
         panel(0,0,640,360,Color("070712a8"))
         panel(25,18,590,324,Color("111019f8"),Color("86513b"))
-        label({"lore":"LOST TAPES","kit":"BACKSTAGE","tour":"WORLD TOUR","photo":"THE BAND","rack":"GUITAR VAULT","board":"NOTICEBOARD","report":"GIG REPORT","ledger":"UNLOCKS"}[page],45,30,340,27,18,GOLD)
+        label({"finale":"THE LAST CHORD","lore":"LOST TAPES","kit":"BACKSTAGE","tour":"WORLD TOUR","photo":"THE BAND","rack":"GUITAR VAULT","board":"NOTICEBOARD","report":"GIG REPORT","ledger":"UNLOCKS"}[page],45,30,340,27,18,GOLD)
         label("%s   /   %d Fame"%[c.slot,d.fame],370,30,218,27,12,ICE,HORIZONTAL_ALIGNMENT_RIGHT)
         panel(45,64,550,1,Color("664639"))
         match page:
+            "finale": briefing()
             "photo": photo()
             "kit": dressing()
             "lore": lore()
@@ -174,7 +175,11 @@ func home():
     panel(0,0,640,42,Color("0c0913ee"))
     var accent = Color(c.Archive.INK[int(d.get("collection",{}).get("paint",0))])
     panel(0,40,640,2,accent)
-    label("THE GARAGE",13,3,155,35,18,accent)
+    if d.has("endings"):
+        label("★  "+("LOST CHOIR" if d.endings.has("secret") else "HEADLINERS"),13,3,155,35,15,GOLD)
+        panel(0,40,640,2,GOLD)
+    else:
+        label("THE GARAGE",13,3,155,35,18,accent)
     label("%s   /   %s"%[c.slot,c.RANKS[c.rank()-1]],167,2,257,31,12,RED if c.slot=="Sandbox" else PAPER)
     var level:int = c.rank()
     var target = c.GATES[level] if level<10 else c.GATES[-1]
@@ -219,8 +224,8 @@ func home():
             hub.color = Color("441825")
             hub.scale = Vector2.ONE*0.4
             disc.add_child(hub)
-    if P.complete(d):
-        label("TOUR COMPLETE   /   FINALE SEALED",396,44,230,25,10,GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
+    if c.finale_open():
+        button("★   THE LAST CHORD   /   %d of 2"%d.get("endings",{}).size(),400,44,225,25,show_page.bind("finale"),true,11)
     elif d.get("contract","")=="paid":
         label("FIRST BLOOD  ★",480,44,145,25,12,GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
 
@@ -392,6 +397,13 @@ func ledger():
 
 func report():
     var r = d.last
+    if r.stage=="finale":
+        label("THE END OF ALL MUSIC   /   "+r.outcome.to_upper(),48,90,530,40,18,GOLD)
+        label("%s   •   %d kills   •   %d XP   •   +%d Fame"%[P.key(r.character).capitalize(),r.kills,r.xp,r.earned],48,144,540,32,13,ICE)
+        label("Endings recorded   /   %d of 2"%d.get("endings",{}).size(),48,193,510,26)
+        if c.finale_open(): button("The Last Chord",48,290,180,32,show_page.bind("finale"),true)
+        button("Garage",460,290,130,32,back)
+        return
     var tier := int(r.get("tier",0))
     var name_id = P.key(r.character)
     var m = P.mastery(d,name_id)
@@ -437,7 +449,7 @@ func report():
     var next = report_target()
     var note = goal
     if P.complete(d):
-        note = "Tour complete   /   12 Bronze records   •   Finale sealed"
+        note = "Tour complete   /   12 Bronze records   •   Finale open"
     elif next!="":
         var g = P.venues(d)[next]
         note = c.STAGES[next]+"   /   "+("Ready to play" if g.ready else "%d of %d Fame"%[d.fame,g.fame])
@@ -493,7 +505,7 @@ func go_goal():
     wallet.tour_tier = 0
     if P.complete(d):
         wallet.garage_focus = 0
-        show_page("albums")
+        show_page("finale")
     elif d.fame>=500 and not d.has("contract"):
         station(4)
     else:
@@ -575,3 +587,30 @@ func lore():
 func section_return():
     index=last_guitar
     show_page("rack")
+
+func briefing():
+    art(preload("res://Finale/silence.webp"),42,80,177,177)
+    label("XIII    /    THE END OF ALL MUSIC",225,77,370,26,16,GOLD)
+    label("Twelve champions. Three movements. One last gig.",225,107,370,22,12)
+    label("Dodge the red marks. Every record fights beside you.",225,130,370,22,12)
+    label("Even the Silent String can shatter The Silence.",225,153,370,22,12,ICE)
+    label("Lost tapes   •   %d / 12"%d.get("fragments",[]).size(),225,179,370,23,12,MUTED)
+    button("Start finale",225,211,150,34,start_finale.bind(false),true)
+    if c.finale_open(true):
+        button("Play the lost tapes",384,211,188,34,start_finale.bind(true))
+    else:
+        label("Find all 12 to remix the ending",383,211,208,34,11,MUTED)
+    label("P R E S S I N G S    /    Replay credits",48,262,450,22,11,GOLD)
+    for i in 2:
+        var route = ["standard","secret"][i]
+        if d.get("endings",{}).has(route):
+            button(["The Last Chord","The Lost Choir"][i]+"   ×%d"%d.endings[route],48+185*i,294,178,31,replay.bind(route))
+        else:
+            label("Side "+["A","B"][i]+"   /   Unrecorded",48+185*i,294,178,31,11,MUTED)
+
+func replay(route):
+    wallet.credits_route = route
+    leave("res://Finale/credits.tscn")
+
+func start_finale(secret):
+    if not busy: busy = wallet.last_chord(secret)==OK

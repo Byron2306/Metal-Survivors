@@ -83,7 +83,7 @@ func refresh():
         summary = "+%d Fame    /    " % c.data.last.earned + c.status()
         if c.data.last.outcome in ["loss","win"]:
             show_report()
-    elif c.slot=="Sandbox":
+    elif c.slot=="Sandbox" and c.data.run.get("stage")!="finale":
         summary = "SANDBOX   /   "+("Practice only" if c.transient else "Test profile")
     if not title and not c.data.run.is_empty() and c.data.run.get("tier",0)>0:
         var mode = int(c.data.run.tier)

@@ -958,7 +958,7 @@ func _physics_process(delta):
     performer.advance(global_position - start_position, delta, _fear_active)
     _update_fear_shiver(delta)
     if camera2d:
-        camera2d.global_position = global_position
+        camera2d.global_position = Vector2(320,180) if Global.selected_level=="res://Finale/finale.tscn" else global_position
     _regenerate(delta)
 
 var regen_fraction := 0.0
@@ -1277,7 +1277,7 @@ func apply_fear(duration: float = 2.0) -> void :
     velocity = Vector2.ZERO
     if get_tree() == null:
         return
-    await get_tree().create_timer(max(duration, 0.05)).timeout
+    await get_tree().create_timer(max(duration, 0.05),false).timeout
     if token != _fear_token:
         return
     _fear_active = false
@@ -1355,7 +1355,7 @@ func disable_random_weapon(duration: float = 5.0) -> void :
         var data: Dictionary = UpgradeDb.UPGRADES[upgrade]
         if data.get("type", "") == "weapon":
             var base: = _base_name(upgrade)
-            acquired_weapon_bases[base] = true
+            if not ascensions.spent.has(base): acquired_weapon_bases[base] = true
 
     var active_weapons: Array[String] = []
     for base in acquired_weapon_bases.keys():
@@ -1383,7 +1383,7 @@ func disable_random_weapon(duration: float = 5.0) -> void :
     _weapon_disabled = false
 
 
-    _restart_weapon_timer(_disabled_weapon_key)
+    if not ascensions.spent.has(_disabled_weapon_key): _restart_weapon_timer(_disabled_weapon_key)
 
     _update_weapon_disabled_visual(false)
     _disabled_weapon_key = ""

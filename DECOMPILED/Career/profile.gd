@@ -53,6 +53,9 @@ func wallet_ok(d) -> bool:
     return true
 
 func valid(d) -> bool:
+    if not d.get("endings",{}) is Dictionary: return false
+    for ending in d.get("endings",{}):
+        if ending not in ["standard","secret"] or not natural(d.endings[ending]): return false
     if not d.get("fragments",[]) is Array: return false
     var seen_stages := {}
     for stage in d.get("fragments",[]):
@@ -291,6 +294,7 @@ func reached(level:int):
             save()
 
 func begin(stage:String,character:String,free_play:=false,tier:=0,bare:=false):
+    if stage=="finale" and (free_play or bare or not finale_open()): return false
     if tier!=0 and (free_play or not STAGES.has(stage) or not D.allowed(data,stage,tier,false)):
         return false
     if not data.run.is_empty():
@@ -356,13 +360,25 @@ func ascended(id:int):
         data.run.evolutions += 1
         award(50)
 
-func finish(outcome:String) -> bool:
+func finale_open(secret:=false) -> bool:
+    if locked: return false
+    if slot=="Sandbox" and OS.is_debug_build(): return true
+    return Progress.complete(data) and (not secret or data.get("fragments",[]).size()==12)
+
+func finish(outcome:String,ending:="") -> bool:
     var r:Dictionary = data.run
     if r.is_empty() or outcome not in ["win","loss","quit","interrupted"]:
         return false
     if outcome=="win":
         var bonus := (20-int(r.minutes))*10+300
-        r.minutes = 20
+        if r.stage=="finale":
+            if ending not in ["standard","secret"] or not finale_open(ending=="secret"): return false
+            if not data.has("endings"): data.endings={}
+            r.ending = ending
+            data.endings[ending] = int(data.endings.get(ending,0))+1
+            bonus = 300
+        else:
+            r.minutes = 20
         r.boss_bonus = 300
         if STAGES.has(r.stage) and not r.get("free_play",false) and not D.won(data,r.stage,int(r.get("tier",0))):
             r.certificate = D.MEDALS[int(r.get("tier",0))]
