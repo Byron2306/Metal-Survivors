@@ -334,6 +334,7 @@ const RazorPickScene = preload("res://Player/Attack/razor_pick.tscn")
 signal playerdeath
 
 
+var guitars
 var ascensions = preload("res://Ascension/combat.gd").new()
 var cases = preload("res://Ascension/cases.gd").new()
 
@@ -366,6 +367,8 @@ func _ready() -> void :
     ascensions.name = "Ascensions"
     add_child(ascensions)
     add_child(cases)
+    guitars = preload("res://Guitars/rig.gd").new()
+    add_child(guitars)
     if FacemeltTimer:
         FacemeltTimer.process_mode = Node.PROCESS_MODE_PAUSABLE
     var shape: = grab_collision.shape as CircleShape2D
@@ -824,6 +827,8 @@ func _play_voice(cue: String) -> void :
     voice_player.play()
 
 func _input(event):
+    if guitars and guitars.menu.opened:
+        return
     if debug_menu and debug_menu.visible:
         return
     if cases.opened:
@@ -1118,6 +1123,8 @@ func attack():
 func _on_hurt_box_hurt(damage, _angle, _knockback):
     if debug_god_mode:
         return
+    if guitars and guitars.block():
+        return
     hp -= clamp(damage - armor, 1.0, 999.0)
     healthBar.max_value = maxhp
     healthBar.value = hp
@@ -1305,7 +1312,7 @@ func apply_poison(duration: float = 4.0, tick_damage: int = 1, tick_interval: fl
         await get_tree().create_timer(tick).timeout
         if token != _poison_token:
             return
-        if debug_god_mode:
+        if debug_god_mode or (guitars and guitars.grace>0):
             elapsed += tick
             continue
         hp -= int(max(tick_damage, 0))
@@ -2751,6 +2758,8 @@ func adjust_gui_collection(upgrade):
 
 
 func death():
+    if guitars and guitars.encore():
+        return
 
     await get_tree().create_timer(0.1).timeout
     var enemies = get_tree().get_nodes_in_group("enemy")

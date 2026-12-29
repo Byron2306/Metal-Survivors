@@ -155,6 +155,9 @@ func death() -> void :
         return
     emit_signal("remove_from_array", self)
 
+    if is_instance_valid(player) and player.get("guitars") and not _is_charmed:
+        player.guitars.slain()
+
     # Track enemy kill stat (prefer static class call, fallback to instance)
     if typeof(PauseMenu) != TYPE_NIL:
         PauseMenu.add_enemy_kill()

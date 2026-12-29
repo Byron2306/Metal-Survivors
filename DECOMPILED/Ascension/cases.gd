@@ -118,6 +118,8 @@ func choose(id):
     if id == null:
         current.set_meta("later",true)
     else:
+        if hero.get("guitars"):
+            hero.guitars.claimed(id)
         drops.erase(current)
         current.queue_free()
     opened = false
