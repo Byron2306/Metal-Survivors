@@ -21,13 +21,6 @@ var max_bounces: int = 0
 @onready var despawn_timer: Timer = $Timer
 @onready var aura_sprite = $AuraSprite if has_node("AuraSprite") else null
 
-var _aura_time: float = 0.0
-var _aura_base_scale: Vector2 = Vector2(-1, -1)
-var _aura_active: bool = false
-const AURA_BASE_ALPHA: = 0.35
-const AURA_PULSE_MULT: = 0.25
-const AURA_PULSE_SPEED: = 1.0
-
 func _ready() -> void :
     if not preload("res://Utility/shot_budget.gd").admit(self, "ice_spear"):
         return
@@ -37,30 +30,7 @@ func _ready() -> void :
     _animate_size()
 
 
-    if not aura_sprite:
-        if has_node("AuraSprite"):
-            aura_sprite = $AuraSprite
-        else:
-            aura_sprite = Sprite2D.new()
-            aura_sprite.name = "AuraSprite"
-            add_child(aura_sprite)
-            aura_sprite.z_index = -1
-            aura_sprite.centered = true
-
-    var sc = preload("res://Textures/Items/Weapons/soft_circle.png")
-    aura_sprite.texture = sc
-    aura_sprite.modulate = Color(1.0, 0.95, 0.2, AURA_BASE_ALPHA)
-    var add_mat = CanvasItemMaterial.new()
-    add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-    aura_sprite.material = add_mat
-
-
-    _aura_base_scale = Vector2(1.1 * attack_size, 0.7 * attack_size)
-    aura_sprite.scale = _aura_base_scale
-
-    aura_sprite.rotation = rotation
-    _aura_active = true
-
+    if aura_sprite: aura_sprite.hide()
 
     if player:
         max_bounces = int(floor((player.effect_duration_multiplier - 1.0) * 10))
@@ -134,14 +104,6 @@ func _ready() -> void :
 func _physics_process(delta: float) -> void :
     global_position += move_direction * speed * delta
 
-
-    if _aura_active and aura_sprite and _aura_base_scale:
-        _aura_time += delta
-        var pulse_amp = AURA_PULSE_MULT
-        var aura_scale = 1.0 + (pulse_amp * sin(_aura_time * TAU * AURA_PULSE_SPEED))
-        aura_sprite.scale = _aura_base_scale * aura_scale
-
-        aura_sprite.modulate.a = clamp(AURA_BASE_ALPHA * (0.7 + 0.3 * (0.5 + 0.5 * sin(_aura_time * TAU * AURA_PULSE_SPEED))), 0.05, 0.6)
 
 func _on_body_entered(body: Node) -> void :
     if body.is_in_group("enemy") and body.has_method("_on_hurt_box_hurt"):

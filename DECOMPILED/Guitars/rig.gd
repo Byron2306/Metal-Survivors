@@ -1,4 +1,5 @@
 extends Node2D
+const Voltage=preload("res://Utility/voltage.gd")
 
 const Vault = preload("res://Guitars/vault.gd")
 const SHEET = preload("res://Guitars/legendary.webp")
@@ -324,7 +325,7 @@ func _physics_process(delta):
                     e.global_position=e.global_position.move_toward(m.pos,110*delta)
     for s in sparks:
         s.age+=delta
-    while not sparks.is_empty() and sparks[0].age>=0.38:
+    while not sparks.is_empty() and sparks[0].age>=0.46:
         sparks.pop_front()
     queue_redraw()
 
@@ -338,7 +339,7 @@ func _draw():
     if 26 in equipped:
         for n in 3:
             var spirit=pos+Vector2.from_angle(orbit+n*TAU/3)*54
-            draw_circle(spirit,7,Color("79ffbb66"))
+            Voltage.flare(self,spirit,Color("79ffbb"),12,t*4)
             draw_circle(spirit,3.5,Color("d2ffed"))
             draw_arc(pos,54,orbit+n*TAU/3-0.48,orbit+n*TAU/3,12,Color("98ffb4aa"),2,true)
     if grace>0:
@@ -349,31 +350,23 @@ func _draw():
     for m in marks:
         var tint := Color(LIST[m.id][1])
         var radius := 104.0 if m.id==3 else 52.0
-        draw_circle(m.pos,radius,Color(tint,0.12))
+        draw_circle(m.pos,radius,Color(tint,0.18))
+        draw_arc(m.pos,radius,0,TAU,48,Color("1c092dd0"),4,true)
+        draw_arc(m.pos,radius,0,TAU,48,tint,2,true)
         for i in 3:
             var a := t*5+i*TAU/3
-            draw_arc(m.pos,radius*minf(1,m.left+0.2),a,a+1.6,24,tint,2,true)
+            draw_arc(m.pos,radius*minf(1,m.left+0.2),a,a+1.6,24,tint,4,true)
+    var lean=sparks.size()>12 or ("shot_budget" in hero and hero.shot_budget.live.size()>=40)
     for s in sparks:
-        var u: float = s.age/0.38
-        var c := Color(Color(LIST[s.id][1]),1-u)
+        var u=clampf(s.age/0.46,0,1)
+        var c=Color(Color(LIST[s.id][1]),1.0-smoothstep(0.32,1.0,u))
         if s.end==null:
-            draw_arc(s.pos,maxf(1,s.r*sqrt(u)),0,TAU,64,c,3,true)
-            for j in 12:
-                var v: Vector2 = Vector2.from_angle(TAU*j/12)*s.r
-                draw_line(s.pos+v*u,s.pos+v*(u+0.13),c,2,true)
-        elif s.id!=4:
-            var last: Vector2 = s.pos
-            for j in range(1,9):
-                var pt: Vector2 = s.pos.lerp(s.end,j/8.0)
-                if j<8:
-                    pt.y+=sin(42*j+floor(t*28))*9
-                draw_line(last,pt,c,4,true)
-                draw_line(last,pt,Color(Color.WHITE,c.a),1,true)
-                last=pt
+            Voltage.ring(self,s.pos,c,s.r,u,s.id,lean)
         else:
-            var p: Vector2 = s.pos.lerp(s.end,sqrt(u))
-            draw_line(s.pos,p,c,3,true)
-            draw_texture_rect(ART[4],Rect2(p-Vector2(22,22),Vector2(44,44)),false,Color(Color.WHITE,c.a))
+            Voltage.link(self,s.pos,s.end,c,u,s.id,lean)
+            if s.id==4:
+                var p: Vector2 = s.pos.lerp(s.end,sqrt(u))
+                draw_texture_rect(ART[4],Rect2(p-Vector2(22,22),Vector2(44,44)),false,Color(Color.WHITE,c.a))
 
 var vow := false
 var venue := -1

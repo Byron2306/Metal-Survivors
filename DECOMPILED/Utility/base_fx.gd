@@ -1,4 +1,5 @@
 extends Node2D
+const Voltage=preload("res://Utility/voltage.gd")
 ## Cosmetic child only. Retain the original sprites for state, animation signals
 ## and size calculations. Draw in attack space so upgrades scale the art too.
 const STYLES = {
@@ -105,6 +106,9 @@ static func attach(host: Node2D, kind: String) -> void:
         fx.circle = host.get_node_or_null("CollisionShape2D")
     fx.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if FIELDS.has(art) or kind == "bone_smash" else CanvasItem.TEXTURE_FILTER_NEAREST
     fx.z_index = original.z_index
+    if kind=="ice_spear":
+        host.modulate=Color.WHITE
+        fx.z_index=8
     host.add_child(fx)
     # Bomb Banger uses the scene's animated metalhead and explosion throughout.
     if fx.icon:
@@ -145,6 +149,12 @@ func _draw() -> void:
     if not is_instance_valid(source):
         return
     var p := source.position
+    if key=="ice_spear":
+        # Spears face travel angle + 135 degrees. Keep the hot tip over the collider.
+        var forward=Vector2.from_angle(-3.0*PI/4.0)
+        var tail=p-forward*(27+3*sin(clock*29))
+        Voltage.bolt(self,tail,p+forward*6,accent,clock+float(get_instance_id()%101)*0.03,true,reduced)
+        return
     if impact >= 0:
         var t := (clock - impact) / 0.28
         if key == "beer":
@@ -175,8 +185,6 @@ func _draw() -> void:
         var b := to_local(history[i])
         if a.distance_squared_to(b) > 1600 or a.is_equal_approx(b):
             continue
-        if key == "ice_spear":
-            a += Vector2.from_angle(i * 2.4 + clock * 17) * 2.5
         draw_line(a, b, Color(accent, 0.13*i), 0.8*i)
         if i % 2:
             draw_rect(Rect2(a + Vector2(2*i, pulse*3), Vector2(2,2)), accent)
@@ -184,7 +192,6 @@ func _draw() -> void:
         return
     var angle := source.rotation
     match key:
-        "ice_spear": angle = -PI/2
         "tornado":
             angle = 0.0
             if history.size() > 1 and history[-1].x < history[0].x:

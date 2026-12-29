@@ -1,4 +1,5 @@
 extends Node2D
+const Voltage=preload("res://Utility/voltage.gd")
 
 const Book = preload("res://Ascension/catalog.gd")
 const MAX_FX = 72
@@ -448,15 +449,7 @@ func _draw():
                     draw_line(trail,target,col,2,true)
                 at = target
             "bolt":
-                var prev := at
-                for n in range(1,10):
-                    var pt := at.lerp(tip,n/9.0)
-                    if n<9:
-                        pt += Vector2.from_angle(a+PI/2)*sin(n*45.0+floor(clock*30))*9
-                    draw_line(prev,pt,Color(col,col.a*0.36),7,true)
-                    draw_line(prev,pt,col,3,true)
-                    draw_line(prev,pt,Color(Color.WHITE,col.a),1,true)
-                    prev = pt
+                Voltage.bolt(self,at,tip,Color(col,sqrt(maxf(0,col.a))),clock,false,fx.size()>24)
                 at = tip
             "pull":
                 draw_circle(at,r*0.34,Color(0.03,0.01,0.08,col.a))
