@@ -26,6 +26,8 @@ func _ready():
         ["WORLD TOUR    /    CREW","New York    •    Mexico City    •    Johannesburg    •    Tokyo","San Francisco    •    Tampa    •    Oslo    •    Cairo"],
         ["THANK YOU FOR PLAYING","Sydney    •    São Paulo    •    Mumbai    •    Reykjavík","One more song?"]
     ]
+    var voice=preload("res://Career/legend_lines.gd").PLAYERS[maxi(0,P.BAND.find(P.key(wallet.selected_character)))]
+    pages.insert(3,[performer.to_upper()+"    /    AFTER THE SHOW",voice[5],voice[7] if secret else voice[6]])
     var track=AudioStreamPlayer.new()
     track.stream=SCORE
     track.volume_db=-9
@@ -39,7 +41,7 @@ func _process(dt):
 func _unhandled_input(event):
     var tap=event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT
     if clock<0.45 or leaving: return
-    if event.is_action_pressed("ui_cancel") or ((tap or event.is_action_pressed("ui_accept")) and clock>=20):
+    if event.is_action_pressed("ui_cancel") or ((tap or event.is_action_pressed("ui_accept")) and clock>=4*(pages.size()-1)):
         leaving=true
         wallet.return_home()
     elif tap or event.is_action_pressed("ui_accept"):
@@ -64,9 +66,9 @@ func _draw():
         draw_arc(point,11,0,TAU,24,ink,1.4,true)
         draw_circle(point,3,ink)
     draw_rect(Rect2(40,183,560,112),Color("0b0714ed"))
-    var idx=mini(5,int(clock/4))
-    var alpha=clampf(fmod(clock,4)*3,0,1) if clock<24 else 1.0
+    var idx=mini(pages.size()-1,int(clock/4))
+    var alpha=clampf(fmod(clock,4)*3,0,1) if clock<4*pages.size() else 1.0
     line(pages[idx][0],218,20,Color(ink,alpha))
     line(pages[idx][1],249,14,Color(Color.WHITE,alpha))
     line(pages[idx][2],272,13,Color(Color.WHITE,alpha))
-    line("NEXT   /   A or click       •       GARAGE   /   Back" if idx<5 else "RETURN TO GARAGE    /    A or click",328,12,ink)
+    line("NEXT   /   A or click       •       GARAGE   /   Back" if idx<pages.size()-1 else "RETURN TO GARAGE    /    A or click",328,12,ink)

@@ -142,13 +142,17 @@ func summon(i):
         transition(1)
     else:
         caption=P.GENRES[i].to_upper()+"    /    "+P.CITIES[i].to_upper()
-        line=P.ALBUMS[i]
+        line=preload("res://Career/legend_lines.gd").CITIES[i][0]+"    /    "+P.ALBUMS[i]
         banner=1.2
 
 func transition(n):
     move=n
     caption="THE SILENCE    •    "+ACTS[n]
     line=["","No one remembers your name.","Take away the strings. What remains?","You. And everyone who came to hear you."][n]
+    if n==3:
+        var who=maxi(0,P.BAND.find(P.key(wallet.selected_character)))
+        var voice=preload("res://Career/legend_lines.gd").PLAYERS[who]
+        line=voice[0]+"    /    "+voice[4]
     banner=1.6
     strike=2.2
     warning=0

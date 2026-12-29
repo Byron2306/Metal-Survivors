@@ -140,10 +140,18 @@ func run():
             wave.enemy.take_over_path("res://Enemy/"+PREFIX[idx]+suffix+".tscn")
             sp.spawns.append(wave)
         model.free()
+        sp.legends=preload("res://Career/legends.gd").mount(sp,h,w.selected_character)
+        assert(sp.legends and sp.legends.venue==preload("res://Career/progression.gd").stops().find(id))
         sp._cache_enemy_scenes()
         for gate in [300,600,900,1080,1180]:
             sp.time=gate-1
             sp._on_timer_timeout()
+            assert(sp.legends.active[0]==-2)
+            var lines=preload("res://Career/legend_lines.gd")
+            var slot=[300,600,900,1080,1180].find(gate)
+            var region=sp.legends.venue
+            var title=lines.CITIES[region][0] if slot==4 else lines.MINIS[region][slot]
+            assert(sp.legends.active[1].begins_with(title.to_upper()))
             if gate<1180: assert(sp._miniboss_spawned.has(gate))
             for e in sp.enemy_array: assert(not pit.blocked(e.global_position))
         assert(sp.boss_spawned and pit.large_actor(sp.enemy_array[-1]))

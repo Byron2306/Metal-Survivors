@@ -61,6 +61,7 @@ var plus_tour := false
 var tier := 0
 var opener := false
 var arena
+var legends
 
 func bind_difficulty():
     var wallet = get_node_or_null("/root/Global")
@@ -91,6 +92,7 @@ func _ready() -> void :
     else:
         push_warning("Player node not found in 'player' group.")
     bind_difficulty()
+    legends=preload("res://Career/legends.gd").mount(self,player,get_node("/root/Global").selected_character)
     preload("res://World/tour_floor.gd").pilot(get_parent())
     timer.start()
 
@@ -120,6 +122,7 @@ func _on_timer_timeout() -> void :
 
 
     time += 1
+    if legends: legends.tick(time)
     if arena:
         arena.clock = time
     emit_signal("changetime", time)
@@ -147,6 +150,7 @@ func _on_timer_timeout() -> void :
                     if arena:
                         arena.encounter(boss,true)
                     boss_spawned = true
+                    if legends: legends.boss(4)
                     if DEBUG_SPAWN:
                         print("Boss spawned:", enemy_scene.resource_path, "at time:", time)
 
@@ -531,6 +535,7 @@ func _spawn_miniboss(gate_time: int) -> void:
     mb.set_meta("case_gate",gate_time)
     add_child(mb)
     mb.global_position = _safe_spawn(mb,mb_pos)
+    if legends and gate_index>=0: legends.boss(gate_index)
     if arena:
         arena.encounter(mb,false)
 

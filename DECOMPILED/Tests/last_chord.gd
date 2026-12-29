@@ -124,6 +124,9 @@ func run():
         assert(c.data.last.ending==("secret" if secret else "standard"))
         assert(current_scene.secret==secret and AudioServer.bus_count==buses)
         current_scene.clock=22
+        assert(current_scene.pages.size()==7)
+        await pad("ui_accept")
+        assert(current_scene.clock>=24 and current_scene.pages[-1][0]=="THANK YOU FOR PLAYING")
         await pad("ui_accept")
         assert(current_scene.page=="")
         current_scene.show_page("finale")
