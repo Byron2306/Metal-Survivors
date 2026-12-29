@@ -47,6 +47,34 @@ const VEIL="""
     }
 }
 """
+const Atlas=preload("res://World/venue_depth.gd")
+# The enemy anchor comes from the transform Godot already submits, with no
+# per-enemy process callback, material duplication or physics query.
+const CROWD="""
+shader_type canvas_item;
+uniform sampler2D facade : filter_nearest, repeat_enable;
+uniform vec2 tile_origin;
+uniform vec2 tile_period;
+varying vec2 floor_uv;
+varying float anchor_y;
+void vertex() {
+    floor_uv=((MODEL_MATRIX * vec4(VERTEX,0.0,1.0)).xy-tile_origin)/tile_period;
+    anchor_y=(MODEL_MATRIX[3].y-tile_origin.y)/tile_period.y;
+}
+void fragment() {
+    float depth=texture(facade,fract(floor_uv)).r;
+    if (depth>0.0 && anchor_y<floor(floor_uv.y)+depth) {
+        COLOR.rgb=mix(COLOR.rgb,vec3(0.98,0.32,0.14),0.42);
+        COLOR.a*=0.32;
+    }
+}
+"""
+var crowd:ShaderMaterial
+var level=""
+var local_pixels:Image
+var local_mask:Texture2D
+var applied=false
+var setup_us=0
 static var mask:Texture2D
 static var pixels:Image
 var floor_node
@@ -58,10 +86,10 @@ var enabled=true
 var shadow
 var shadow_color
 
-static func bake():
+static func bake(rows=ROOFS):
     var im=Image.create(768,512,false,Image.FORMAT_R8)
     im.fill(Color.BLACK)
-    for row in ROOFS:
+    for row in rows:
         var pts=PackedVector2Array()
         var bounds=Rect2(row[0],row[1],0,0)
         for k in range(0,row.size(),2):
@@ -82,10 +110,13 @@ static func bake():
     return im
 
 static func install(stage,board):
-    if stage.scene_file_path!="res://World/level2.tscn" or board.original.texture.get_size()!=Vector2(1536,1024): return
+    var key=stage.scene_file_path.get_file().get_basename()
+    if key!="level2" and not Atlas.ROOFS.has(key): return
+    if board.original.texture.get_size()!=Vector2(1536,1024): return
     var target=stage.get_node_or_null("Player/Sprite2D")
     if not target is Sprite2D or stage.has_node("ChapelDepth"): return
     var fx=new()
+    fx.level=key
     fx.name="ChapelDepth"
     fx.floor_node=board
     fx.hero=stage.get_node("Player")
@@ -93,45 +124,87 @@ static func install(stage,board):
     stage.add_child(fx)
 
 func _ready():
+    var started=Time.get_ticks_usec()
     previous=sprite.material
     if previous and (not previous is ShaderMaterial or not previous.shader or previous.shader.code!=Crew.SHADER):
         set_process(false)
         return
-    if mask==null:
-        pixels=bake()
-        mask=ImageTexture.create_from_image(pixels)
+    if level=="level2":
+        if mask==null:
+            pixels=bake()
+            mask=ImageTexture.create_from_image(pixels)
+        local_pixels=pixels
+        local_mask=mask
+    else:
+        local_pixels=bake(Atlas.ROOFS[level])
+        local_mask=ImageTexture.create_from_image(local_pixels)
     mat=ShaderMaterial.new()
     mat.shader=Shader.new()
     var code=Crew.SHADER.replace("void fragment()",EXTRA+"void fragment()").replace("if(look>2.5)","if(look<0.5){tint=src.rgb;}else if(look>2.5)")
     mat.shader.code=code.left(code.rfind("}"))+VEIL
     if previous:
         for key in ["ink","look"]: mat.set_shader_parameter(key,previous.get_shader_parameter(key))
-    mat.set_shader_parameter("facade",mask)
+    mat.set_shader_parameter("facade",local_mask)
     mat.set_shader_parameter("tile_origin",floor_node.get_parent().to_global(floor_node.origin))
     mat.set_shader_parameter("tile_period",floor_node.period*floor_node.get_parent().global_scale)
-    sprite.material=mat
+    crowd=ShaderMaterial.new()
+    crowd.shader=Shader.new()
+    crowd.shader.code=CROWD
+    for param in ["facade","tile_origin","tile_period"]:
+        crowd.set_shader_parameter(param,mat.get_shader_parameter(param))
+    get_tree().node_added.connect(on_added)
     shadow=sprite.get_node_or_null("FootShadow")
     if shadow: shadow_color=shadow.modulate
     _process(0)
+    setup_us=Time.get_ticks_usec()-started
 
 func _process(_delta):
     if not is_instance_valid(hero) or not is_instance_valid(sprite) or not is_instance_valid(floor_node):
         set_process(false)
         return
+    if applied!=(enabled and floor_node.visible): apply_mode(enabled and floor_node.visible)
+    if not applied: return
     var anchor=(hero.position.y-floor_node.origin.y)/floor_node.period.y
     mat.set_shader_parameter("anchor_y",anchor)
-    mat.set_shader_parameter("live",enabled and floor_node.visible)
     if is_instance_valid(shadow):
         var uv=(shadow.global_position-floor_node.get_parent().to_global(floor_node.origin))/(floor_node.period*floor_node.get_parent().global_scale)
-        var edge=pixels.get_pixelv(Vector2i(uv.posmod(1.0)*Vector2(768,512))).r
+        var edge=local_pixels.get_pixelv(Vector2i(uv.posmod(1.0)*Vector2(768,512))).r
         var hide=enabled and floor_node.visible and edge>0 and anchor<floorf(uv.y)+edge
         shadow.modulate=Color(shadow_color,0.0) if hide else shadow_color
 
+func on_added(node):
+    if applied and node is Sprite2D and node.name=="Sprite2D" and node.get_parent().has_method("_on_hurt_box_hurt"):
+        attach.call_deferred(weakref(node))
+
+func attach(ref):
+    if not applied or not is_inside_tree(): return
+    var target=ref.get_ref()
+    if not is_instance_valid(target) or not target.is_inside_tree(): return
+    var actor=target.get_parent()
+    if actor and actor.is_in_group("enemy") and get_parent().is_ancestor_of(actor) and target.material==null and not target.use_parent_material:
+        target.material=crowd
+
+func apply_mode(value:bool):
+    applied=value
+    mat.set_shader_parameter("live",value)
+    if is_instance_valid(sprite):
+        if value and sprite.material==previous: sprite.material=mat
+        elif not value and sprite.material==mat: sprite.material=previous
+    if is_instance_valid(shadow) and not value: shadow.modulate=shadow_color
+    for actor in get_tree().get_nodes_in_group("enemy"):
+        if not get_parent().is_ancestor_of(actor): continue
+        var target=actor.get_node_or_null("Sprite2D")
+        if not target is Sprite2D: continue
+        if value: attach(weakref(target))
+        elif target.material==crowd: target.material=null
+
 func _unhandled_key_input(e):
-    if mat and e.pressed and not e.echo and e.keycode==KEY_F4:
+    if mat and e.pressed and not e.echo and e.keycode==KEY_F4 and not e.alt_pressed:
         enabled=not enabled
+        apply_mode(enabled and floor_node.visible)
         get_viewport().set_input_as_handled()
 
 func _exit_tree():
+    if mat and applied and get_parent(): apply_mode(false)
     if is_instance_valid(shadow): shadow.modulate=shadow_color
     if mat and is_instance_valid(sprite) and sprite.material==mat: sprite.material=previous
