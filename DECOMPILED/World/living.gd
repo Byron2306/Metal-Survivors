@@ -328,13 +328,16 @@ func motif(kind,p:Vector2,c:Color,r:float,phase:float,full:bool):
                 var a=t*1.75+j*TAU/7+phase
                 var q=p+Vector2.from_angle(a)*Vector2(39,19)
                 glow(q,Color.from_hsv(fposmod(j*0.17+t*0.15,1.0),0.58,1),5,0.86,0.55)
-        "tumble":
+        "road_dust":
+            # Fade before wrapping. The furthest edge stays within the anchor cull margin.
             var f=fposmod(t*0.18+phase,1.0)
-            var b=p+Vector2((f-0.5)*96,-absf(sin(f*PI*5))*6)
-            oval(b,r,0.85,Color(c,0.85))
-            for i in 4:
-                var d=Vector2.from_angle(i*0.87+t*7)*r
-                line(b-d,b+d,Color(c,0.88),1.2)
+            var envelope=sin(PI*f)
+            var drift=p+Vector2((f-0.5)*42,4*f-2)
+            for i in (4 if full else 2):
+                var gust=phase+i*2.4+t*1.6
+                var q=drift+Vector2((i-1.5)*3,2*sin(gust)-f*3)
+                var spread=r*(1.1+0.55*f+0.12*cos(gust))
+                glow(q,c.lerp(white,0.12*i),spread,envelope*envelope*(0.27-0.035*i),0.22+0.07*sin(gust))
 
 func weather(view:Rect2,full:bool):
     var t=clock
