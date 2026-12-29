@@ -31,7 +31,15 @@ func check():
         p.level = rank
         p.position = Vector2(250,200)
         p.direction = Vector2.RIGHT
-        p.get_node("snd_bounce").autoplay = false
+        # Exercise play() on every corner without starting overlapping MP3 decoders.
+        var sound: AudioStreamPlayer = p.get_node("snd_bounce")
+        assert(sound.stream != null)
+        sound.autoplay = false
+        var sample := AudioStreamWAV.new()
+        sample.format = AudioStreamWAV.FORMAT_16_BITS
+        sample.mix_rate = 8000
+        sample.data = PackedByteArray([0, 0, 0, 0])
+        sound.stream = sample
         view.add_child(p)
         p.set_physics_process(false)
         assert(p.sprite.hframes == 6 and p.sprite.self_modulate.a == 1)
@@ -57,7 +65,14 @@ func check():
             assert(is_equal_approx(p.position.x,500.0 - p.shape_radius))
             assert(p.bounces == i+1)
             assert(p.is_queued_for_deletion() == (p.bounces == p.max_bounces))
-    view.free()
-    await create_timer(0.35).timeout
+        sound.stop()
+        sound.stream = null
+    # Flush the projectiles' queue_free calls before releasing their viewport.
+    await process_frame
+    await process_frame
+    assert(view.get_child_count() == 2)
+    view.queue_free()
+    await process_frame
+    await create_timer(0.75).timeout
     print("MOSH_PASS ranks=4 frames=6 impacts zoom corners")
     quit()
