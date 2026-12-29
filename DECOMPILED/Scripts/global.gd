@@ -299,3 +299,23 @@ func _first_existing_path(paths: Array) -> String:
         if typeof(p) == TYPE_STRING and ResourceLoader.exists(p):
             return p
     return ""
+
+func _input(event: InputEvent) -> void:
+    if not OS.is_debug_build() or not event is InputEventKey or not event.pressed or event.echo or event.keycode != KEY_G:
+        return
+    var menu := get_tree().current_scene
+    if not menu or menu.scene_file_path != "res://TitleScreen/menu.tscn":
+        return
+    get_viewport().set_input_as_handled()
+    add_gold(10000)
+    var note := menu.get_node_or_null("GoldCheat") as Label
+    if not note:
+        note = Label.new()
+        note.name = "GoldCheat"
+        note.z_index = 100
+        note.add_theme_color_override("font_color", Color("ffd65c"))
+        note.add_theme_color_override("font_outline_color", Color.BLACK)
+        note.add_theme_constant_override("outline_size", 5)
+        note.position = Vector2(12, 8)
+        menu.add_child(note)
+    note.text = "+10,000 GOLD    /    Balance %d" % gold

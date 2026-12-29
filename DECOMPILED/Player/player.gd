@@ -296,6 +296,7 @@ const PauseMenuScene: = preload("res://Player/GUI/pause_menu.tscn")
 var pause_menu: Control = null
 const DebugMenuScene: = preload("res://Player/GUI/debug_menu.tscn")
 var debug_menu: Control = null
+var run_editor = preload("res://Player/GUI/run_editor.gd").new()
 var debug_god_mode: bool = false
 
 # Testing helpers
@@ -901,6 +902,13 @@ func _play_voice(cue: String) -> void :
     voice_player.play()
 
 func _input(event):
+    if debug_menu and debug_menu.visible:
+        return
+    if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+        if not get_tree().paused and not cases.opened and hp > 0:
+            get_viewport().set_input_as_handled()
+            _show_debug_menu()
+        return
     if cases.opened:
         return
     # Handle pause toggle for both keyboard and controller buttons mapped to ui_cancel
@@ -1276,7 +1284,7 @@ func _update_debug_seq_timer(delta: float) -> void :
             _debug_seq_timer = 0.0
 
 func _show_debug_menu() -> void :
-    if gui_node == null:
+    if not OS.is_debug_build() or get_tree().paused or gui_node == null:
         return
     if debug_menu == null:
         debug_menu = DebugMenuScene.instantiate()
@@ -2048,9 +2056,11 @@ func _focus_first_upgrade_card() -> void:
         first.grab_focus()
 
 
-func upgrade_character(upgrade):
+func upgrade_character(upgrade, editing := false):
     if ascensions.spent.has(_base_name(upgrade)):
         return
+    if OS.is_debug_build():
+        run_editor.remember(self, _base_name(upgrade))
     var old_mosh_level = mosh_level
     var old_pentagram_level = pentagram_level
     var old_iceSpikes_level = iceSpikes_level
@@ -2611,6 +2621,9 @@ func upgrade_character(upgrade):
             hp = clamp(hp, 0, maxhp)
 
     adjust_gui_collection(upgrade)
+    if editing:
+        collected_upgrades.append(upgrade)
+        return
     attack()
     var option_children = upgradeOptions.get_children()
     for i in option_children:

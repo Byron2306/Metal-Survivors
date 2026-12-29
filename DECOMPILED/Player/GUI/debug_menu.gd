@@ -1,141 +1,153 @@
 extends Control
 
-const UpgradeDb = preload("res://Utility/upgrade_db.gd")
+const DB = preload("res://Utility/upgrade_db.gd")
+var player
+var god: CheckButton
+var status: Label
+var list: VBoxContainer
+var scroll: ScrollContainer
+var rows := {}
+var tabs := {}
+var kind := "weapon"
+var old_mouse: int
 
-var player: Node = null
-@onready var chk_god: CheckBox = $Panel / VBox / GodRow / ChkGod
-@onready var btn_close: Button = $Panel / VBox / RowTop / BtnClose
-@onready var btn_skip_boss: Button = $Panel / VBox / ActionRow / BtnSkipBoss
-@onready var btn_phase2: Button = $Panel / VBox / ActionRow / BtnPhase2
-@onready var btn_phase3: Button = $Panel / VBox / ActionRow / BtnPhase3
-@onready var opt_weapons: OptionButton = $Panel / VBox / WeaponsRow / OptWeapons
-@onready var opt_passives: OptionButton = $Panel / VBox / PassivesRow / OptPassives
-@onready var btn_add_weapon: Button = $Panel / VBox / WeaponsRow / BtnAddWeapon
-@onready var btn_add_passive: Button = $Panel / VBox / PassivesRow / BtnAddPassive
-
-var _populated: = false
-
-func _ready() -> void :
-    process_mode = Node.PROCESS_MODE_WHEN_PAUSED
-    visible = false
-    _btn_connect()
-
-func set_player(p: Node) -> void :
-    player = p
-    _sync_state()
-    if not _populated:
-        _populate_options()
-
-func open() -> void :
-    visible = true
-    if chk_god and player and "debug_god_mode" in player:
-        chk_god.button_pressed = player.debug_god_mode
-    grab_focus()
-
-func close() -> void :
-    visible = false
-
-func _btn_connect() -> void :
-    if btn_close:
-        btn_close.pressed.connect(_on_close)
-    if chk_god:
-        chk_god.toggled.connect(_on_god_toggled)
-    if btn_skip_boss:
-        btn_skip_boss.pressed.connect(_on_skip_boss)
-    if btn_phase2:
-        btn_phase2.pressed.connect( func(): _force_boss_phase(2))
-    if btn_phase3:
-        btn_phase3.pressed.connect( func(): _force_boss_phase(3))
-    if btn_add_weapon:
-        btn_add_weapon.pressed.connect(_on_add_weapon)
-    if btn_add_passive:
-        btn_add_passive.pressed.connect(_on_add_passive)
-
-func _sync_state() -> void :
-    if chk_god and player and "debug_god_mode" in player:
-        chk_god.button_pressed = player.debug_god_mode
-
-func _populate_options() -> void :
-    _populated = true
-    if opt_weapons:
-        _fill_option(opt_weapons, "weapon")
-    if opt_passives:
-        _fill_option(opt_passives, "upgrade")
-
-func _fill_option(opt: OptionButton, kind: String) -> void :
-    opt.clear()
-    var bases: = {}
-    for key in UpgradeDb.UPGRADES.keys():
-        var data: Dictionary = UpgradeDb.UPGRADES[key]
-        if data.get("type", "") != kind:
-            continue
-        var base: = _base_name(key)
-        if not bases.has(base):
-            bases[base] = data.get("displayname", base)
-    var sorted_bases: Array = bases.keys()
-    sorted_bases.sort()
-    for i in range(sorted_bases.size()):
-        var base: String = sorted_bases[i]
-        var label: String = str(bases[base], " (", base, ")")
-        opt.add_item(label, i)
-        opt.set_item_metadata(i, base)
-    if opt.item_count > 0:
-        opt.select(0)
-
-func _on_god_toggled(pressed: bool) -> void :
-    if player:
-        player.debug_god_mode = pressed
-
-func _on_close() -> void :
-    close()
-    if player:
-        player.get_tree().paused = false
-
-func _on_skip_boss() -> void :
-    if player and player.has_method("_activate_skip_cheat"):
-        player._activate_skip_cheat()
-
-func _force_boss_phase(which: int) -> void :
-    var enemies: = get_tree().get_nodes_in_group("enemy")
-    for e in enemies:
-        if which == 2 and e.has_method("_enter_phase2"):
-            e._enter_phase2()
-            break
-        if which == 3 and e.has_method("_enter_phase3"):
-            e._enter_phase3()
-            break
-
-func _selected_base(opt: OptionButton) -> String:
-    if opt == null or opt.item_count == 0:
-        return ""
-    var idx: = opt.get_selected_id()
-    return str(opt.get_item_metadata(idx))
-
-func _on_add_weapon() -> void :
-    if player == null:
-        return
-    var base: = _selected_base(opt_weapons)
-    if base == "":
-        return
-    if player.has_method("debug_add_full_upgrade"):
-        player.debug_add_full_upgrade(base, "weapon")
-
-func _on_add_passive() -> void :
-    if player == null:
-        return
-    var base: = _selected_base(opt_passives)
-    if base == "":
-        return
-    if player.has_method("debug_add_full_upgrade"):
-        player.debug_add_full_upgrade(base, "upgrade")
-
-func _base_name(src: String) -> String:
-    var b: = src
-    while b.length() > 0:
-        var last_idx = b.length() - 1
-        var ch = b.substr(last_idx, 1)
-        if ch >= "0" and ch <= "9":
-            b = b.substr(0, last_idx)
-        else:
-            break
+func button(parent: Control, title: String, action: Callable, width := 0) -> Button:
+    var b := Button.new()
+    b.text = title
+    b.custom_minimum_size = Vector2(width,26)
+    b.pressed.connect(action)
+    parent.add_child(b)
     return b
+
+func _ready() -> void:
+    process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+    hide()
+    z_index = 500
+    theme = Theme.new()
+    theme.default_font_size = 13
+    var bg := ColorRect.new()
+    bg.color = Color("0e0c15fa")
+    add_child(bg)
+    bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var box := VBoxContainer.new()
+    add_child(box)
+    box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,12)
+    var head := HBoxContainer.new()
+    box.add_child(head)
+    var label := Label.new()
+    label.text = "BACKSTAGE   /   RUN EDITOR"
+    label.modulate = Color("ffbd57")
+    label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    head.add_child(label)
+    god = CheckButton.new()
+    god.text = "God mode"
+    god.toggled.connect(func(on): player.debug_god_mode = on)
+    head.add_child(god)
+    button(head,"Resume   [F3]",close)
+    var bar := HBoxContainer.new()
+    box.add_child(bar)
+    tabs.weapon = button(bar,"Weapons",switch.bind("weapon"),105)
+    tabs.upgrade = button(bar,"Power-ups",switch.bind("upgrade"),105)
+    button(bar,"Boss -10s",jump,98)
+    button(bar,"Phase 2",phase.bind(2))
+    button(bar,"Phase 3",phase.bind(3))
+    button(bar,"Chest",chest)
+    scroll = ScrollContainer.new()
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    box.add_child(scroll)
+    list = VBoxContainer.new()
+    list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.add_child(list)
+    status = Label.new()
+    status.clip_text = true
+    box.add_child(status)
+
+func set_player(p) -> void:
+    player = p
+
+func open() -> void:
+    old_mouse = Input.mouse_mode
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    god.set_pressed_no_signal(player.debug_god_mode)
+    show()
+    switch(kind)
+
+func close() -> void:
+    hide()
+    Input.mouse_mode = old_mouse
+    get_tree().paused = false
+
+func _input(event: InputEvent) -> void:
+    if visible and (event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.keycode == KEY_F3 and event.pressed and not event.echo)):
+        get_viewport().set_input_as_handled()
+        close()
+
+func switch(category: String) -> void:
+    kind = category
+    for id in tabs:
+        tabs[id].disabled = id == kind
+    for child in list.get_children():
+        list.remove_child(child)
+        child.queue_free()
+    rows.clear()
+    for id in DB.UPGRADES:
+        var entry: Dictionary = DB.UPGRADES[id]
+        if entry.type != kind or not id.ends_with("1"):
+            continue
+        var base: String = player._base_name(id)
+        var line := HBoxContainer.new()
+        list.add_child(line)
+        var icon := TextureRect.new()
+        icon.custom_minimum_size = Vector2(26,26)
+        icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+        icon.texture = load(entry.icon)
+        line.add_child(icon)
+        var label := Label.new()
+        label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        label.clip_text = true
+        label.text = entry.displayname
+        line.add_child(label)
+        if player.ascensions.spent.has(base):
+            label.text += "    /    EVOLVED"
+            continue
+        rows[base] = []
+        var n := 0
+        while n == 0 or DB.UPGRADES.has(base+str(n)):
+            var b := button(line, "Off" if n == 0 else str(n), edit.bind(base,n),40)
+            b.toggle_mode = true
+            b.tooltip_text = "Remove" if n == 0 else DB.UPGRADES[base+str(n)].details
+            rows[base].append(b)
+            n += 1
+    scroll.scroll_vertical = 0
+    refresh()
+    status.text = "Choose a rank to equip. Off frees a slot. Changes apply immediately."
+
+func refresh() -> void:
+    for base in rows:
+        var selected: int = player.run_editor.rank_of(player,base)
+        for n in rows[base].size():
+            var b: Button = rows[base][n]
+            b.set_pressed_no_signal(n == selected)
+            b.modulate = Color("ffbd57") if n == selected and n > 0 else Color.WHITE
+
+func edit(base: String, rank: int) -> void:
+    status.text = player.run_editor.set_rank(player,base,rank)
+    refresh()
+
+func jump() -> void:
+    status.text = player.run_editor.jump(get_tree())
+
+func chest() -> void:
+    player.cases.drop(player.global_position)
+    status.text = "Chest dropped at your feet. Resume to open."
+
+func phase(which: int) -> void:
+    var method := "_enter_phase%d" % which
+    for enemy in get_tree().get_nodes_in_group("enemy"):
+        if enemy.has_method(method):
+            enemy.call(method)
+            status.text = "Requested phase %d" % which
+            return
+    status.text = "No matching boss in play"
