@@ -33,6 +33,7 @@ var glow_tween: Tween
 @onready var viewport_size: Vector2 = get_viewport().get_visible_rect().size
 
 func _ready() -> void :
+    preload("res://Utility/base_fx.gd").attach(self, "javelin")
 
     var cb = Callable(self, "_on_body_entered")
     if not is_connected("body_entered", cb):

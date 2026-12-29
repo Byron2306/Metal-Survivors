@@ -44,6 +44,7 @@ var _base_scale: Vector2 = Vector2.ONE
 
 
 func _ready():
+    preload("res://Utility/base_fx.gd").attach(self, "amp_wave")
     if player == null:
         queue_free()
         return

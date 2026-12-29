@@ -4,7 +4,7 @@ const ICON_PATH = "res://Textures/Items/Upgrades/"
 const WEAPON_PATH = "res://Textures/Items/Weapons/"
 const UPGRADES = {
     "facemelt1": {
-        "icon": "res://Textures/Metal/facemelt_icon.png",
+        "icon": "res://Textures/Metal/Base/facemelt.png",
         "displayname": "Facemelt",
         "details": "Every 60s: wipe visible non-boss enemies. Luck decides if the wipe leaves XP behind.",
         "level": "Level: 1",
@@ -12,7 +12,7 @@ const UPGRADES = {
         "type": "weapon"
     },
     "facemelt2": {
-        "icon": "res://Textures/Metal/facemelt_icon.png",
+        "icon": "res://Textures/Metal/Base/facemelt.png",
         "displayname": "Facemelt",
         "details": "Shorter cycle (55s). The melt scorches bosses for 10% of current HP. Better XP residue scaling.",
         "level": "Level: 2",
@@ -20,7 +20,7 @@ const UPGRADES = {
         "type": "weapon"
     },
     "facemelt3": {
-        "icon": "res://Textures/Metal/facemelt_icon.png",
+        "icon": "res://Textures/Metal/Base/facemelt.png",
         "displayname": "Facemelt",
         "details": "Shorter cycle (50s). Boss scorch increases to 18%. XP residue more likely.",
         "level": "Level: 3",
@@ -28,7 +28,7 @@ const UPGRADES = {
         "type": "weapon"
     },
     "facemelt4": {
-        "icon": "res://Textures/Metal/facemelt_icon.png",
+        "icon": "res://Textures/Metal/Base/facemelt.png",
         "displayname": "Facemelt (Final)",
         "details": "Shorter cycle (40s). Boss scorch increases to 26%. Highest XP residue chance.",
         "level": "Level: 4",
@@ -36,7 +36,7 @@ const UPGRADES = {
         "type": "weapon"
     },
     "rebellion1": {
-        "icon": "res://Textures/Metal/rebellion.png",
+        "icon": "res://Textures/Metal/Base/rebellion.png",
         "displayname": "Rebellion", 
         "details": "Summon a megaphone that grows an anarchy aura; small charm chance.", 
         "level": "Level: 1", 
@@ -44,7 +44,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "rebellion2": {
-        "icon": "res://Textures/Metal/rebellion.png",
+        "icon": "res://Textures/Metal/Base/rebellion.png",
         "displayname": "Rebellion", 
         "details": "Increases charm chance and aura growth speed.", 
         "level": "Level: 2", 
@@ -52,7 +52,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "rebellion3": {
-        "icon": "res://Textures/Metal/rebellion.png",
+        "icon": "res://Textures/Metal/Base/rebellion.png",
         "displayname": "Rebellion", 
         "details": "Further increases aura size, duration, and charm chance.", 
         "level": "Level: 3", 
@@ -60,7 +60,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "rebellion4": {
-        "icon": "res://Textures/Metal/rebellion.png",
+        "icon": "res://Textures/Metal/Base/rebellion.png",
         "displayname": "Rebellion (Final)", 
         "details": "Max aura size/growth, highest charm chance, faster cooldown.", 
         "level": "Level: 4", 
@@ -68,7 +68,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "icespear1": {
-        "icon": WEAPON_PATH + "ice_spear.png", 
+        "icon": "res://Textures/Metal/Base/icespear.png",
         "displayname": "Guitar Shock", 
         "details": "A Guitar Shock is thrown at a random enemy", 
         "level": "Level: 1", 
@@ -76,7 +76,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "icespear2": {
-        "icon": WEAPON_PATH + "ice_spear.png", 
+        "icon": "res://Textures/Metal/Base/icespear.png",
         "displayname": "Guitar Shock", 
         "details": "An additional Guitar Shock is thrown", 
         "level": "Level: 2", 
@@ -84,7 +84,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "icespear3": {
-        "icon": WEAPON_PATH + "ice_spear.png", 
+        "icon": "res://Textures/Metal/Base/icespear.png",
         "displayname": "Guitar Shock", 
         "details": "Guitar Shocks now pass through another enemy and do + 3 damage", 
         "level": "Level: 3", 
@@ -92,7 +92,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "icespear4": {
-        "icon": WEAPON_PATH + "ice_spear.png", 
+        "icon": "res://Textures/Metal/Base/icespear.png",
         "displayname": "Guitar Shock", 
         "details": "An additional 2 Guitar Shocks are thrown", 
         "level": "Level: 4", 
@@ -100,7 +100,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "bomb_banger1": {
-        "icon": WEAPON_PATH + "bomb_banger.png", 
+        "icon": "res://Textures/Metal/Base/bomb_banger.png",
         "displayname": "Bomb Banger", 
         "details": "Drops a bomb that detonates on contact and ticks damage.", 
         "level": "Level: 1", 
@@ -108,7 +108,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "bomb_banger2": {
-        "icon": WEAPON_PATH + "bomb_banger.png", 
+        "icon": "res://Textures/Metal/Base/bomb_banger.png",
         "displayname": "Bomb Banger", 
         "details": "Improves Bomb Banger (cooldown).", 
         "level": "Level: 2", 
@@ -116,7 +116,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "bomb_banger3": {
-        "icon": WEAPON_PATH + "bomb_banger.png", 
+        "icon": "res://Textures/Metal/Base/bomb_banger.png",
         "displayname": "Bomb Banger", 
         "details": "Improves Bomb Banger (more bombs).", 
         "level": "Level: 3", 
@@ -124,7 +124,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "bomb_banger4": {
-        "icon": WEAPON_PATH + "bomb_banger.png", 
+        "icon": "res://Textures/Metal/Base/bomb_banger.png",
         "displayname": "Ultimate Bomb Banger", 
         "details": "Max Bomb Banger (more bombs + faster cooldown).", 
         "level": "Level: 4", 
@@ -132,7 +132,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "bone_smash1": {
-        "icon": WEAPON_PATH + "bone_smash.png", 
+        "icon": "res://Textures/Metal/Base/bone_smash.png",
         "displayname": "Bone Smash", 
         "details": "Smashes down on a target area, dealing repeated damage.", 
         "level": "Level: 1", 
@@ -140,7 +140,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "bone_smash2": {
-        "icon": WEAPON_PATH + "bone_smash.png", 
+        "icon": "res://Textures/Metal/Base/bone_smash.png",
         "displayname": "Bone Smash", 
         "details": "Improves Bone Smash (damage/speed).", 
         "level": "Level: 2", 
@@ -148,7 +148,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "bone_smash3": {
-        "icon": WEAPON_PATH + "bone_smash.png", 
+        "icon": "res://Textures/Metal/Base/bone_smash.png",
         "displayname": "Bone Smash", 
         "details": "Improves Bone Smash (more smashes).", 
         "level": "Level: 3", 
@@ -156,7 +156,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "bone_smash4": {
-        "icon": WEAPON_PATH + "bone_smash.png", 
+        "icon": "res://Textures/Metal/Base/bone_smash.png",
         "displayname": "Ultimate Bone Smash", 
         "details": "Max Bone Smash (more smashes + faster cooldown).", 
         "level": "Level: 4", 
@@ -164,7 +164,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "javelin1": {
-        "icon": WEAPON_PATH + "javelin1.png", 
+        "icon": "res://Textures/Metal/Base/javelin.png",
         "displayname": "Devil Horns", 
         "details": "A magical Devil Horn will follow you attacking enemies in a straight line", 
         "level": "Level: 1", 
@@ -172,7 +172,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "javelin2": {
-        "icon": WEAPON_PATH + "javelin1.png", 
+        "icon": "res://Textures/Metal/Base/javelin.png",
         "displayname": "Devil Horns", 
         "details": "The Devil Horn will now attack an additional enemy per attack", 
         "level": "Level: 2", 
@@ -180,7 +180,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "javelin3": {
-        "icon": WEAPON_PATH + "javelin1.png", 
+        "icon": "res://Textures/Metal/Base/javelin.png",
         "displayname": "Devil Horns", 
         "details": "The Devil Horn will attack another additional enemy per attack", 
         "level": "Level: 3", 
@@ -188,7 +188,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "javelin4": {
-        "icon": WEAPON_PATH + "javelin1.png", 
+        "icon": "res://Textures/Metal/Base/javelin.png",
         "displayname": "Devil Horns", 
         "details": "The Devil Horn now does + 5 damage per attack and causes 20% additional knockback", 
         "level": "Level: 4", 
@@ -196,7 +196,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "tornado1": {
-        "icon": WEAPON_PATH + "fire-skull1.png", 
+        "icon": "res://Textures/Metal/Base/tornado.png",
         "displayname": "Flame Skull", 
         "details": "A Flame Skull is created and random heads somewhere in the players direction", 
         "level": "Level: 1", 
@@ -204,7 +204,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "tornado2": {
-        "icon": WEAPON_PATH + "fire-skull1.png", 
+        "icon": "res://Textures/Metal/Base/tornado.png",
         "displayname": "Flame Skull", 
         "details": "An additional Flame Skull is created", 
         "level": "Level: 2", 
@@ -212,7 +212,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "tornado3": {
-        "icon": WEAPON_PATH + "fire-skull1.png", 
+        "icon": "res://Textures/Metal/Base/tornado.png",
         "displayname": "Flame Skull", 
         "details": "The Flame Skull cooldown is reduced by 0.5 seconds", 
         "level": "Level: 3", 
@@ -220,7 +220,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "tornado4": {
-        "icon": WEAPON_PATH + "fire-skull1.png", 
+        "icon": "res://Textures/Metal/Base/tornado.png",
         "displayname": "Flame Skull", 
         "details": "An additional Flame Skull is created and the knockback is increased by 25%", 
         "level": "Level: 4", 
@@ -228,7 +228,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "metalSpike1": {
-        "icon": WEAPON_PATH + "metal spike1.png", 
+        "icon": "res://Textures/Metal/Base/metalSpike.png",
         "displayname": "Metal Spike Initiation", 
         "details": "Unlock the Metal Spike weapon. Initial level with a single spike.", 
         "level": "Level: 1", 
@@ -238,7 +238,7 @@ const UPGRADES = {
         "metalSpike_ammo": 1
     }, 
     "metalSpike2": {
-        "icon": WEAPON_PATH + "metal spike1.png", 
+        "icon": "res://Textures/Metal/Base/metalSpike.png",
         "displayname": "Metal Spike Strengthening", 
         "details": "Upgrade your Metal Spike to level 2.", 
         "level": "Level: 2", 
@@ -247,7 +247,7 @@ const UPGRADES = {
         "metalSpike_level": 2
     }, 
     "metalSpike3": {
-        "icon": WEAPON_PATH + "metal spike1.png", 
+        "icon": "res://Textures/Metal/Base/metalSpike.png",
         "displayname": "Advanced Metal Spike", 
         "details": "Further upgrade your Metal Spike to level 3.", 
         "level": "Level: 3", 
@@ -256,7 +256,7 @@ const UPGRADES = {
         "metalSpike_level": 3
     }, 
     "metalSpike4": {
-        "icon": WEAPON_PATH + "metal spike1.png", 
+        "icon": "res://Textures/Metal/Base/metalSpike.png",
         "displayname": "Ultimate Metal Spike", 
         "details": "Maximize the power of your Metal Spike and gain additional ammo.", 
         "level": "Level: 4", 
@@ -266,7 +266,7 @@ const UPGRADES = {
         "metalSpike_baseammo": 2
     }, 
     "mosh1": {
-        "icon": WEAPON_PATH + "mosh_icon.png", 
+        "icon": "res://Textures/Metal/Base/mosh.png",
         "displayname": "Mosh Ball I", 
         "details": "Hurl a single Mosh Ball that bounces twice.", 
         "level": "Level: 1", 
@@ -274,7 +274,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "mosh2": {
-        "icon": WEAPON_PATH + "mosh_icon.png", 
+        "icon": "res://Textures/Metal/Base/mosh.png",
         "displayname": "Double Mosh", 
         "details": "Two Mosh Balls fire in quick succession.", 
         "level": "Level: 2", 
@@ -282,7 +282,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "mosh3": {
-        "icon": WEAPON_PATH + "mosh_icon.png", 
+        "icon": "res://Textures/Metal/Base/mosh.png",
         "displayname": "Chain Mosh", 
         "details": "Mosh Balls pierce one extra enemy each bounce.", 
         "level": "Level: 3", 
@@ -290,7 +290,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "mosh4": {
-        "icon": WEAPON_PATH + "mosh_icon.png", 
+        "icon": "res://Textures/Metal/Base/mosh.png",
         "displayname": "Mosh Barrage", 
         "details": "Fire four Mosh Balls in a swirling pattern.", 
         "level": "Level: 4", 
@@ -298,7 +298,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "pentagram1": {
-        "icon": WEAPON_PATH + "pentagram.png", 
+        "icon": "res://Textures/Metal/Base/pentagram.png",
         "displayname": "Pentagram Aura", 
         "details": "Creates an aura that deals 1 damage per second in a 50-unit radius.", 
         "level": "Level: 1", 
@@ -306,7 +306,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "pentagram2": {
-        "icon": WEAPON_PATH + "pentagram.png", 
+        "icon": "res://Textures/Metal/Base/pentagram.png",
         "displayname": "Pentagram Aura", 
         "details": "Increases damage to 2 and radius to 60 units.", 
         "level": "Level: 2", 
@@ -314,7 +314,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "pentagram3": {
-        "icon": WEAPON_PATH + "pentagram.png", 
+        "icon": "res://Textures/Metal/Base/pentagram.png",
         "displayname": "Pentagram Aura", 
         "details": "Increases damage to 3, radius to 70 units, and ticks every 0.6 seconds.", 
         "level": "Level: 3", 
@@ -322,7 +322,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "pentagram4": {
-        "icon": WEAPON_PATH + "pentagram.png", 
+        "icon": "res://Textures/Metal/Base/pentagram.png",
         "displayname": "Pentagram Aura", 
         "details": "Increases damage to 4, radius to 80 units, and ticks every 0.4 seconds.", 
         "level": "Level: 4", 
@@ -330,7 +330,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "iceSpikes1": {
-        "icon": WEAPON_PATH + "ice_small.png", 
+        "icon": "res://Textures/Metal/Base/iceSpikes.png",
         "displayname": "Ice Spikes", 
         "details": "Spawns a zone of ice spikes that damages enemies over time", 
         "level": "Level: 1", 
@@ -338,7 +338,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "iceSpikes2": {
-        "icon": WEAPON_PATH + "ice_small.png", 
+        "icon": "res://Textures/Metal/Base/iceSpikes.png",
         "displayname": "Ice Spikes", 
         "details": "Increases damage and zone size", 
         "level": "Level: 2", 
@@ -346,7 +346,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "iceSpikes3": {
-        "icon": WEAPON_PATH + "ice_small.png", 
+        "icon": "res://Textures/Metal/Base/iceSpikes.png",
         "displayname": "Ice Spikes", 
         "details": "Increases tick speed and adds an extra zone", 
         "level": "Level: 3", 
@@ -354,7 +354,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "iceSpikes4": {
-        "icon": WEAPON_PATH + "ice_small.png", 
+        "icon": "res://Textures/Metal/Base/iceSpikes.png",
         "displayname": "Ice Spikes", 
         "details": "Further increases damage, zone size, and adds more zones", 
         "level": "Level: 4", 
@@ -362,7 +362,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "beer1": {
-        "icon": WEAPON_PATH + "beer_small.png", 
+        "icon": "res://Textures/Metal/Base/beer.png",
         "displayname": "Beer", 
         "details": "Throws a beer bottle that arches and damages enemies in its path", 
         "level": "Level: 1", 
@@ -370,7 +370,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "beer2": {
-        "icon": WEAPON_PATH + "beer_small.png", 
+        "icon": "res://Textures/Metal/Base/beer.png",
         "displayname": "Beer", 
         "details": "Increases damage and adds an extra bottle", 
         "level": "Level: 2", 
@@ -378,7 +378,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "beer3": {
-        "icon": WEAPON_PATH + "beer_small.png", 
+        "icon": "res://Textures/Metal/Base/beer.png",
         "displayname": "Beer", 
         "details": "Increases damage and throw speed", 
         "level": "Level: 3", 
@@ -386,7 +386,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "beer4": {
-        "icon": WEAPON_PATH + "beer_small.png", 
+        "icon": "res://Textures/Metal/Base/beer.png",
         "displayname": "Beer", 
         "details": "Further increases damage, speed, and adds more bottles", 
         "level": "Level: 4", 
@@ -394,7 +394,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "galdr1": {
-        "icon": ICON_PATH + "runes.png", 
+        "icon": "res://Textures/Metal/Base/galdr.png",
         "displayname": "Galdr Chant", 
         "details": "Laurelei summons a rune that creates a poison aura damaging enemies over time.", 
         "level": "Level: 1", 
@@ -402,7 +402,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "galdr2": {
-        "icon": ICON_PATH + "runes.png", 
+        "icon": "res://Textures/Metal/Base/galdr.png",
         "displayname": "Galdr Chant", 
         "details": "Adds a second rune to the cycle (mannaz) that slows enemies in its aura.", 
         "level": "Level: 2", 
@@ -410,7 +410,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "galdr3": {
-        "icon": ICON_PATH + "runes.png", 
+        "icon": "res://Textures/Metal/Base/galdr.png",
         "displayname": "Galdr Chant", 
         "details": "Adds a third rune (othala) to the cycle that burns enemies in its aura.", 
         "level": "Level: 3", 
@@ -418,7 +418,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "galdr4": {
-        "icon": ICON_PATH + "runes.png", 
+        "icon": "res://Textures/Metal/Base/galdr.png",
         "displayname": "Galdr Chant", 
         "details": "Improves rune durations and damage/slow strength.", 
         "level": "Level: 4", 
@@ -426,7 +426,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "galdr5": {
-        "icon": ICON_PATH + "runes.png", 
+        "icon": "res://Textures/Metal/Base/galdr.png",
         "displayname": "Galdr Chant (Mastery)", 
         "details": "Further increases rune durations and effects; max rank.", 
         "level": "Level: 5", 
@@ -434,7 +434,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "razorpick1": {
-        "icon": WEAPON_PATH + "pick.png", 
+        "icon": "res://Textures/Metal/Base/razorpick.png",
         "displayname": "Razor Picks I", 
         "details": "Throws a single razor pick in your movement direction.", 
         "level": "Level: 1", 
@@ -442,7 +442,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "razorpick2": {
-        "icon": WEAPON_PATH + "pick.png", 
+        "icon": "res://Textures/Metal/Base/razorpick.png",
         "displayname": "Twin Razor Picks", 
         "details": "Throws two razor picks in quick succession.", 
         "level": "Level: 2", 
@@ -450,7 +450,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "razorpick3": {
-        "icon": WEAPON_PATH + "pick.png", 
+        "icon": "res://Textures/Metal/Base/razorpick.png",
         "displayname": "Triple Razor Picks", 
         "details": "Throws three razor picks in a wider spread.", 
         "level": "Level: 3", 
@@ -458,7 +458,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "razorpick4": {
-        "icon": WEAPON_PATH + "pick.png", 
+        "icon": "res://Textures/Metal/Base/razorpick.png",
         "displayname": "Razor Barrage", 
         "details": "Throws four razor picks in a rapid volley; picks now pierce one extra enemy.", 
         "level": "Level: 4", 
@@ -466,7 +466,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "runeaxe1": {
-        "icon": WEAPON_PATH + "rune_axe_small.png", 
+        "icon": "res://Textures/Metal/Base/runeaxe.png",
         "displayname": "Rune Axe I", 
         "details": "Swing a rune axe downward for 3 damage", 
         "level": "Level: 1", 
@@ -474,7 +474,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "runeaxe2": {
-        "icon": WEAPON_PATH + "rune_axe_small.png", 
+        "icon": "res://Textures/Metal/Base/runeaxe.png",
         "displayname": "Rune Axe II", 
         "details": "After the first slice, swing a second slice to the left for 4 damage", 
         "level": "Level: 2", 
@@ -482,7 +482,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "runeaxe3": {
-        "icon": WEAPON_PATH + "rune_axe_small.png", 
+        "icon": "res://Textures/Metal/Base/runeaxe.png",
         "displayname": "Rune Axe III", 
         "details": "Add a third slice to the right for 5 damage", 
         "level": "Level: 3", 
@@ -490,7 +490,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "runeaxe4": {
-        "icon": WEAPON_PATH + "rune_axe_small.png", 
+        "icon": "res://Textures/Metal/Base/runeaxe.png",
         "displayname": "Rune Axe IV", 
         "details": "Perform four slices (right, left, right, left) dealing 6 damage each", 
         "level": "Level: 4", 
@@ -498,7 +498,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "treble1": {
-        "icon": WEAPON_PATH + "treble_small.png", 
+        "icon": "res://Textures/Metal/Base/treble.png",
         "displayname": "Treble", 
         "details": "Fires 3 Treble projectiles in a fixed North East direction.", 
         "level": "Level: 1", 
@@ -506,7 +506,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "treble2": {
-        "icon": WEAPON_PATH + "treble_small.png", 
+        "icon": "res://Textures/Metal/Base/treble.png",
         "displayname": "Treble", 
         "details": "Adds 1 more projectile and increases damage by 1.", 
         "level": "Level: 2", 
@@ -514,7 +514,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "treble3": {
-        "icon": WEAPON_PATH + "treble_small.png", 
+        "icon": "res://Textures/Metal/Base/treble.png",
         "displayname": "Treble", 
         "details": "Adds 1 more projectile and increases speed by 50.", 
         "level": "Level: 3", 
@@ -522,7 +522,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "treble4": {
-        "icon": WEAPON_PATH + "treble_small.png", 
+        "icon": "res://Textures/Metal/Base/treble.png",
         "displayname": "Treble", 
         "details": "Adds 2 more projectiles, increases damage by 2, and speed by 100.", 
         "level": "Level: 4", 
@@ -530,7 +530,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "bass1": {
-        "icon": ICON_PATH + "bass_small.png", 
+        "icon": "res://Textures/Metal/Base/bass.png",
         "displayname": "Bass", 
         "details": "Fires 3 Bass projectiles in a fixed North-West direction.", 
         "level": "Level: 1", 
@@ -538,7 +538,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "bass2": {
-        "icon": ICON_PATH + "bass_small.png", 
+        "icon": "res://Textures/Metal/Base/bass.png",
         "displayname": "Bass", 
         "details": "Adds 1 more projectile and increases damage by 1.", 
         "level": "Level: 2", 
@@ -546,7 +546,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "bass3": {
-        "icon": ICON_PATH + "bass_small.png", 
+        "icon": "res://Textures/Metal/Base/bass.png",
         "displayname": "Bass", 
         "details": "Adds 1 more projectile and increases speed by 50.", 
         "level": "Level: 3", 
@@ -554,7 +554,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "bass4": {
-        "icon": ICON_PATH + "bass_small.png", 
+        "icon": "res://Textures/Metal/Base/bass.png",
         "displayname": "Bass", 
         "details": "Adds 2 more projectiles, increases damage by 2, and speed by 100.", 
         "level": "Level: 4", 
@@ -562,7 +562,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "ampwave1": {
-        "icon": ICON_PATH + "amp_small.png", 
+        "icon": "res://Textures/Metal/Base/ampwave.png",
         "displayname": "Amp Wave", 
         "details": "Emits a wave of sound energy to damage enemies", 
         "level": "Level: 1", 
@@ -570,7 +570,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "ampwave2": {
-        "icon": ICON_PATH + "amp_small.png", 
+        "icon": "res://Textures/Metal/Base/ampwave.png",
         "displayname": "Amp Wave", 
         "details": "Increases Amp Wave damage and adds an additional wave", 
         "level": "Level: 2", 
@@ -578,7 +578,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "ampwave3": {
-        "icon": ICON_PATH + "amp_small.png", 
+        "icon": "res://Textures/Metal/Base/ampwave.png",
         "displayname": "Amp Wave", 
         "details": "Increases Amp Wave area and attack speed, adds another wave", 
         "level": "Level: 3", 
@@ -586,7 +586,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "ampwave4": {
-        "icon": ICON_PATH + "amp_small.png", 
+        "icon": "res://Textures/Metal/Base/ampwave.png",
         "displayname": "Amp Wave", 
         "details": "Greatly increases Amp Wave damage and adds a final wave", 
         "level": "Level: 4", 
@@ -594,7 +594,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "corpse_rain1": {
-        "icon": ICON_PATH + "head_small.png", 
+        "icon": "res://Textures/Metal/Base/corpse_rain.png",
         "displayname": "Corpse Rain", 
         "details": "Rains body parts from the sky to damage enemies", 
         "level": "Level: 1", 
@@ -602,7 +602,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "corpse_rain2": {
-        "icon": ICON_PATH + "head_small.png", 
+        "icon": "res://Textures/Metal/Base/corpse_rain.png",
         "displayname": "Corpse Rain", 
         "details": "Increases Corpse Rain damage and slightly reduces cooldown", 
         "level": "Level: 2", 
@@ -610,7 +610,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "corpse_rain3": {
-        "icon": ICON_PATH + "head_small.png", 
+        "icon": "res://Textures/Metal/Base/corpse_rain.png",
         "displayname": "Corpse Rain", 
         "details": "Increases Corpse Rain damage, size, and attack speed", 
         "level": "Level: 3", 
@@ -618,7 +618,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "corpse_rain4": {
-        "icon": ICON_PATH + "head_small.png", 
+        "icon": "res://Textures/Metal/Base/corpse_rain.png",
         "displayname": "Corpse Rain", 
         "details": "Greatly increases Corpse Rain damage, size, and attack speed", 
         "level": "Level: 4", 
@@ -626,7 +626,7 @@ const UPGRADES = {
         "type": "weapon"
     }, 
     "armor1": {
-        "icon": ICON_PATH + "helmet_1.png", 
+        "icon": "res://Textures/Metal/Base/armor.png",
         "displayname": "Armor", 
         "details": "Reduces Damage By 1 point", 
         "level": "Level: 1", 
@@ -634,7 +634,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "armor2": {
-        "icon": ICON_PATH + "helmet_1.png", 
+        "icon": "res://Textures/Metal/Base/armor.png",
         "displayname": "Armor", 
         "details": "Reduces Damage By an additional 1 point", 
         "level": "Level: 2", 
@@ -642,7 +642,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "armor3": {
-        "icon": ICON_PATH + "helmet_1.png", 
+        "icon": "res://Textures/Metal/Base/armor.png",
         "displayname": "Armor", 
         "details": "Reduces Damage By an additional 1 point", 
         "level": "Level: 3", 
@@ -650,7 +650,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "armor4": {
-        "icon": ICON_PATH + "helmet_1.png", 
+        "icon": "res://Textures/Metal/Base/armor.png",
         "displayname": "Armor", 
         "details": "Reduces Damage By an additional 1 point", 
         "level": "Level: 4", 
@@ -658,7 +658,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "power_chord1": {
-        "icon": ICON_PATH + "power.png", 
+        "icon": "res://Textures/Metal/Base/power_chord.png",
         "displayname": "Power Chord", 
         "details": "Increases weapon damage by 10%", 
         "level": "Level: 1", 
@@ -666,7 +666,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "power_chord2": {
-        "icon": ICON_PATH + "power.png", 
+        "icon": "res://Textures/Metal/Base/power_chord.png",
         "displayname": "Power Chord", 
         "details": "Increases weapon damage by an additional 10%", 
         "level": "Level: 2", 
@@ -674,7 +674,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "power_chord3": {
-        "icon": ICON_PATH + "power.png", 
+        "icon": "res://Textures/Metal/Base/power_chord.png",
         "displayname": "Power Chord", 
         "details": "Increases weapon damage by an additional 10%", 
         "level": "Level: 3", 
@@ -682,7 +682,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "power_chord4": {
-        "icon": ICON_PATH + "power.png", 
+        "icon": "res://Textures/Metal/Base/power_chord.png",
         "displayname": "Power Chord", 
         "details": "Increases weapon damage by an additional 10%", 
         "level": "Level: 4", 
@@ -690,7 +690,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "power_chord5": {
-        "icon": ICON_PATH + "power.png", 
+        "icon": "res://Textures/Metal/Base/power_chord.png",
         "displayname": "Power Chord", 
         "details": "Increases weapon damage by an additional 10%", 
         "level": "Level: 5", 
@@ -698,7 +698,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "shred_drive1": {
-        "icon": ICON_PATH + "drive.png", 
+        "icon": "res://Textures/Metal/Base/shred_drive.png",
         "displayname": "Shred Drive", 
         "details": "Increases weapon speed by 10%", 
         "level": "Level: 1", 
@@ -706,7 +706,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "shred_drive2": {
-        "icon": ICON_PATH + "drive.png", 
+        "icon": "res://Textures/Metal/Base/shred_drive.png",
         "displayname": "Shred Drive", 
         "details": "Increases weapon speed by an additional 10%", 
         "level": "Level: 2", 
@@ -714,7 +714,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "shred_drive3": {
-        "icon": ICON_PATH + "drive.png", 
+        "icon": "res://Textures/Metal/Base/shred_drive.png",
         "displayname": "Shred Drive", 
         "details": "Increases weapon speed by an additional 10%", 
         "level": "Level: 3", 
@@ -722,7 +722,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "shred_drive4": {
-        "icon": ICON_PATH + "drive.png", 
+        "icon": "res://Textures/Metal/Base/shred_drive.png",
         "displayname": "Shred Drive", 
         "details": "Increases weapon speed by an additional 10%", 
         "level": "Level: 4", 
@@ -730,7 +730,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "shred_drive5": {
-        "icon": ICON_PATH + "drive.png", 
+        "icon": "res://Textures/Metal/Base/shred_drive.png",
         "displayname": "Shred Drive", 
         "details": "Increases weapon speed by an additional 10%", 
         "level": "Level: 5", 
@@ -738,7 +738,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "resonance_pedal1": {
-        "icon": ICON_PATH + "pedal.png", 
+        "icon": "res://Textures/Metal/Base/resonance_pedal.png",
         "displayname": "Resonance Pedal", 
         "details": "Increases effect duration by 10%", 
         "level": "Level: 1", 
@@ -746,7 +746,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "resonance_pedal2": {
-        "icon": ICON_PATH + "pedal.png", 
+        "icon": "res://Textures/Metal/Base/resonance_pedal.png",
         "displayname": "Resonance Pedal", 
         "details": "Increases effect duration by an additional 10%", 
         "level": "Level: 2", 
@@ -754,7 +754,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "resonance_pedal3": {
-        "icon": ICON_PATH + "pedal.png", 
+        "icon": "res://Textures/Metal/Base/resonance_pedal.png",
         "displayname": "Resonance Pedal", 
         "details": "Increases effect duration by an additional 10%", 
         "level": "Level: 3", 
@@ -762,7 +762,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "resonance_pedal4": {
-        "icon": ICON_PATH + "pedal.png", 
+        "icon": "res://Textures/Metal/Base/resonance_pedal.png",
         "displayname": "Resonance Pedal", 
         "details": "Increases effect duration by an additional 10%", 
         "level": "Level: 4", 
@@ -770,7 +770,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "resonance_pedal5": {
-        "icon": ICON_PATH + "pedal.png", 
+        "icon": "res://Textures/Metal/Base/resonance_pedal.png",
         "displayname": "Resonance Pedal", 
         "details": "Increases effect duration by an additional 10%", 
         "level": "Level: 5", 
@@ -778,7 +778,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "stage_magnet1": {
-        "icon": ICON_PATH + "magnet.png", 
+        "icon": "res://Textures/Metal/Base/magnet.png",
         "displayname": "Stage Magnet", 
         "details": "Increases pickup radius by 10%", 
         "level": "Level: 1", 
@@ -786,7 +786,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "stage_magnet2": {
-        "icon": ICON_PATH + "magnet.png", 
+        "icon": "res://Textures/Metal/Base/magnet.png",
         "displayname": "Stage Magnet", 
         "details": "Increases pickup radius by an additional 10%", 
         "level": "Level: 2", 
@@ -794,7 +794,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "stage_magnet3": {
-        "icon": ICON_PATH + "magnet.png", 
+        "icon": "res://Textures/Metal/Base/magnet.png",
         "displayname": "Stage Magnet", 
         "details": "Increases pickup radius by an additional 10%", 
         "level": "Level: 3", 
@@ -802,7 +802,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "stage_magnet4": {
-        "icon": ICON_PATH + "magnet.png", 
+        "icon": "res://Textures/Metal/Base/magnet.png",
         "displayname": "Stage Magnet", 
         "details": "Increases pickup radius by an additional 10%", 
         "level": "Level: 4", 
@@ -810,7 +810,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "stage_magnet5": {
-        "icon": ICON_PATH + "magnet.png", 
+        "icon": "res://Textures/Metal/Base/magnet.png",
         "displayname": "Stage Magnet", 
         "details": "Increases pickup radius by an additional 10%", 
         "level": "Level: 5", 
@@ -818,7 +818,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "xp_booster1": {
-        "icon": ICON_PATH + "booster.png", 
+        "icon": "res://Textures/Metal/Base/xp_booster.png",
         "displayname": "XP Booster", 
         "details": "Gain 10% more experience", 
         "level": "Level: 1", 
@@ -826,7 +826,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "xp_booster2": {
-        "icon": ICON_PATH + "booster.png", 
+        "icon": "res://Textures/Metal/Base/xp_booster.png",
         "displayname": "XP Booster", 
         "details": "Gain 20% more experience", 
         "level": "Level: 2", 
@@ -834,7 +834,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "xp_booster3": {
-        "icon": ICON_PATH + "booster.png", 
+        "icon": "res://Textures/Metal/Base/xp_booster.png",
         "displayname": "XP Booster", 
         "details": "Gain 30% more experience", 
         "level": "Level: 3", 
@@ -842,7 +842,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "xp_booster4": {
-        "icon": ICON_PATH + "booster.png", 
+        "icon": "res://Textures/Metal/Base/xp_booster.png",
         "displayname": "XP Booster", 
         "details": "Gain 40% more experience", 
         "level": "Level: 4", 
@@ -850,7 +850,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "xp_booster5": {
-        "icon": ICON_PATH + "booster.png", 
+        "icon": "res://Textures/Metal/Base/xp_booster.png",
         "displayname": "XP Booster", 
         "details": "Gain 50% more experience", 
         "level": "Level: 5", 
@@ -858,7 +858,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "blood_oath1": {
-        "icon": ICON_PATH + "oath.png", 
+        "icon": "res://Textures/Metal/Base/blood_oath.png",
         "displayname": "Blood Oath", 
         "details": "Regenerates 0.2 HP per second", 
         "level": "Level: 1", 
@@ -866,7 +866,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "blood_oath2": {
-        "icon": ICON_PATH + "oath.png", 
+        "icon": "res://Textures/Metal/Base/blood_oath.png",
         "displayname": "Blood Oath", 
         "details": "Regenerates an additional 0.2 HP per second", 
         "level": "Level: 2", 
@@ -874,7 +874,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "blood_oath3": {
-        "icon": ICON_PATH + "oath.png", 
+        "icon": "res://Textures/Metal/Base/blood_oath.png",
         "displayname": "Blood Oath", 
         "details": "Regenerates an additional 0.2 HP per second", 
         "level": "Level: 3", 
@@ -882,7 +882,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "blood_oath4": {
-        "icon": ICON_PATH + "oath.png", 
+        "icon": "res://Textures/Metal/Base/blood_oath.png",
         "displayname": "Blood Oath", 
         "details": "Regenerates an additional 0.2 HP per second", 
         "level": "Level: 4", 
@@ -890,7 +890,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "blood_oath5": {
-        "icon": ICON_PATH + "oath.png", 
+        "icon": "res://Textures/Metal/Base/blood_oath.png",
         "displayname": "Blood Oath", 
         "details": "Regenerates an additional 0.2 HP per second", 
         "level": "Level: 5", 
@@ -898,7 +898,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "iron_will1": {
-        "icon": ICON_PATH + "will.png", 
+        "icon": "res://Textures/Metal/Base/iron_will.png",
         "displayname": "Iron Will", 
         "details": "Increases maximum HP by 20%", 
         "level": "Level: 1", 
@@ -906,7 +906,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "iron_will2": {
-        "icon": ICON_PATH + "will.png", 
+        "icon": "res://Textures/Metal/Base/iron_will.png",
         "displayname": "Iron Will", 
         "details": "Increases maximum HP by an additional 20%", 
         "level": "Level: 2", 
@@ -914,7 +914,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "iron_will3": {
-        "icon": ICON_PATH + "will.png", 
+        "icon": "res://Textures/Metal/Base/iron_will.png",
         "displayname": "Iron Will", 
         "details": "Increases maximum HP by an additional 20%", 
         "level": "Level: 3", 
@@ -922,7 +922,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "iron_will4": {
-        "icon": ICON_PATH + "will.png", 
+        "icon": "res://Textures/Metal/Base/iron_will.png",
         "displayname": "Iron Will", 
         "details": "Increases maximum HP by an additional 20%", 
         "level": "Level: 4", 
@@ -930,7 +930,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "iron_will5": {
-        "icon": ICON_PATH + "will.png", 
+        "icon": "res://Textures/Metal/Base/iron_will.png",
         "displayname": "Iron Will", 
         "details": "Increases maximum HP by an additional 20%", 
         "level": "Level: 5", 
@@ -938,7 +938,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "speed1": {
-        "icon": ICON_PATH + "boots_4_green.png", 
+        "icon": "res://Textures/Metal/Base/speed.png",
         "displayname": "Speed", 
         "details": "Movement Speed Increased by 50% of base speed", 
         "level": "Level: 1", 
@@ -946,7 +946,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "speed2": {
-        "icon": ICON_PATH + "boots_4_green.png", 
+        "icon": "res://Textures/Metal/Base/speed.png",
         "displayname": "Speed", 
         "details": "Movement Speed Increased by an additional 50% of base speed", 
         "level": "Level: 2", 
@@ -954,7 +954,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "speed3": {
-        "icon": ICON_PATH + "boots_4_green.png", 
+        "icon": "res://Textures/Metal/Base/speed.png",
         "displayname": "Speed", 
         "details": "Movement Speed Increased by an additional 50% of base speed", 
         "level": "Level: 3", 
@@ -962,7 +962,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "speed4": {
-        "icon": ICON_PATH + "boots_4_green.png", 
+        "icon": "res://Textures/Metal/Base/speed.png",
         "displayname": "Speed", 
         "details": "Movement Speed Increased an additional 50% of base speed", 
         "level": "Level: 4", 
@@ -970,7 +970,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "tome1": {
-        "icon": ICON_PATH + "thick_new.png", 
+        "icon": "res://Textures/Metal/Base/tome.png",
         "displayname": "Tome", 
         "details": "Increases the size of spells an additional 10% of their base size", 
         "level": "Level: 1", 
@@ -978,7 +978,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "tome2": {
-        "icon": ICON_PATH + "thick_new.png", 
+        "icon": "res://Textures/Metal/Base/tome.png",
         "displayname": "Tome", 
         "details": "Increases the size of spells an additional 10% of their base size", 
         "level": "Level: 2", 
@@ -986,7 +986,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "tome3": {
-        "icon": ICON_PATH + "thick_new.png", 
+        "icon": "res://Textures/Metal/Base/tome.png",
         "displayname": "Tome", 
         "details": "Increases the size of spells an additional 10% of their base size", 
         "level": "Level: 3", 
@@ -994,7 +994,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "tome4": {
-        "icon": ICON_PATH + "thick_new.png", 
+        "icon": "res://Textures/Metal/Base/tome.png",
         "displayname": "Tome", 
         "details": "Increases the size of spells an additional 10% of their base size", 
         "level": "Level: 4", 
@@ -1002,7 +1002,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "scroll1": {
-        "icon": ICON_PATH + "scroll_old.png", 
+        "icon": "res://Textures/Metal/Base/scroll.png",
         "displayname": "Scroll", 
         "details": "Decreases of the cooldown of spells by an additional 5% of their base time", 
         "level": "Level: 1", 
@@ -1010,7 +1010,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "scroll2": {
-        "icon": ICON_PATH + "scroll_old.png", 
+        "icon": "res://Textures/Metal/Base/scroll.png",
         "displayname": "Scroll", 
         "details": "Decreases of the cooldown of spells by an additional 5% of their base time", 
         "level": "Level: 2", 
@@ -1018,7 +1018,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "scroll3": {
-        "icon": ICON_PATH + "scroll_old.png", 
+        "icon": "res://Textures/Metal/Base/scroll.png",
         "displayname": "Scroll", 
         "details": "Decreases of the cooldown of spells by an additional 5% of their base time", 
         "level": "Level: 3", 
@@ -1026,7 +1026,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "scroll4": {
-        "icon": ICON_PATH + "scroll_old.png", 
+        "icon": "res://Textures/Metal/Base/scroll.png",
         "displayname": "Scroll", 
         "details": "Decreases of the cooldown of spells by an additional 5% of their base time", 
         "level": "Level: 4", 
@@ -1034,7 +1034,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "ring1": {
-        "icon": ICON_PATH + "urand_mage.png", 
+        "icon": "res://Textures/Metal/Base/ring.png",
         "displayname": "Ring", 
         "details": "Your spells now spawn 1 more additional attack", 
         "level": "Level: 1", 
@@ -1042,7 +1042,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "ring2": {
-        "icon": ICON_PATH + "urand_mage.png", 
+        "icon": "res://Textures/Metal/Base/ring.png",
         "displayname": "Ring", 
         "details": "Your spells now spawn an additional attack", 
         "level": "Level: 2", 
@@ -1050,7 +1050,7 @@ const UPGRADES = {
         "type": "upgrade"
     }, 
     "food": {
-        "icon": ICON_PATH + "health.png", 
+        "icon": "res://Textures/Metal/Base/food.png",
         "displayname": "Health", 
         "details": "Heals you for 20 health", 
         "level": "N/A", 

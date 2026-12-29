@@ -32,7 +32,7 @@ const META_UPGRADES: = {
     "meta_power": {
         "name": "Power Chord+", 
         "desc": "+5% damage per rank (max +15%)", 
-        "icon": ICON_PATH + "power.png", 
+        "icon": "res://Textures/Metal/Base/power_chord.png",
         "max_level": 3, 
         "base_cost": 200, 
         "cost_growth": 125
@@ -40,7 +40,7 @@ const META_UPGRADES: = {
     "meta_vigor": {
         "name": "Backstage Bulk", 
         "desc": "+10 max HP per rank (max +30)", 
-        "icon": ICON_PATH + "will.png", 
+        "icon": "res://Textures/Metal/Base/iron_will.png",
         "max_level": 3, 
         "base_cost": 150, 
         "cost_growth": 100
@@ -48,7 +48,7 @@ const META_UPGRADES: = {
     "meta_armor": {
         "name": "Reinforced Jacket", 
         "desc": "+1 armor per rank (max +2)", 
-        "icon": ICON_PATH + "helmet_1.png", 
+        "icon": "res://Textures/Metal/Base/armor.png",
         "max_level": 2, 
         "base_cost": 250, 
         "cost_growth": 200
@@ -56,7 +56,7 @@ const META_UPGRADES: = {
     "meta_speed": {
         "name": "Tour Cardio", 
         "desc": "+5% move speed per rank (max +15%)", 
-        "icon": ICON_PATH + "boots_4_green.png", 
+        "icon": "res://Textures/Metal/Base/speed.png",
         "max_level": 3, 
         "base_cost": 150, 
         "cost_growth": 100
@@ -64,7 +64,7 @@ const META_UPGRADES: = {
     "meta_pickup": {
         "name": "Roadie Magnet", 
         "desc": "+10 pickup range per rank (max +30)", 
-        "icon": ICON_PATH + "magnet.png", 
+        "icon": "res://Textures/Metal/Base/magnet.png",
         "max_level": 3, 
         "base_cost": 120, 
         "cost_growth": 90
@@ -72,7 +72,7 @@ const META_UPGRADES: = {
     "meta_xp": {
         "name": "Fan Hype", 
         "desc": "+5% XP gain per rank (max +15%)", 
-        "icon": ICON_PATH + "booster.png", 
+        "icon": "res://Textures/Metal/Base/xp_booster.png",
         "max_level": 3, 
         "base_cost": 180, 
         "cost_growth": 120
@@ -80,7 +80,7 @@ const META_UPGRADES: = {
     "meta_cdr": {
         "name": "Tight Setlist", 
         "desc": "-2% cooldown per rank (max -6%)", 
-        "icon": ICON_PATH + "scroll_old.png", 
+        "icon": "res://Textures/Metal/Base/scroll.png",
         "max_level": 3, 
         "base_cost": 200, 
         "cost_growth": 120
@@ -88,7 +88,7 @@ const META_UPGRADES: = {
     "meta_projectile_speed": {
         "name": "Shred Drive+",
         "desc": "+5% projectile speed per rank (max +25%)",
-        "icon": ICON_PATH + "drive.png",
+        "icon": "res://Textures/Metal/Base/shred_drive.png",
         "max_level": 5,
         "base_cost": 180,
         "cost_growth": 120
@@ -96,7 +96,7 @@ const META_UPGRADES: = {
     "meta_area": {
         "name": "Stage Presence",
         "desc": "+5% area per rank (max +10%)",
-        "icon": ICON_PATH + "thick_new.png",
+        "icon": "res://Textures/Metal/Base/tome.png",
         "max_level": 2,
         "base_cost": 220,
         "cost_growth": 160
@@ -104,7 +104,7 @@ const META_UPGRADES: = {
     "meta_regen": {
         "name": "Second Wind",
         "desc": "+0.2 HP/sec per rank (max +1.0 HP/sec)",
-        "icon": ICON_PATH + "oath.png",
+        "icon": "res://Textures/Metal/Base/blood_oath.png",
         "max_level": 5,
         "base_cost": 200,
         "cost_growth": 140
@@ -112,7 +112,7 @@ const META_UPGRADES: = {
     "meta_luck": {
         "name": "Lucky Break",
         "desc": "+5% luck per rank (max +25%)",
-        "icon": "res://Textures/Metal/luck.png",
+        "icon": "res://Textures/Metal/Base/luck.png",
         "max_level": 5,
         "base_cost": 220,
         "cost_growth": 140
@@ -120,7 +120,7 @@ const META_UPGRADES: = {
     "meta_crit_damage": {
         "name": "Crit Damage+",
         "desc": "+10% crit damage per rank (max +50%)",
-        "icon": "res://Textures/crit.png",
+        "icon": "res://Textures/Metal/Base/crit.png",
         "max_level": 5,
         "base_cost": 240,
         "cost_growth": 160
@@ -128,7 +128,7 @@ const META_UPGRADES: = {
     "meta_gold": {
         "name": "Gold Pickup+",
         "desc": "+10% gold per rank (max +50%)",
-        "icon": "res://Textures/Pickups/medium.png",
+        "icon": "res://Textures/Metal/Base/gold.png",
         "max_level": 5,
         "base_cost": 200,
         "cost_growth": 140

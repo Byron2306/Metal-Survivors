@@ -15,7 +15,7 @@ func trigger(player: Node, level: int, visual_only := false) -> void:
     var rank := clampi(level, 1, 4)
     var mat := ShaderMaterial.new()
     mat.shader = BURST
-    mat.set_shader_parameter("skull", SKULL)
+    mat.set_shader_parameter("skull", SKULL if visual_only else preload("res://Textures/Metal/Base/facemelt.png"))
     mat.set_shader_parameter("size", 0.44 + rank * 0.045)
     $Burst.material = mat
     var tween := create_tween()

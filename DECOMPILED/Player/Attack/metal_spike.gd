@@ -14,6 +14,7 @@ var angle: float = 0.0
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 func _ready() -> void :
+    preload("res://Utility/base_fx.gd").attach(self, "metal_spike")
 
     level = player.metalSpike_level
 

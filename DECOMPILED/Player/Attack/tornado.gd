@@ -23,6 +23,7 @@ var cam: Camera2D = null
 @onready var player = get_tree().get_first_node_in_group("player")
 
 func _ready() -> void :
+    preload("res://Utility/base_fx.gd").attach(self, "tornado")
 
     add_to_group("enemy_tornado")
 

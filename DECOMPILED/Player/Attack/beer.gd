@@ -31,6 +31,7 @@ var glow_tween: Tween
 @onready var player: Node = get_tree().get_first_node_in_group("player")
 
 func _ready() -> void :
+    preload("res://Utility/base_fx.gd").attach(self, "beer")
     _base_scale = scale
     add_to_group("beer")
     if beer_sprite:

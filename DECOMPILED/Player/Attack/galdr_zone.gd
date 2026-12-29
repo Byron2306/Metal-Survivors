@@ -36,6 +36,7 @@ var _aura_base_scale: Vector2
 var _aura_active: bool = false
 
 func _ready() -> void :
+    preload("res://Utility/base_fx.gd").attach(self, "galdr_zone")
     damage_timer.wait_time = tick_interval
     damage_timer.one_shot = false
     life_timer.wait_time = lifetime

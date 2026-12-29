@@ -16,6 +16,7 @@ var level: int = 0
 @onready var snd_bounce: AudioStreamPlayer = $snd_bounce
 
 func _ready() -> void :
+    preload("res://Utility/base_fx.gd").attach(self, "mosh_projectile")
     sprite.position = Vector2.ZERO
     collision.position = Vector2.ZERO
 

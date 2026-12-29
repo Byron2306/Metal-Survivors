@@ -27,6 +27,7 @@ func _get_player():
     return p
 
 func _ready():
+    preload("res://Utility/base_fx.gd").attach(self, "bone_smash")
 
 
     var size_multiplier: float = 1.0

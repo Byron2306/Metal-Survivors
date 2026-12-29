@@ -49,6 +49,7 @@ var base_scales: Dictionary = {
 var glow_tween: Tween
 
 func _ready() -> void :
+    preload("res://Utility/base_fx.gd").attach(self, "corpse_rain")
 
     collision_layer = 3
     collision_mask = 2

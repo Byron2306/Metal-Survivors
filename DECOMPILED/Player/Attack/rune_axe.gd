@@ -16,6 +16,7 @@ var _base_scale: Vector2 = Vector2.ONE
 const AXE_SPAWN_OFFSET: = Vector2(0, -40)
 
 func _ready() -> void :
+    preload("res://Utility/base_fx.gd").attach(self, "rune_axe")
     _base_scale = scale
 
     monitoring = true

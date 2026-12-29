@@ -22,6 +22,7 @@ var _aura_active: bool = false
 var enemies_in_range: Array = []
 
 func _ready() -> void :
+    preload("res://Utility/base_fx.gd").attach(self, "pentagram")
     if player:
         level = player.pentagram_level
     update_stats()

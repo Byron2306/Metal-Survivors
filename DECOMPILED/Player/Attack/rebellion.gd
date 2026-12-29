@@ -28,6 +28,7 @@ const MIN_CHARM: int = 2
 const MAX_CHARM: int = 5
 
 func _ready() -> void :
+    preload("res://Utility/base_fx.gd").attach(self, "rebellion")
     _update_level_stats()
     lifetime_timer.wait_time = base_duration
     lifetime_timer.start()

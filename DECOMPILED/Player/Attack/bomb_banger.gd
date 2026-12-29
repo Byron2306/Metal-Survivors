@@ -22,6 +22,7 @@ var spawned_at_msec: int = 0
 @onready var glow_explosion: Sprite2D = $GlowExplosion
 
 func _ready() -> void :
+    preload("res://Utility/base_fx.gd").attach(self, "bomb_banger")
     spawned_at_msec = Time.get_ticks_msec()
     add_to_group("bomb_banger")
 

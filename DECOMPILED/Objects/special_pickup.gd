@@ -52,13 +52,13 @@ const FacemeltOverlayScene: PackedScene = preload("res://Utility/facemelt_overla
 
 func _load_fallback_textures() -> void:
     if not tex_freeze:
-        tex_freeze = preload("res://Textures/Metal/freeze.png")
+        tex_freeze = preload("res://Textures/Metal/Base/freeze.png")
     if not tex_wipe:
-        tex_wipe = preload("res://Textures/Metal/facemelt.png")
+        tex_wipe = preload("res://Textures/Metal/Base/facemelt.png")
     if not tex_luck:
-        tex_luck = preload("res://Textures/Metal/luck.png")
+        tex_luck = preload("res://Textures/Metal/Base/luck.png")
     if not tex_magnet:
-        tex_magnet = preload("res://Textures/Items/Upgrades/magnet.png")
+        tex_magnet = preload("res://Textures/Metal/Base/magnet.png")
 
 func _apply_visuals() -> void:
     if sprite:

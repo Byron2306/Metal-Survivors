@@ -29,6 +29,7 @@ const AURA_PULSE_MULT: = 0.25
 const AURA_PULSE_SPEED: = 1.0
 
 func _ready() -> void :
+    preload("res://Utility/base_fx.gd").attach(self, "ice_spear")
     _set_stats()
     sprite.scale = Vector2.ONE * attack_size
     _animate_size()

@@ -15,6 +15,7 @@ var max_bounces: int = 0
 var _base_scale: Vector2 = Vector2.ONE
 
 func _ready() -> void :
+    preload("res://Utility/base_fx.gd").attach(self, "treble")
     set_physics_process(true)
     _base_scale = scale
     if camera_path and has_node(camera_path):
