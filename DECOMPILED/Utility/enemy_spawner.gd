@@ -58,6 +58,7 @@ var _detected_genre: int = -1
 
 signal changetime(time)
 var tier := 0
+var opener := false
 var arena
 
 func bind_difficulty():
@@ -66,6 +67,7 @@ func bind_difficulty():
         return
     var run = wallet.career.data.run
     tier = int(run.get("tier",0))
+    opener = tier==0 and not run.get('free_play',false) and run.get('stage','') in ['level3','level6','level12'] and run.stage not in wallet.career.data.tour
     if tier in [1,2] and run.stage in wallet.career.STAGES:
         arena = preload("res://Career/hazards.gd").new()
         add_child(arena)
@@ -79,6 +81,7 @@ func _ready() -> void :
         push_error("Spawns array is empty! Please populate in the inspector.")
 
 
+    child_entered_tree.connect(_remember_enemy)
     _cache_enemy_scenes()
 
     if player:
@@ -400,8 +403,12 @@ func apply_enemy_scaling(enemy: Node, current_time: int) -> void :
         hp_scale *= 1.18 if tier==1 else 1.38
         damage_scale *= 1.08 if tier==1 else 1.16
         enemy.movement_speed *= 1.04 if tier==1 else 1.08
-    enemy.hp           = int(float(enemy.hp) * hp_scale)
-    enemy.enemy_damage = int(float(enemy.enemy_damage) * damage_scale)
+    if opener and current_time<300:
+        var ease := lerpf(0.8,1.0,current_time/300.0)
+        hp_scale *= ease
+        damage_scale *= ease
+    enemy.hp           = maxi(1,int(float(enemy.hp) * hp_scale))
+    enemy.enemy_damage = maxi(1,int(float(enemy.enemy_damage) * damage_scale)) if enemy.enemy_damage>0 else 0
     enemy.experience   = maxi(1, int(float(enemy.experience) * xp_scale))
 
     if SPAWN_PROTECTION_TIME > 0.0 and enemy.has_method("grant_spawn_protection"):
@@ -567,3 +574,7 @@ func _attach_miniboss_widget(widget: Node, mb: Node, gate_index: int) -> void:
     # Attach tracking
     if widget.has_method("attach_to_boss"):
         widget.call("attach_to_boss", mb)
+
+func _remember_enemy(node:Node):
+    if node.scene_file_path.begins_with("res://Enemy/"):
+        get_node("/root/Global").career.encounter(node)

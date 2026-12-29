@@ -154,12 +154,20 @@ func select(i:int):
         need = ("Beat "+D.NAMES[mode-1]+" here") if not ready else "Ready   /   +%d%% base Fame"%D.BONUS[mode]
         row(need,161,20,11,room.ICE if ready else room.RED)
         row(D.MOVES[i]+("   •   Echo" if mode==2 else ""),181,19,12,color)
+        row("Best   /   %d kills   •   %d min"%[best.kills,best.minutes] if best else "No recorded bests yet",204,20,11,room.PAPER)
+        row("%d wins   •   %d minis   •   %d evos"%[best.wins,best.minis,best.evolutions] if best else "Four mini-bosses   /   Boss 19:40",224,19,10,room.MUTED)
+        row("Platinum   /   Gold + %d of 12 artists"%D.artists(d,id),244,18,10,D.TINT[3] if medal==3 else room.MUTED)
     else:
-        row(need,161,20,12,room.ICE if prior.is_empty() or prior in d.get("tour",[]) else room.RED)
-        row("%d / %d Fame"%[d.fame,g.fame] if g.fame else "No Fame required",181,19,12,room.ICE if d.fame>=g.fame else room.RED)
-    row("Best   /   %d kills   •   %d min"%[best.kills,best.minutes] if best else "No recorded bests yet",204,20,11,room.PAPER)
-    row("%d wins   •   %d minis   •   %d evos"%[best.wins,best.minis,best.evolutions] if best else "Four mini-bosses   /   Boss 19:40",224,19,10,room.MUTED)
-    row("Platinum   /   Gold + %d of 12 artists"%D.artists(d,id),244,18,10,D.TINT[3] if medal==3 else room.MUTED)
+        var goal = P.road(d,id if ready else prior)
+        row("ROAD PASS   /   %d of 3"%goal.count if ready else "At "+room.c.STAGES.get(prior,"opening gig"),161,20,12,room.ICE)
+        for j in 3:
+            var target:int = P.TARGETS[(i if ready else maxi(0,i-1))%4][j]
+            var hit:bool = goal.best[j]>=target
+            row(("✓  " if hit else "")+["Kills","Level","Minutes"][j]+"   %d / %d"%[mini(goal.best[j],target),target],181+19*j,18,11,room.ICE if hit else room.PAPER)
+        var tip = "Any 2 open the next stop" if ready else "Any 2 or win + %d Fame"%g.fame
+        if ready and i%4==3: tip = "Any 2 earn the final road pass"
+        if goal.count>=2: tip = "Pass earned   •   %s"%("Route end" if i%4==3 else "Next stop open")
+        row(tip,242,21,10,room.GOLD)
     start.disabled = not ready
     start.text = ("Replay" if won else "Play")+"   /   "+P.key(room.wallet.selected_character).capitalize() if ready else ("Save unavailable" if room.c.locked else "Venue locked")
     start.focus_neighbor_left = tiles[i].get_path()

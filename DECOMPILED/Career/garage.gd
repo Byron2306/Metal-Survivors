@@ -23,6 +23,7 @@ var goal := ""
 var busy := false
 const Crew = preload("res://Career/band.gd")
 var band_return := ""
+var cabinet = preload("res://Career/cabinet.gd").new()
 var music := AudioStreamPlayer.new()
 
 func _ready():
@@ -33,6 +34,7 @@ func _ready():
         wallet.selected_character = "res://Textures/Player/axel_sprite.png"
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     add_child(music)
+    cabinet.setup(self)
     if wallet.garage_music:
         music.stream = wallet.garage_music
         music.volume_db = -7
@@ -137,13 +139,16 @@ func show_page(which:String,focus:=0):
         sheet.remove_child(child)
         child.queue_free()
     buttons.clear()
+    if page=="collection" and which!="collection": cabinet.stop()
     page = which
     goal = P.next_goal(d) if not c.locked else c.message
     if page in ["tour","albums"]:
         chart = Tour.new()
         chart.build(self,page=="albums")
         return
-    if page=="":
+    if page=="collection":
+        cabinet.build()
+    elif page=="":
         home()
         focus = wallet.garage_focus
     else:
@@ -166,7 +171,9 @@ func show_page(which:String,focus:=0):
 
 func home():
     panel(0,0,640,42,Color("0c0913ee"))
-    label("THE GARAGE",13,3,155,35,18,GOLD)
+    var accent = Color(c.Archive.INK[int(d.get("collection",{}).get("paint",0))])
+    panel(0,40,640,2,accent)
+    label("THE GARAGE",13,3,155,35,18,accent)
     label("%s   /   %s"%[c.slot,c.RANKS[c.rank()-1]],167,2,257,31,12,RED if c.slot=="Sandbox" else PAPER)
     var level:int = c.rank()
     var target = c.GATES[level] if level<10 else c.GATES[-1]
@@ -212,9 +219,15 @@ func home():
             hub.scale = Vector2.ONE*0.4
             disc.add_child(hub)
     if P.complete(d):
-        label("TOUR COMPLETE   /   FINALE SEALED",343,44,280,25,12,GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
+        label("TOUR COMPLETE   /   FINALE SEALED",396,44,230,25,10,GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
     elif d.get("contract","")=="paid":
         label("FIRST BLOOD  ★",480,44,145,25,12,GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
+
+    if d.has("collection") and not c.locked:
+        button("Collection   ◆ %d"%c.Archive.balance(d.collection),246,44,148,25,show_page.bind("collection"),true,11)
+
+func _process(_delta):
+    if page=="collection": cabinet.refresh()
 
 func station(i):
     wallet.garage_focus = i
@@ -347,7 +360,9 @@ func board():
         label("Paid   /   +150 Fame" if state=="paid" else ("Active   /   0 of 1" if state=="active" else "Available at 500 Fame   /   %d earned"%d.fame),45,144,535,32,14,ICE)
     label("%d gigs   /   %d wins   /   %d kills   /   %d mini-bosses"%[d.totals.runs,d.totals.wins,d.totals.kills,d.totals.minibosses],45,190,550,25)
     label("%d evolutions   /   %d unions   /   %d guitars"%[d.totals.evolutions,d.totals.unions,d.guitars.size()],45,216,540,25)
-    label(goal,45,249,550,27,12,ICE)
+    if d.has("collection") and not c.locked:
+        button("Rotating contracts",45,249,185,29,cabinet.move_to.bind(4,0,4),true,11)
+        label("Three active   /   Earn Record Shards",240,249,341,27,11,ICE)
     button("Tour van",45,294,122,31,station.bind(0))
     button("Unlocks",177,294,134,31,show_page.bind("ledger"))
     if not d.last.is_empty():
@@ -412,7 +427,8 @@ func report():
         extra = "Backstage   •   +%d Fame"%r.band_bonus
     if r.get("bare",false):
         extra = "Bare Bones   /   "+extra
-    label(extra,183,202,417,25,11,GOLD)
+    if r.get("shards",0): extra = "+%d ◆   "%r.shards+extra
+    label(extra,183,202,417,25,10,GOLD)
     var next = report_target()
     var note = goal
     if P.complete(d):
@@ -427,6 +443,10 @@ func report():
             note = c.STAGES[r.stage]+"   /   Hellfest open"
         else:
             note = "Platinum   /   %d of 12 performers victorious"%D.artists(d,r.stage)
+    if not tier and not r.get("free_play",false) and i>=0 and r.outcome!="win":
+        var goals=P.road(d,r.stage)
+        var after=P.following(r.stage)
+        note = ("Road pass   /   "+(c.STAGES[after]+" open" if after else "Route end")) if goals.count>=2 else "Any 2   /   "+goals.line
     label("NEXT   /   "+note,45,245,545,28,12,ICE)
     if c.STAGES.has(r.stage) and name_id in P.BAND:
         button("Retry gig",45,294,130,31,retry,true)
@@ -439,7 +459,7 @@ func report():
 
 func report_target():
     var r = d.last
-    if r.outcome=="win" and not r.get("free_play",false):
+    if (r.outcome=="win" or P.road(d,r.stage).count>=2) and not r.get("free_play",false):
         var after = P.following(r.stage)
         if after!="" and after not in d.get("tour",[]):
             return after

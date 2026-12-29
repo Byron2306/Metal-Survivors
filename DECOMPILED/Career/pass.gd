@@ -89,6 +89,9 @@ func refresh():
         var mode = int(c.data.run.tier)
         var i = c.Progress.stops().find(c.data.run.stage)
         summary = ("SANDBOX   •   " if c.slot=="Sandbox" else "")+c.D.NAMES[mode]+"   /   "+c.D.MOVES[i]+("   •   Echo" if mode==2 else "")
+    if not title and not c.data.run.is_empty() and not c.data.run.get("free_play",false) and c.data.run.get("tier",0)==0 and c.data.run.stage in c.STAGES:
+        var road = c.Progress.road(c.data,c.data.run.stage,c.data.run)
+        summary = ("TEST   " if c.slot=="Sandbox" else "")+road.line+"   /   "+("Pass earned" if road.count>=2 else "Any 2")
     if not title and c.data.run.get("bare",false):
         summary = "BARE BONES" + ("   /   "+summary if summary else "")
     if not c.message.is_empty():

@@ -37,12 +37,32 @@ static func goals(d:Dictionary) -> Dictionary:
         "artie":["Win a Bare Bones Tour gig",int(d.get("bare_win",false)),1]
     }
 
+const TARGETS := [[60,5,3],[200,10,6],[450,15,9],[750,20,12]]
+
+static func road(d:Dictionary,stage:String,live:Dictionary={}) -> Dictionary:
+    var idx := stops().find(stage)
+    var goals:Array = TARGETS[maxi(idx,0)%4]
+    var b = d.get("charts",{}).get(D.key(stage,0),{})
+    var earned := 0
+    var best := []
+    var words := []
+    var j := 0
+    for key_name in ["kills","peak","minutes"]:
+        var value := maxi(b.get(key_name,0),live.get(key_name,0))
+        best.append(value)
+        earned += int(value>=goals[j])
+        words.append("%s %d/%d"%[["Kills","Lv","Min"][j],mini(value,goals[j]),goals[j]])
+        j+=1
+    return {"count":earned,"line":"   •   ".join(words),"best":best}
+
 static func venues(d:Dictionary) -> Dictionary:
     var out := {}
     for route in ROUTES:
         for act in 4:
             var previous:String = route[act-1] if act else ""
             var ready:bool = route[act] in d.get("tour",d.clears) or (d.fame>=ACTS[act] and (not act or previous in d.get("tour",d.clears)))
+            if act>0 and not ready:
+                ready = road(d,previous).count>=2
             out[route[act]] = {"ready":ready,"previous":previous,"fame":ACTS[act],"live":true,"act":act+1}
     return out
 
@@ -157,6 +177,7 @@ static func record(d:Dictionary,r:Dictionary):
 
 static func update_best(table:Dictionary,slot:String,r:Dictionary):
     var b = table.get(slot,{"gigs":0,"wins":0,"kills":0,"minutes":0,"evolutions":0,"minis":0,"artists":[]})
+    b.peak = maxi(b.get("peak",0),r.get("peak",0))
     b.gigs += 1
     b.kills = maxi(b.kills,r.kills)
     b.minutes = maxi(b.minutes,r.minutes)

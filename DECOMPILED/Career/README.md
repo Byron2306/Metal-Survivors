@@ -29,7 +29,7 @@ XDG_DATA_HOME="$profile" METAL_TEST_PROFILE="$profile" godot --headless --path .
 
 Play opens the Garage. Select a landmark or use D-pad, A and B. The photo cycles the 12 performers and opens Backstage. The amp leads to upgrades. The rack lists the eight guitars and their requirements. Pick equipment when entering a stage. The board tracks recruit conditions and offers First Blood at 500 Fame. Accept it and defeat a mini-boss to collect 150 Fame once. The extra Fame and contract completion use the same save as the mini-boss award.
 
-The van starts Punk, Thrash or Glam. Win Thrash on Tour and reach 1,500 Fame to play Death Metal. Existing Foundation clears count. Free Play keeps every performer and stage selectable. New Free Play victories grant regular Fame, mastery, discoveries and genre records, but only Tour victories qualify for the next venue. The first-clear bonus is shared across modes. After a win or loss the result appears automatically. Quitting via pause also gives a report. Retry uses the recorded performer, stage and mode. Returning from temporary editor practice discards its rewards.
+The van starts Punk, Thrash or Glam. Win Thrash on Tour and reach 1,500 Fame to play Death Metal. Existing Foundation clears count. Free Play keeps every performer and stage selectable. New Free Play victories grant regular Fame, mastery, discoveries and genre records, but only Tour runs qualify for the next venue. The first-clear bonus is shared across modes. After a win or loss the result appears automatically. Quitting via pause also gives a report. Retry uses the recorded performer, stage and mode. Returning from temporary editor practice discards its rewards.
 
 Mastery uses recorded performer totals so a reload or update cannot award a run twice. Each minute earns 10 XP, each kill 1, each mini-boss 50, each evolution 100, each union 200 and each victory 300. Level thresholds are 0, 250, 750, 1,500, 2,500, 4,000, 6,000, 8,500, 11,500 and 15,000 XP. These are provisional balance values. The existing counter for minutes includes victory credit. Only milestones present in the last saved checkpoint survive an interrupted run.
 
@@ -47,7 +47,7 @@ Open Play → Tour van. Choose a map pin or a genre tile. The direction pad move
 | Thrash | Thrash Metal · San Francisco | Death Metal · Tampa | Black Metal · Oslo | Doom Metal · Cairo |
 | Glam | Glam Metal · Sydney | Power Metal · São Paulo | Folk Metal · Mumbai | Viking Metal · Reykjavík |
 
-Earn the listed lifetime Fame and beat the previous venue in that row. Earlier wins stay replayable. Each Underground win stamps the current performer and stage. The first Tour clear awards Bronze, a boss trophy and an album, even if a prior Free Play win already paid the shared 500 Fame genre bonus. The game retains the best kill count, credited minutes, mini-boss count and evolutions separately for each genre. Win all twelve to finish Underground. The finale remains sealed.
+Earn the listed lifetime Fame and beat the previous venue in that row, or earn the previous venue's R5 road pass. Earlier wins stay replayable. Each Underground win stamps the current performer and stage. The first Tour clear awards Bronze, a boss trophy and an album, even if a prior Free Play win already paid the shared 500 Fame genre bonus. The game retains the best kill count, credited minutes, mini-boss count and evolutions separately for each genre. Win all twelve to finish Underground. The finale remains sealed.
 
 Existing saved Tour wins receive the collectibles automatically. Only the last retained Tour result can seed detailed bests when migrating an older profile. Remaining detailed counts start with your next recorded gig. Legacy totals and first-win payments are preserved.
 
@@ -76,3 +76,24 @@ Band photo → Backstage opens each musician's loadout. The biography appears at
 Select one objective per musician. Level 6 contracts pay 200 Fame once for the listed kill count in a single Tour run, including a loss or voluntary quit. Level 9 trials pay 400 once for winning the specified genre on Headliner or Hellfest. The bonuses are flat. Interruptions and Free Play do not complete objectives. Press the selected objective again to deselect it.
 
 Use --verify for isolated checks and --original to open the previous project. Both games share save storage. Close the game before installing. The installer snapshots the career before launch.
+
+## R5 • The Collection
+
+Open Collection above the Garage landmarks. Book of Metal shows ingredients before discovery and reveals each name and effect after the first ascension. Max your weapon (4, or 5 for Galdr) and its listed power-up, then take a boss chest. Seven unions combine two active evolutions at a subsequent chest and free a slot. Weapon ranks reset each run. Recipes remain on file.
+
+| Underground act | Kills | Level | Minutes |
+| --- | ---: | ---: | ---: |
+| I | 60 | 5 | 3 |
+| II | 200 | 10 | 6 |
+| III | 450 | 15 | 9 |
+| IV | 750 | 20 | 12 |
+
+Each venue keeps its best result in each column across Underground Tour gigs. Two targets earn a road pass and open the next stop in the same row regardless of Fame. The last pass pays shards. The original victory and Fame route also works. A pass never substitutes for Bronze, a trophy or a higher difficulty unlock. Free Play and temporary practice do not count. First-act Underground enemies start with 20% less health and damage before the first Bronze there. This assistance fades linearly over five minutes.
+
+All three rotating contracts are active together. Complete one in a single Tour gig and its replacement starts next gig. Swap an unwanted objective for free before playing. A contract pays once on win, loss or quit. No automatic payout for an interrupted run. The original First Blood and Backstage objectives stay separate.
+
+Passes grant 2 shards. Bronze through Platinum grant 2, 3, 4 and 5. First evolutions pay 1 and unions pay 3. Permanent Garage lights are cosmetic. The Garage records purchases and calculates the balance from rewards and ownership. Existing records seed the cabinet on first load. The bestiary remembers first encounters and backfills confirmed Tour bosses. Older saves have no per-venue player level or individual enemy history.
+
+Browse the 36 stage MP3s in Soundtrack. Play, pause, resume or stop. At track end playback advances to the next available local MP3. Leaving the tab restores Garage audio. Missing files stay unavailable. The installer includes no music.
+
+Each standard gig includes one reroll, one banish of a new item family and one skip. Select Banish then a new card, or press Cancel banish. The ban lasts for that run. Skip spends the level without taking an item. Bare Bones disables these actions. No gold or shard cost.

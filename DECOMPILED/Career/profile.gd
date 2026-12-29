@@ -1,4 +1,5 @@
 extends RefCounted
+const Archive = preload("res://Career/collection.gd")
 const Crew = preload("res://Career/band.gd")
 # Career v1. Slots own their wallet, purchases and guitars as one transaction.
 const Progress = preload("res://Career/progression.gd")
@@ -51,6 +52,7 @@ func wallet_ok(d) -> bool:
     return true
 
 func valid(d) -> bool:
+    if d.has("collection") and not Archive.valid(d.collection): return false
     if not wallet_ok(d) or d.get("version")!=VERSION or d.get("slot")!=slot:
         return false
     if not natural(d.get("fame")) or not natural(d.get("serial")) or not d.get("guitars") is Array or not d.get("clears") is Array:
@@ -96,6 +98,7 @@ func valid(d) -> bool:
         for stat in ["gigs","wins","kills","minutes","evolutions","minis"]:
             if not natural(best.get(stat)):
                 return false
+        if not natural(best.get("peak",0)): return false
         for artist in best.artists:
             if artist not in Progress.BAND:
                 return false
@@ -115,6 +118,7 @@ func valid(d) -> bool:
         if not r.is_empty():
             if not natural(r.get("tier",0)) or r.get("tier",0)>2 or not natural(r.get("difficulty_bonus",0)) or not natural(r.get("base_fame",0)):
                 return false
+            if not natural(r.get("peak",0)): return false
             for k in ["id","minutes","kills","earned","evolutions","unions","boss_bonus","first_bonus"]:
                 if not natural(r.get(k)):
                     return false
@@ -241,7 +245,7 @@ func load_slot(which:String, upgrades:Dictionary, folder:="user://", seed:Dictio
         message = "Recovered from a verified copy"
     if not data.run.is_empty():
         finish("interrupted")
-    elif not data.has("unlocks") or not data.has("records") or not data.has("charts") or not data.has("kits"):
+    elif not data.has("unlocks") or not data.has("records") or not data.has("charts") or not data.has("kits") or not data.has("collection"):
         save()
     return not locked
 
@@ -249,6 +253,7 @@ func save() -> bool:
     if locked:
         return false
     Progress.evaluate(data)
+    Archive.init(data)
     if transient:
         return true
     if not valid(data):
@@ -271,6 +276,8 @@ func accept_contract() -> bool:
     return save()
 
 func reached(level:int):
+    if not data.run.is_empty():
+        data.run.peak = maxi(level,data.run.get("peak",1))
     if not data.run.is_empty() and level>data.get("peak",0):
         data.peak = level
         if level==30:
@@ -284,6 +291,9 @@ func begin(stage:String,character:String,free_play:=false,tier:=0,bare:=false):
     Progress.evaluate(data)
     data.serial = int(data.serial)+1
     data.run = {"tier":tier,"base_fame":0,"difficulty_bonus":0,"free_play":free_play,"before":data.unlocks.duplicate(),"gold_start":data.gold,"id":data.serial,"stage":stage,"character":character,"minutes":0,"kills":0,"earned":0,"gates":[],"evolutions":0,"unions":0,"boss_bonus":0,"first_bonus":0,"outcome":"active"}
+    Archive.init(data)
+    data.run.shards_start = Archive.balance(data.collection)
+    data.run.peak = 1
     data.run.bare = bare and not free_play
     var id := Progress.key(character)
     if not free_play and Crew.open(data,id):
@@ -331,6 +341,7 @@ func ascended(id:int):
         return
     if id not in data.discoveries:
         data.discoveries.append(id)
+    Archive.discover(data,id)
     if id>=19:
         data.run.unions += 1
         award(100)
@@ -372,6 +383,8 @@ func finish(outcome:String) -> bool:
         Progress.record(data,r)
         if previous_medal<3 and D.medal(data,r.stage)==3:
             r.platinum = true
+    Archive.init(data)
+    Archive.finish(data,r)
     r.xp = Progress.points({"minutes":r.minutes,"kills":r.kills,"minibosses":r.gates.size(),"evolutions":r.evolutions,"unions":r.unions,"wins":int(outcome=="win")})
     r.gold = int(data.gold)-int(r.get("gold_start",data.gold))
     Progress.evaluate(data)
@@ -383,3 +396,26 @@ func finish(outcome:String) -> bool:
     data.last = r
     data.run = {}
     return save()
+
+func encounter(enemy):
+    if locked or data.run.is_empty() or not enemy.scene_file_path.begins_with("res://Enemy/"): return
+    var id:String = enemy.scene_file_path.get_file().get_basename()
+    if data.collection.seen.has(id) and data.collection.seen[id].get("gig",0)>0: return
+    var info := {"gig":data.run.id}
+    for k in ["hp","movement_speed","enemy_damage"]:
+        if k in enemy: info[k] = enemy.get(k)
+    var face = enemy.get_node_or_null("Sprite2D")
+    if face is Sprite2D and face.texture and face.texture.resource_path.begins_with("res://Textures/"):
+        info.art = face.texture.resource_path
+        info.cols = face.hframes
+        info.rows = face.vframes
+    data.collection.seen[id] = info
+    # Coalesce each wave's first sightings. A run ending this frame also saves.
+    if not pending_seen:
+        pending_seen = true
+        flush_seen.call_deferred()
+
+var pending_seen := false
+func flush_seen():
+    pending_seen = false
+    if not locked and not data.run.is_empty(): save()

@@ -1919,10 +1919,82 @@ func levelup():
     else:
         var _tween = null
     levelPanel.visible = true
+    _draw_choices()
+
+var rolls_left := 1
+var skips_left := 1
+var bans_left := 1
+var banning := false
+var banned := {}
+var choice_tools
+var avoid := []
+
+func _clear_choices():
+    for card in upgradeOptions.get_children():
+        upgradeOptions.remove_child(card)
+        card.queue_free()
+    upgrade_options.clear()
+    banning = false
+
+func _choice_action(n:int):
+    if not levelPanel.visible or not get_tree().paused or cases.opened or Global.career.data.run.get("bare",false): return
+    if n==0 and rolls_left>0 and not upgrade_options.is_empty():
+        rolls_left -= 1
+        avoid = upgrade_options.duplicate()
+        _clear_choices()
+        _draw_choices()
+    elif n==1 and bans_left>0:
+        banning = not banning
+        _choice_bar()
+        _focus_first_upgrade_card()
+    elif n==2 and skips_left>0:
+        skips_left -= 1
+        _clear_choices()
+        levelPanel.hide()
+        get_tree().paused = false
+        calculate_experience(0)
+
+func _choice_bar():
+    if not is_instance_valid(choice_tools):
+        choice_tools=HBoxContainer.new()
+        levelPanel.add_child(choice_tools)
+        choice_tools.position=Vector2(171,10)
+        for i in 3:
+            var b=Button.new()
+            b.custom_minimum_size=Vector2(139,34)
+            b.add_theme_font_size_override("font_size",13)
+            b.pressed.connect(_choice_action.bind(i))
+            choice_tools.add_child(b)
+    choice_tools.visible = not Global.career.data.run.get("bare",false)
+    var allowed = false
+    for key in upgrade_options:
+        if _base_name(key)+"1" not in collected_upgrades: allowed=true
+    var amounts=[rolls_left,bans_left,skips_left]
+    for i in 3:
+        var btn = choice_tools.get_child(i)
+        btn.text = ["Reroll","Banish","Skip"][i]+"  ×"+str(amounts[i])
+        btn.disabled=amounts[i]<=0 or (i==1 and not allowed) or (i==0 and upgrade_options.is_empty())
+        if i==1 and banning: btn.text="Cancel banish"
+    var heading=levelPanel.get_node_or_null("lbl_LevelUP")
+    if heading:
+        heading.text=("Pick new" if banning else "Level up") if choice_tools.visible else "Bare Bones"
+        heading.offset_right=-455.0 if choice_tools.visible else 0.0
+        heading.add_theme_font_size_override("font_size",18)
+    for card in upgradeOptions.get_children():
+        card.modulate = Color("ff827c") if banning and _base_name(card.item)+"1" not in collected_upgrades else Color.WHITE
+
+func _draw_choices():
+    upgradeOptions.offset_left=65
+    upgradeOptions.offset_right=-65
+    upgradeOptions.offset_top=54
+    upgradeOptions.add_theme_constant_override("separation",9)
     var options = 0
     var optionsmax = 3
     while options < optionsmax:
         var choice_item = get_random_item()
+        if choice_item==null and not avoid.is_empty():
+            avoid.clear()
+            choice_item=get_random_item()
         if choice_item == null:
             if options > 0:
                 break
@@ -1939,6 +2011,8 @@ func levelup():
                 if option_choice.has_method("_populate"):
                     option_choice._populate()
         options += 1
+    avoid.clear()
+    _choice_bar()
     get_tree().paused = true
     # Wire up focus chain and auto-focus first card for controller navigation
     call_deferred("_focus_first_upgrade_card")
@@ -1970,6 +2044,15 @@ func _focus_first_upgrade_card() -> void:
 
 
 func upgrade_character(upgrade, editing := false):
+    if banning and not editing and levelPanel.visible:
+        var base_id = _base_name(upgrade)
+        if bans_left<=0 or upgrade not in upgrade_options or base_id+"1" in collected_upgrades:
+            return
+        bans_left-=1
+        banned[base_id]=true
+        _clear_choices()
+        _draw_choices()
+        return
     if ascensions.spent.has(_base_name(upgrade)):
         return
     if OS.is_debug_build():
@@ -2538,10 +2621,7 @@ func upgrade_character(upgrade, editing := false):
         collected_upgrades.append(upgrade)
         return
     attack()
-    var option_children = upgradeOptions.get_children()
-    for i in option_children:
-        i.queue_free()
-    upgrade_options.clear()
+    _clear_choices()
     if upgrade != "food":
         collected_upgrades.append(upgrade)
     levelPanel.visible = false
@@ -2624,8 +2704,9 @@ func get_random_item():
     var upgrade_count = owned_upgrade_bases.keys().size()
 
     for i in UpgradeDb.UPGRADES:
+        if i in avoid or (not banned.is_empty() and banned.has(_base_name(i))):
+            continue
         if i in collected_upgrades:
-
             pass
         elif i in upgrade_options:
             pass
