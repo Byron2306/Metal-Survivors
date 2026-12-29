@@ -4,11 +4,24 @@ class Projectile extends Node2D:
     var angle = 0
     var orbit_radius = 0
 
-class Stage extends Node:
-    var timer = Timer.new()
-    var time := 1
-    var boss_spawned := false
-    signal changetime(t)
+class EmptyWave extends Resource:
+    var time_start := 0
+    var time_end := 0
+    var enemy_num := 0
+    var enemy_spawn_delay := 1.0
+    var spawn_delay_counter := 0
+    var enemy: PackedScene
+
+class Stage extends "res://Utility/enemy_spawner.gd":
+    var calls := []
+    func _ready():
+        add_to_group("enemy_spawner")
+    func _spawn_miniboss(gate: int) -> void:
+        calls.append(gate)
+    func _should_trigger_special_event(_mult: float) -> bool:
+        return false
+    func _spawn_from_dynamic_pool() -> void:
+        pass
 
 func _initialize():
     run.call_deferred()
@@ -184,11 +197,46 @@ func run():
         quit(1)
         return
     var sp = Stage.new()
+    var ticker = Timer.new()
+    ticker.name = "Timer"
+    sp.add_child(ticker)
+    sp.spawns.append(EmptyWave.new())
     root.add_child(sp)
-    sp.add_child(sp.timer)
-    sp.add_to_group("enemy_spawner")
     sp.changetime.connect(func(t): hero.time = t)
-    ui.jump()
+    ui.refresh_clock()
+    var expected := []
+    for gate in [300,600,900,1080]:
+        var b = ui.jumps[gate]
+        if b.disabled or not root.get_visible_rect().encloses(b.get_global_rect()):
+            push_error("Encounter control inaccessible at %s" % gate)
+            quit(1)
+            return
+        for down in [true,false]:
+            var press = InputEventMouseButton.new()
+            press.position = b.get_global_rect().get_center()
+            press.button_index = MOUSE_BUTTON_LEFT
+            press.pressed = down
+            root.push_input(press,true)
+        if sp.time != gate-10 or hero.time != gate-10 or not paused or sp.timer.is_stopped():
+            push_error("Wrong countdown at %s" % gate)
+            quit(1)
+            return
+        for tick in 9:
+            sp._on_timer_timeout()
+        ui.jump(gate)
+        if sp.calls != expected or sp.time != gate-1:
+            push_error("Early encounter or rewind")
+            quit(1)
+            return
+        sp._on_timer_timeout()
+        expected.append(gate)
+        ui.jump(gate)
+        if sp.calls != expected or not b.disabled or sp.time != gate:
+            push_error("Mini-boss gate failed at %s" % gate)
+            quit(1)
+            return
+    print("MINIBOSS_PASS ",sp.calls)
+    ui.jumps[1180].pressed.emit()
     if not (hero.time==1170 and sp.time==1170 and not sp.timer.is_stopped()):
         push_error("Editor check failed: hero.time==1170 and sp.time==1170 and not sp.timer.is_stopped()")
         quit(1)

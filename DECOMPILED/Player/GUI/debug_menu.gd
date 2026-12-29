@@ -8,6 +8,8 @@ var list: VBoxContainer
 var scroll: ScrollContainer
 var rows := {}
 var tabs := {}
+var jumps := {}
+const Editor = preload("res://Player/GUI/run_editor.gd")
 var kind := "weapon"
 var old_mouse: int
 
@@ -48,10 +50,21 @@ func _ready() -> void:
     box.add_child(bar)
     tabs.weapon = button(bar,"Weapons",switch.bind("weapon"),105)
     tabs.upgrade = button(bar,"Power-ups",switch.bind("upgrade"),105)
-    button(bar,"Boss -10s",jump,98)
     button(bar,"Phase 2",phase.bind(2))
     button(bar,"Phase 3",phase.bind(3))
     button(bar,"Chest",chest)
+    var clock := HBoxContainer.new()
+    box.add_child(clock)
+    var hint := Label.new()
+    hint.text = "Jump  -10s"
+    hint.modulate = Color("ffbd57")
+    clock.add_child(hint)
+    for gate in Editor.GATES + [Editor.FINAL]:
+        var title := "Final" if gate == Editor.FINAL else "Mini %d" % (Editor.GATES.find(gate)+1)
+        var text := "%s  %02d:%02d" % [title, int(gate / 60.0), gate % 60]
+        var b := button(clock,text,jump.bind(gate))
+        b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        jumps[gate] = b
     scroll = ScrollContainer.new()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -73,6 +86,7 @@ func open() -> void:
     player.editor_button.hide()
     show()
     switch(kind)
+    refresh_clock()
 
 func close() -> void:
     hide()
@@ -133,8 +147,14 @@ func edit(base: String, rank: int) -> void:
     status.text = player.run_editor.set_rank(player,base,rank)
     refresh()
 
-func jump() -> void:
-    status.text = player.run_editor.jump(get_tree())
+func refresh_clock() -> void:
+    var sp = get_tree().get_first_node_in_group("enemy_spawner")
+    for gate in jumps:
+        jumps[gate].disabled = not sp or sp.boss_spawned or sp.time >= gate or sp._miniboss_spawned.has(gate)
+
+func jump(gate: int = Editor.FINAL) -> void:
+    status.text = player.run_editor.jump(get_tree(),gate)
+    refresh_clock()
 
 func chest() -> void:
     player.cases.drop(player.global_position)

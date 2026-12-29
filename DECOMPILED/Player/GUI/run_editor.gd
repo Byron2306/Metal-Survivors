@@ -83,15 +83,23 @@ func set_rank(hero, base: String, rank: int) -> String:
     hero.attack()
     return "%s   /   %s" % [DB.UPGRADES[base+"1"].displayname, "Removed" if rank == 0 else "Rank "+str(rank)]
 
-func jump(tree: SceneTree) -> String:
+const GATES = preload("res://Utility/enemy_spawner.gd").MINIBOSS_TIMES
+const FINAL := 1180
+const LEAD := 10
+
+func jump(tree: SceneTree, gate: int = FINAL) -> String:
     var spawner = tree.get_first_node_in_group("enemy_spawner")
     if not spawner or not spawner.timer:
         return "No active stage clock"
-    if spawner.boss_spawned or spawner.time >= 1180:
-        return "Boss gate already reached"
-    if spawner.time < 1170:
-        spawner.time = 1170
+    if gate != FINAL and gate not in GATES:
+        return "Unknown encounter"
+    if spawner.boss_spawned or spawner.time >= gate or spawner._miniboss_spawned.has(gate):
+        return "Encounter already reached. Choose a later one."
+    if spawner.time < gate - LEAD:
+        spawner.time = gate - LEAD
         spawner.changetime.emit(spawner.time)
-    if spawner.timer.is_stopped():
         spawner.timer.start()
-    return "Boss in %d seconds after resuming" % (1180-spawner.time)
+    elif spawner.timer.is_stopped():
+        spawner.timer.start()
+    var title := "Final boss" if gate == FINAL else "Mini-boss %d" % (GATES.find(gate)+1)
+    return "%s in %ds after resuming" % [title,gate-spawner.time]
