@@ -322,7 +322,8 @@ func _physics_process(delta):
         elif m.id==3:
             for e in targets(m.pos,136,24):
                 if not hero.ascensions.boss(e):
-                    e.global_position=e.global_position.move_toward(m.pos,110*delta)
+                    if e.has_method("pull_to"): e.pull_to(m.pos,110*delta)
+                    else: e.global_position=e.global_position.move_toward(m.pos,110*delta)
     for s in sparks:
         s.age+=delta
     while not sparks.is_empty() and sparks[0].age>=0.46:
@@ -399,6 +400,7 @@ func encounter():
     if not tape_active:
         tape_active=true
         tape=hero.global_position+Vector2.from_angle(venue*2.4)*78
+        if hero.has_meta("pit"): tape=hero.get_meta("pit").safe_drop(tape)
         announce("LOST TAPE   /   Touch the violet ring")
     elif hero.global_position.distance_to(tape)<22:
         var c=get_node("/root/Global").career
@@ -457,7 +459,9 @@ func play_riffs(delta:float,pos:Vector2,moved:float):
                     strike(e,35,8)
             else:
                 for e in targets(pos,125,14):
-                    if not hero.ascensions.boss(e): e.global_position=e.global_position.move_toward(pos,32)
+                    if not hero.ascensions.boss(e):
+                        if e.has_method("pull_to"): e.pull_to(pos,32)
+                        else: e.global_position=e.global_position.move_toward(pos,32)
                 nova(19,pos,105,43)
         if id==26: orbit=fmod(orbit+delta*2,TAU)
         if id not in PERIOD: continue

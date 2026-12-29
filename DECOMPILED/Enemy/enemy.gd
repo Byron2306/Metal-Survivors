@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+var pit=null
+var route_state={}
 const WALL_LAYER: = 16
 const BossHealthWidgetScene: PackedScene = preload("res://Utility/boss_health_widget.tscn")
 const EnemyMovement = preload("res://Utility/enemy_movement.gd")
@@ -88,6 +90,14 @@ func _ready() -> void :
     hitBox.damage = enemy_damage
 
     collision_mask |= WALL_LAYER
+    if player and player.has_meta("pit"): pit=player.get_meta("pit")
+
+func pull_to(point:Vector2,amount:float):
+    var dest=global_position.move_toward(point,amount)
+    if is_instance_valid(pit) and pit.solid:
+        move_and_collide(dest-global_position)
+    else:
+        global_position=dest
 
 func _physics_process(delta: float) -> void :
     # Check if frozen - skip all movement
@@ -126,6 +136,8 @@ func _physics_process(delta: float) -> void :
             _flanker_volleys_fired += 1
             _flanker_volley_cooldown = FLANKER_VOLLEY_PAUSE
 
+    if is_instance_valid(pit) and not _is_charmed:
+        direction=pit.steer(self,direction,route_state)
     velocity = direction * movement_speed * speed_mult * _pattern_speed_mult
     velocity += knockback
     move_and_slide()

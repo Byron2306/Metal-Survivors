@@ -64,7 +64,14 @@ func _ready():
     process_mode=Node.PROCESS_MODE_ALWAYS
     outlines=traced()
     for i in outlines.size(): shapes.append(ConvexPolygonShape2D.new())
+    if not fields(outlines):
+        push_error("No connected Black Metal route")
+        queue_free()
+        return
     bake()
+    hero.set_meta("pit",self)
+    get_tree().node_added.connect(watch)
+    sweep()
     hud.layer=105
     add_child(hud)
     hud.add_child(ink)
@@ -72,8 +79,7 @@ func _ready():
     var spawner=get_parent().get_node_or_null("EnemySpawner")
     if spawner: spawner.child_entered_tree.connect(new_enemy)
     if blocked(hero.global_position,18):
-        solid=false
-        say("Entry blocked. Collision off.")
+        hero.global_position=rescue(hero.global_position,normal)
     update_pool(true)
 
 func bake():
@@ -153,23 +159,140 @@ func new_enemy(e):
     if e is Node2D: check_spawn.call_deferred(e)
 
 func check_spawn(e):
-    if not is_instance_valid(e) or not e.is_inside_tree() or not e.is_in_group("enemy"): return
-    var start=e.global_position
-    var pad=42.0 if e.has_meta("case_gate") or e.is_in_group("boss") else 16.0
-    var bad=blocked(start,pad)
+    if not is_instance_valid(e) or not e.is_inside_tree() or not e.is_in_group("enemy") or e.has_meta("pit_spawn"): return
+    e.global_position=spawn_at(e,e.global_position)
+
+const Flow=preload("res://World/horde.gd")
+var normal
+var heavy
+var catches=[]
+var saved_loot=0
+var fallback_count=0
+var traces=[]
+var trace_clock=0.0
+var routes=0
+
+func fields(polys):
+    var small=Flow.new()
+    var large=Flow.new()
+    small.configure(ground,polys,14)
+    large.configure(ground,polys,42)
+    if not small.connected or not large.connected: return false
+    normal=small
+    heavy=large
+    return true
+
+func large_actor(e):
+    return e.has_meta("case_gate") or e.is_in_group("boss") or e.scene_file_path.ends_with("/black18.tscn")
+
+func rescue(p:Vector2,field,away=Vector2.ZERO,minimum=0.0) -> Vector2:
+    var at=field.nearest(p,away,minimum)
+    if at.is_finite(): return at
+    fallback_count+=1
+    var tile=base(ground.tile_at(p))
+    at=tile+field.fixed-ground.origin
+    if at.distance_to(away)<minimum: at+=ground.period
+    print("R8C fallback ",p," -> ",at)
+    return at
+
+func safe_drop(p:Vector2) -> Vector2:
+    if not solid or not normal.occupied(normal.cell(p)): return p
+    saved_loot+=1
+    return rescue(p,normal)
+
+func spawn_at(e,p:Vector2) -> Vector2:
+    var field=heavy if large_actor(e) else normal
+    var min_dist=120.0 if field==heavy else 60.0
+    var bad=field.occupied(field.cell(p)) or p.distance_to(hero.global_position)<min_dist
+    var at=p
     if solid and bad:
-        var dir=hero.global_position.direction_to(start)
-        if dir==Vector2.ZERO: dir=Vector2.RIGHT
-        for distance in [24,48,80,128,192,288,400]:
-            for angle in [0,0.79,-0.79,1.57,-1.57]:
-                var point=start+dir.rotated(angle)*distance
-                if not blocked(point,pad):
-                    e.global_position=point
-                    relocated+=1
-                    break
-            if e.global_position!=start: break
+        # Preserve the distance of an off-screen spawn even if its footprint is blocked.
+        at=rescue(p,field,hero.global_position,maxf(min_dist,p.distance_to(hero.global_position)))
+        relocated+=1
     if history.size()>=32: history.pop_front()
-    history.append([start,e.global_position,bad,time+4.0])
+    history.append([p,at,bad,time+4.0])
+    e.set_meta("pit_spawn",true)
+    return at
+
+func watch(node):
+    if not node is Node2D or not get_parent().is_ancestor_of(node): return
+    if node.has_method("set_initial_velocity") or node.has_method("spawn_drop") or node.is_in_group("container") or node.is_in_group("pickup") or node.scene_file_path.ends_with("breakable_container.tscn") or node.scene_file_path.ends_with("/experience_gem.tscn") or node.get_parent().name=="Loot":
+        guard_item.call_deferred(node)
+
+func guard_item(item):
+    if not is_instance_valid(item) or item.is_queued_for_deletion() or not item.is_inside_tree(): return
+    if "target" in item and is_instance_valid(item.target): return
+    if "is_collected" in item and item.is_collected: return
+    if "max_fall_y" in item and "velocity" in item and item.global_position.y<item.max_fall_y:
+        if not catches.has(item): catches.append(item)
+        return
+    protect(item)
+
+func protect(item):
+    var p=safe_drop(item.global_position)
+    if p!=item.global_position:
+        item.global_position=p
+        if "max_fall_y" in item:
+            item.max_fall_y=p.y
+            item.velocity=Vector2.ZERO
+
+func landings():
+    for i in range(catches.size()-1,-1,-1):
+        var item=catches[i]
+        if not is_instance_valid(item) or item.is_queued_for_deletion() or item.is_collected or is_instance_valid(item.target):
+            catches.remove_at(i)
+        elif item.global_position.y>=item.max_fall_y:
+            protect(item)
+            catches.remove_at(i)
+
+func sweep():
+    if not solid: return
+    for group in ["pickup","container"]:
+        for item in get_tree().get_nodes_in_group(group):
+            if get_parent().is_ancestor_of(item): guard_item(item)
+    var loot=get_parent().get_node_or_null("Loot")
+    if loot:
+        for item in loot.get_children():
+            if item is Node2D: guard_item(item)
+    if "cases" in hero and is_instance_valid(hero.cases):
+        for box in hero.cases.drops:
+            if is_instance_valid(box): protect(box)
+    if "guitars" in hero and is_instance_valid(hero.guitars) and hero.guitars.tape_active:
+        hero.guitars.tape=safe_drop(hero.guitars.tape)
+
+func steer(e,direction:Vector2,cache:Dictionary) -> Vector2:
+    if not solid: return direction
+    var p=e.global_position
+    var target=hero.global_position
+    var field=heavy if large_actor(e) else normal
+    var stuck=false
+    for i in e.get_slide_collision_count():
+        var other=e.get_slide_collision(i).get_collider()
+        if other is StaticBody2D and other.get_parent()==self:
+            stuck=true
+            break
+    if cache.get("field")!=field or cache.get("until",0.0)<=time or stuck or p.distance_squared_to(cache.get("aim",p))<16:
+        cache.field=field
+        cache.until=time+0.12+float(e.get_instance_id()%5)*0.009
+        var ray=PhysicsRayQueryParameters2D.create(p,target,WALL)
+        var obstacle=not get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+        if not obstacle and p.distance_squared_to(target)>900:
+            var side=p.direction_to(target).orthogonal()*10
+            for offset in [side,-side]:
+                ray.from=p+offset
+                ray.to=target+offset
+                if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+                    obstacle=true
+                    break
+        cache.detour=obstacle or stuck
+        cache.aim=target
+        if cache.detour:
+            cache.aim=field.waypoint(p,target)
+            if not cache.aim.is_finite(): cache.aim=target
+            routes+=1
+            if detail==2 and traces.size()<96: traces.append([p,cache.aim])
+    if not cache.detour: return direction
+    return p.direction_to(cache.aim)
 
 func say(message):
     note=message
@@ -184,6 +307,7 @@ func toggle():
                 return
         if ground.mode==0: ground.select_mode(2)
     solid=not solid
+    if solid: sweep()
     for body in leased.values(): body.collision_layer=WALL if solid else 0
     say("Collision ON" if solid else "Collision OFF")
     queue_redraw()
@@ -191,6 +315,11 @@ func toggle():
 func _physics_process(dt):
     if not is_instance_valid(hero) or get_tree().paused: return
     time+=dt
+    landings()
+    trace_clock-=dt
+    if trace_clock<=0:
+        traces.clear()
+        trace_clock=0.25
     update_pool()
     while not history.is_empty() and history[0][3]<time: history.pop_front()
     refresh-=dt
@@ -226,6 +355,8 @@ func _draw():
             for rect in cells: draw_rect(rect,Color("ff5069cc"),false,1)
         draw_set_transform(Vector2.ZERO)
     if detail==2:
+        if solid:
+            for pair in traces: draw_line(pair[0],pair[1],Color("85ffcbce"),1.8)
         for mark in history:
             draw_arc(mark[0],6,0,TAU,18,Color.RED if mark[2] else Color.GREEN,2)
             if mark[0]!=mark[1]:
@@ -259,6 +390,7 @@ func draw_ui():
     if detail==2:
         var q=local_pixel(hero.global_position)
         line_label(ink,p+Vector2(5,27),"Tile %s    px %d,%d    moved %d"%[str(ground.tile_at(hero.global_position)),q.x,q.y,relocated],Color.WHITE,10)
+        line_label(ink,Vector2(10,185),"Routes %d    Drops %d    Fallbacks %d"%[routes,saved_loot,fallback_count],Color.WHITE,10)
         var mini=Rect2(9,86,129,86)
         ink.draw_texture_rect(ground.original.texture,mini,false,Color(0.8,0.8,0.8,0.94))
         var xf=Transform2D.IDENTITY.scaled(mini.size/SIZE)
@@ -283,8 +415,12 @@ func close_map(apply_changes):
             if blocked(actor.global_position,12,draft) and not blocked(actor.global_position,12):
                 say("An actor is in the way. Drag clear or press Esc.")
                 return
+        if not fields(draft):
+            say("That closes a route. Leave wider lanes.")
+            return
         outlines=draft
         bake()
+        sweep()
     editing=false
     dragged=-1
     Input.mouse_mode=old_mouse

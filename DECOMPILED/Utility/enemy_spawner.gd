@@ -137,7 +137,7 @@ func _on_timer_timeout() -> void :
                     apply_enemy_scaling(boss, time)
                     enemy_array.append(boss)
                     add_child(boss)
-                    boss.global_position = get_random_position()
+                    boss.global_position = _safe_spawn(boss,get_random_position())
 
                     if boss.has_signal("boss_defeated"):
                         boss.boss_defeated.connect(player._on_boss_defeated)
@@ -193,7 +193,7 @@ func _on_timer_timeout() -> void :
                 enemy_array.append(fill_enemy)
                 add_child(fill_enemy)
                 active_count += 1
-                fill_enemy.global_position = get_random_position()
+                fill_enemy.global_position = _safe_spawn(fill_enemy,get_random_position())
 
         for spawn in spawns:
             if spawn is Resource:
@@ -226,7 +226,7 @@ func _on_timer_timeout() -> void :
                             _assign_movement_pattern(enemy, time)
                             enemy_array.append(enemy)
                             add_child(enemy)
-                            enemy.global_position = get_random_position()
+                            enemy.global_position = _safe_spawn(enemy,get_random_position())
                             if DEBUG_SPAWN and counter == 0:
                                 print("[SPAWN] ", enemy_scene.resource_path.get_file(), " x", enemy_num, " pattern:", enemy.movement_pattern, " @t=", time)
                             counter += 1
@@ -271,7 +271,7 @@ func _spawn_from_dynamic_pool() -> void :
         _assign_movement_pattern(enemy, time)
         enemy_array.append(enemy)
         add_child(enemy)
-        enemy.global_position = get_random_position()
+        enemy.global_position = _safe_spawn(enemy,get_random_position())
 
     if DEBUG_SPAWN:
         print("[DYNAMIC] ", scene.resource_path.get_file(), " x", spawn_count, " (unlocked ", unlocked_count, "/", _all_enemy_scenes.size(), ") @t=", time)
@@ -332,7 +332,7 @@ func _spawn_special_event() -> void :
         enemy_array.append(enemy)
         add_child(enemy)
         var pos = data.get("position")
-        enemy.global_position = pos if pos != null else get_random_position()
+        enemy.global_position = _safe_spawn(enemy,pos if pos != null else get_random_position())
 
     if DEBUG_SPAWN:
         print("[SPECIAL EVENT] Genre:", genre, " Type:", event_type, " spawned:", spawn_data.size(), " enemies @t=", time)
@@ -530,7 +530,7 @@ func _spawn_miniboss(gate_time: int) -> void:
     enemy_array.append(mb)
     mb.set_meta("case_gate",gate_time)
     add_child(mb)
-    mb.global_position = mb_pos
+    mb.global_position = _safe_spawn(mb,mb_pos)
     if arena:
         arena.encounter(mb,false)
 
@@ -557,7 +557,7 @@ func _spawn_miniboss(gate_time: int) -> void:
         escort.movement_pattern = EnemyMovement.Pattern.FLANKING
         enemy_array.append(escort)
         add_child(escort)
-        escort.global_position = e_pos
+        escort.global_position = _safe_spawn(escort,e_pos)
 
 func _drop_case(dead: Node2D) -> void:
     if not is_instance_valid(player) or not dead.has_meta("case_gate"):
@@ -585,3 +585,8 @@ func _attach_miniboss_widget(widget: Node, mb: Node, gate_index: int) -> void:
 func _remember_enemy(node:Node):
     if node.scene_file_path.begins_with("res://Enemy/"):
         get_node("/root/Global").career.encounter(node)
+
+func _safe_spawn(e,at):
+    if is_instance_valid(player) and player.has_meta("pit"):
+        return player.get_meta("pit").spawn_at(e,at)
+    return at

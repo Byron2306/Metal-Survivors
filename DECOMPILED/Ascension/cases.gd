@@ -18,6 +18,7 @@ func _ready():
     process_mode = Node.PROCESS_MODE_ALWAYS
 
 func drop(at: Vector2):
+    if hero.has_meta("pit"): at=hero.get_meta("pit").safe_drop(at)
     var box := Sprite2D.new()
     box.texture = PanelUI.CLOSED
     box.top_level = true

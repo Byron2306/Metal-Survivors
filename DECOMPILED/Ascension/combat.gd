@@ -333,7 +333,8 @@ func execute(j):
         if j.part==17 and spent.has("metalSpike"):
             hit(e,6,j.source,"resonance")
         if j.kind=="pull" and not boss(e):
-            e.global_position = e.global_position.move_toward(center,15)
+            if e.has_method("pull_to"): e.pull_to(center,15)
+            else: e.global_position = e.global_position.move_toward(center,15)
         if j.kind=="riot" and not boss(e) and allies.size()<25 and randf()<0.075 and e.has_method("_apply_status_effect"):
             e._apply_status_effect("charm",9.0,{"damage":14})
             allies.append(e)
