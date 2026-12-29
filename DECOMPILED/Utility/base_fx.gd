@@ -22,9 +22,18 @@ const STYLES = {
     "rebellion": ["Megaphone", "rebellion", 34, "ff3c46"],
 }
 
+# Large combat effects have separate textures. The inventory keeps 64px icons.
+const FIELDS = {
+    "pentagram": preload("res://Textures/Metal/Effects/pentagram.png"),
+    "iceSpikes": preload("res://Textures/Metal/Effects/iceSpikes.png"),
+    "galdr": preload("res://Textures/Metal/Effects/galdr.png"),
+    "fehu": preload("res://Textures/Metal/Effects/fehu.png"),
+    "mannaz": preload("res://Textures/Metal/Effects/mannaz.png"),
+    "othala": preload("res://Textures/Metal/Effects/othala.png"),
+}
 const SHATTER = preload("res://Textures/Metal/Base/broken_beer.png")
-const BONES = preload("res://Textures/Metal/Base/bone_burst.png")
-const REBEL = preload("res://Textures/Metal/Base/anarchy.png")
+const BONES = preload("res://Textures/Metal/Effects/bone_burst.png")
+const REBEL = preload("res://Textures/Metal/Effects/anarchy.png")
 var wave: AnimatedSprite2D
 var key: String
 var source: Node2D
@@ -66,21 +75,23 @@ static func attach(host: Node2D, kind: String) -> void:
         badge.texture = REBEL
         badge.scale = old.texture.get_size() / REBEL.get_size()
         badge.self_modulate.a = 0.65
-        badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+        badge.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
         old.add_child(badge)
         old.self_modulate.a = 0.0
     if kind == "amp_wave":
         fx.wave = host.get_node("AmpWaveSprite")
         fx.wave.self_modulate.a = 0.0
         fx.circle = host.get_node("Area2D/CollisionShape2D")
-    if not art.is_empty():
+    if FIELDS.has(art):
+        fx.icon = FIELDS[art]
+    elif not art.is_empty():
         fx.icon = load("res://Textures/Metal/Base/" + art + ".png")
         if not fx.icon:
             fx.free()
             return
     if not fx.circle:
         fx.circle = host.get_node_or_null("CollisionShape2D")
-    fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    fx.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if FIELDS.has(art) or kind == "bone_smash" else CanvasItem.TEXTURE_FILTER_NEAREST
     fx.z_index = original.z_index
     host.add_child(fx)
     # Bomb Banger uses the scene's animated metalhead and explosion throughout.
@@ -89,6 +100,10 @@ static func attach(host: Node2D, kind: String) -> void:
 
 func _process(delta: float) -> void:
     clock += delta
+    # Rotate fields on every display frame. Keep projectile history sampled.
+    if width == 0 and icon:
+        queue_redraw()
+        return
     sample -= delta
     if sample > 0.0:
         return
@@ -172,27 +187,27 @@ func _draw() -> void:
                     var tint := Color(accent if n == 1 else Color("68dfff"),0.72*(1.0-u))
                     for j in 8:
                         var a := j*TAU/8 + u*0.32
-                        draw_arc(wave.position,r,a,a+0.65,10,tint,2.0)
+                        draw_arc(wave.position,r,a,a+0.65,24,tint,2.0,true)
                         var tip := Vector2.from_angle(a)
-                        draw_line(wave.position + tip*r, wave.position + tip*(r+4+3*sin(clock*14+j)),tint,2.0)
+                        draw_line(wave.position + tip*r, wave.position + tip*(r+4+3*sin(clock*14+j)),tint,2.0,true)
         "rebellion", "treble", "bass":
             var radius := width * (0.55 + fmod(clock * 1.8, 1.0))
             for side in [0.0, PI]:
-                draw_arc(p, radius, side-0.65, side+0.65, 9, Color(accent, 0.8 - fmod(clock*1.8,1.0)*0.75), 1.6)
+                draw_arc(p, radius, side-0.65, side+0.65, 16, Color(accent, 0.8 - fmod(clock*1.8,1.0)*0.75), 1.6, true)
     stamp(p, width, angle)
 
 func field(p: Vector2, radius: float) -> void:
     var count := 5 if key == "pentagram" else 6
     var phase := clock * 0.44
-    draw_arc(p, radius, 0, TAU, 48, Color(accent, 0.56), 1.5)
+    draw_arc(p, radius, 0, TAU, 96, Color(accent, 0.56), 1.5, true)
     for i in count:
         var a := i * TAU / count + phase
         var tip := p + Vector2.from_angle(a) * radius
-        draw_arc(p, radius * 0.93, a-0.14, a+0.14, 5, accent, 2.0)
+        draw_arc(p, radius * 0.93, a-0.14, a+0.14, 10, accent, 2.0, true)
         if key == "ice_spikes":
             stamp(p.lerp(tip, 0.63), radius * (0.54 + 0.12*sin(clock*6+i)), a+PI/2)
         else:
-            draw_circle(tip, 1.8, Color.WHITE)
+            draw_circle(tip, 1.8, Color.WHITE, true, -1.0, true)
     if key == "pentagram":
         stamp(p, radius * 2.12, phase, 0.56)
     else:
