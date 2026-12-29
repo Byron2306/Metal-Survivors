@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://0c7606agrbnq" path="res://Player/Attack/bomb_banger.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://dk2hbhmes65bk" path="res://Textures/Items/Weapons/soft_circle.png" id="2"]
-[ext_resource type="Texture2D" uid="uid://bfy5i2yocn2at" path="res://Textures/Items/Weapons/banger3.png" id="3"]
+[ext_resource type="Texture2D" path="res://Textures/Metal/Base/headbang.png" id="3"]
 [ext_resource type="Texture2D" uid="uid://c1nwj15n7gif0" path="res://Textures/Items/Weapons/bomb2.png" id="4"]
 [ext_resource type="AudioStream" uid="uid://coerdd48hte0x" path="res://Audio/SoundEffect/laugh.mp3" id="5"]
 

@@ -30,6 +30,16 @@ func test():
     var anim = dude.animated_sprite
     assert(anim.animation == &"banger" and anim.is_playing() and anim.self_modulate.a == 1.0)
     assert(anim.sprite_frames.get_frame_count("banger") == 6)
+    assert(anim.sprite_frames.get_animation_speed("banger") == 12.0)
+    for i in 6:
+        var frame = anim.sprite_frames.get_frame_texture("banger",i)
+        assert(frame.atlas.resource_path == "res://Textures/Metal/Base/headbang.png")
+        assert(frame.atlas.get_size()==Vector2(510,85) and frame.region==Rect2(85*i,0,85,85))
+    var changed := {}
+    for i in 10:
+        changed[anim.frame] = true
+        await create_timer(0.065).timeout
+    assert(changed.size() >= 4)
     dude.audio_player.volume_db = -80
     dude.force_explode()
     assert(anim.animation == &"bomb" and anim.is_playing() and not dude.damage_timer.is_stopped())
@@ -51,5 +61,13 @@ func test():
             parts[fx.icon.resource_path] = true
             body.free()
     assert(parts.size() == 5)
+    for rune in ["fehu","mannaz","othala"]:
+        var zone = load("res://Player/Attack/galdr_zone.tscn").instantiate()
+        zone.rune_name = rune
+        root.add_child(zone)
+        var fx = zone.get_child(-1)
+        assert(fx.icon.resource_path.ends_with("/"+rune+".png"))
+        zone.free()
+    print("HEADBANG_PASS frames=",changed.size()," galdr=3")
     print("ENCORE_PASS picks=4 banger=6 blast=13 parts=5")
     quit()

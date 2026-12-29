@@ -51,7 +51,10 @@ func verify() -> void:
         if key == "bone_smash":
             source.visible = false
         fx._process(0.04)
-        if key in ["bone_smash", "bomb_banger", "beer"] and source.self_modulate.a != 1.0:
+        if key in ["bone_smash", "bomb_banger"] and source.self_modulate.a != 1.0:
+            quit(1)
+            return
+        if key == "beer" and source.self_modulate.a != 0.0:
             quit(1)
             return
         display.queue_free()

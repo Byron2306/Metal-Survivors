@@ -22,6 +22,10 @@ const STYLES = {
     "rebellion": ["Megaphone", "rebellion", 34, "ff3c46"],
 }
 
+const SHATTER = preload("res://Textures/Metal/Base/broken_beer.png")
+const BONES = preload("res://Textures/Metal/Base/bone_burst.png")
+const REBEL = preload("res://Textures/Metal/Base/anarchy.png")
+var wave: AnimatedSprite2D
 var key: String
 var source: Node2D
 var icon: Texture2D
@@ -37,6 +41,8 @@ static func attach(host: Node2D, kind: String) -> void:
     var style: Array = STYLES[kind]
     var sprite_name: String = style[0]
     var art: String = style[1]
+    if kind == "galdr_zone" and host.get("rune_name") in ["fehu","mannaz","othala"]:
+        art = host.get("rune_name")
     if kind == "corpse_rain":
         var part: String = host.get("sprite_type")
         if part not in ["head", "arm", "foot", "torso", "hand"]:
@@ -51,12 +57,29 @@ static func attach(host: Node2D, kind: String) -> void:
     fx.source = original
     fx.width = style[2]
     fx.accent = Color(style[3])
+    if kind == "galdr_zone":
+        fx.accent = host.get("rune_aura_color")
+    if kind == "rebellion":
+        # The original texture size limits charm growth. Leave its geometry intact.
+        var old := host.get_node("Anarchy") as Sprite2D
+        var badge := Sprite2D.new()
+        badge.texture = REBEL
+        badge.scale = old.texture.get_size() / REBEL.get_size()
+        badge.self_modulate.a = 0.65
+        badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+        old.add_child(badge)
+        old.self_modulate.a = 0.0
+    if kind == "amp_wave":
+        fx.wave = host.get_node("AmpWaveSprite")
+        fx.wave.self_modulate.a = 0.0
+        fx.circle = host.get_node("Area2D/CollisionShape2D")
     if not art.is_empty():
         fx.icon = load("res://Textures/Metal/Base/" + art + ".png")
         if not fx.icon:
             fx.free()
             return
-    fx.circle = host.get_node_or_null("CollisionShape2D")
+    if not fx.circle:
+        fx.circle = host.get_node_or_null("CollisionShape2D")
     fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     fx.z_index = original.z_index
     host.add_child(fx)
@@ -71,7 +94,8 @@ func _process(delta: float) -> void:
         return
     sample = 1.0 / 40.0
     if (key == "bomb_banger" and get_parent().has_exploded) or (key == "beer" and get_parent().is_broken) or (key == "bone_smash" and not source.visible):
-        source.self_modulate.a = 1.0
+        if key != "beer":
+            source.self_modulate.a = 1.0
         if impact < 0:
             impact = clock
     if key == "bomb_banger" and impact < 0:
@@ -95,6 +119,12 @@ func _draw() -> void:
     var p := source.position
     if impact >= 0:
         var t := (clock - impact) / 0.28
+        if key == "beer":
+            draw_texture_rect(SHATTER, Rect2(p-Vector2(18,18),Vector2(36,36)),false)
+        if key == "bone_smash" and circle and circle.shape is CircleShape2D:
+            var life := clampf((clock-impact)/0.84,0.0,1.0)
+            var span: Vector2 = Vector2.ONE * circle.shape.radius * (0.8 + 1.7*sqrt(life))
+            draw_texture_rect(BONES, Rect2(circle.position-span/2,span),false,Color(Color.WHITE,1.0-life))
         if t < 1.0:
             if circle:
                 p = circle.position
@@ -133,7 +163,19 @@ func _draw() -> void:
                 draw_set_transform(p, 0, Vector2(-1,1))
                 draw_texture_rect(icon, Rect2(-18,-18,36,36), false)
                 return
-        "amp_wave", "rebellion", "treble", "bass":
+        "amp_wave":
+            if is_instance_valid(wave) and wave.visible and circle and circle.shape is CircleShape2D:
+                # Three spreading sound fronts driven by the scene's original 42-frame timer.
+                for n in 3:
+                    var u := fposmod((wave.frame + n*7)/21.0,1.0)
+                    var r := lerpf(17.0,circle.shape.radius,u)
+                    var tint := Color(accent if n == 1 else Color("68dfff"),0.72*(1.0-u))
+                    for j in 8:
+                        var a := j*TAU/8 + u*0.32
+                        draw_arc(wave.position,r,a,a+0.65,10,tint,2.0)
+                        var tip := Vector2.from_angle(a)
+                        draw_line(wave.position + tip*r, wave.position + tip*(r+4+3*sin(clock*14+j)),tint,2.0)
+        "rebellion", "treble", "bass":
             var radius := width * (0.55 + fmod(clock * 1.8, 1.0))
             for side in [0.0, PI]:
                 draw_arc(p, radius, side-0.65, side+0.65, 9, Color(accent, 0.8 - fmod(clock*1.8,1.0)*0.75), 1.6)
