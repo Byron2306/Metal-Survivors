@@ -124,6 +124,9 @@ func refresh():
         summary = ("TEST   " if c.slot=="Sandbox" else "")+road.line+"   /   "+("Pass earned" if road.count>=2 else "Any 2")
     if not title and c.data.run.get("bare",false):
         summary = "BARE BONES" + ("   /   "+summary if summary else "")
+    if not title and c.mode=="setlist" and not c.data.run.is_empty():
+        var a=c.data.encore
+        summary="SETLIST   %d/%d   /   %s"%[a.cursor+1,a.queue.size(),c.D.NAMES[int(a.tier)]]
     if not c.message.is_empty():
         summary = c.message
     details.text = summary
@@ -131,7 +134,7 @@ func refresh():
 
 var reporting := false
 func show_report():
-    if reporting or wallet.career.transient:
+    if reporting or (wallet.career.transient and wallet.career.host==null):
         return
     reporting = true
     var settled = wallet.career

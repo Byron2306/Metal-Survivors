@@ -134,3 +134,14 @@ Earn all twelve Bronze records, then choose The Last Chord or Go to goal in the 
 Each champion restores one step of the filtered stereo mix, heals nine HP and grants a level’s worth of XP. Every third champion drops a case. Keep moving out of red circles and lanes. The automatic record strike bypasses weapon suppression and works with The Silent String. The three movements have protected transitions. A mute lasts 2.5 seconds of gameplay. Victory saves before credits, and abandoning a gig leaves both endings intact. Regular stages have a one-off backstage rider at 1:06 when the announcement area is free.
 
 Run Tests/last_chord.gd with isolated test storage like Tests/garage.gd. This accelerates the Tour and injects a test musician. Check feel, controller movement, the live mix and a full unassisted run on the target build before release.
+
+## R7B • Encore
+
+Clear either ending and open Encore in the Garage. The debug Sandbox (666 on the title screen) also opens it. Each career has its own records. Challenge runs use a temporary copy of the current loadout, wallet and career. Only results and setlist checkpoints return. Quitting records partial progress. Using the run editor on a regular challenge discards its score.
+
+* Boss Rush times the 12 Last Chord champions and all three movements of The Silence. No support enemies spawn. Best time requires all 13 defeats.
+* Endless Tour cycles the 12 champions in the finale arena. Your build carries over. Each lap adds health and damage, changes the soundtrack rotation and shortens the intervals between attacks. Up to 36 enemies and four unclaimed cases can remain in play.
+* Custom Setlist uses one to twelve distinct World Tour stages in selection order. Pick a shared unlocked difficulty. Select a gig again to remove it. After each win, choose Play in Encore to continue with a fresh build. Losses leave the checkpoint in place. Fastest time counts winning gigs only and is tracked by exact order and tier.
+* New Game Plus creates a separate pair of save files per profile after confirmation. Gold, upgrades, artists, mastery, kits, guitars, fragments and discoveries carry over. Tour clears, Fame, medals, challenges and endings start fresh. Tour enemies gain 30% HP, 15% damage and 6% movement speed without opening relief. Finale enemies gain 30% HP. Resume or return via Encore. Profile selection loads the base career.
+
+Run Tests/encore.gd as a headless script with an isolated XDG_DATA_HOME and matching METAL_TEST_PROFILE.

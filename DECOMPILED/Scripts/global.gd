@@ -255,6 +255,11 @@ func sync_wallet():
     meta_upgrades_changed.emit()
 
 func practice():
+    if career.host!=null and career.slot!="Sandbox":
+        career.transient=true
+        career.slot="Sandbox"
+        career.data.slot="Sandbox"
+        return
     if career.slot=="Sandbox":
         return
     if career.data.run.is_empty():
@@ -273,7 +278,12 @@ func practice():
 func title_return():
     if not career.data.run.is_empty():
         career.finish("quit")
-    if career.transient:
+    if career.host!=null:
+        career=career.host
+        sync_wallet()
+        garage_page="encore"
+        garage_results=false
+    elif career.transient:
         switch_profile(regular_slot)
 
 func add_gold(amount:int) -> void:
@@ -338,7 +348,7 @@ func save_progress() -> bool:
     return career.save()
 
 func load_progress() -> void:
-    if not career.transient and career.data.run.is_empty():
+    if not career.transient and not career.plus and career.host==null and career.data.run.is_empty():
         switch_profile(career.slot)
     else:
         sync_wallet()
@@ -418,6 +428,35 @@ func last_chord(secret:bool) -> int:
     selected_level = "res://Finale/finale.tscn"
     get_tree().paused = false
     return get_tree().change_scene_to_file(selected_level)
+
+func switch_campaign(create:bool):
+    var target=career.campaign(create)
+    if target==null: return false
+    career=target
+    sync_wallet()
+    garage_page=""
+    garage_results=false
+    garage_focus=0
+    tour_stop=-1
+    tour_tier=0
+    bare_next=false
+    pending_tier=0
+    free_play=false
+    return true
+
+func encore_start(kind:String):
+    var guest=career.Encore.arm(career,kind)
+    if guest==null: return ERR_UNAUTHORIZED
+    career=guest
+    bare_next=false
+    var err=OK
+    if kind=="setlist":
+        var a=career.data.encore
+        err=gig(a.queue[int(a.cursor)],false,int(a.tier))
+    else:
+        err=last_chord(false)
+    if err!=OK: career=guest.host
+    return err
 
 func return_home(results:=false):
     get_tree().paused = false

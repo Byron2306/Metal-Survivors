@@ -952,6 +952,8 @@ func _physics_process(delta):
     _update_debug_seq_timer(delta)
     if get_tree().paused:
         return
+    if Global.career.mode=="setlist" and hp>0 and not Global.career.data.run.is_empty():
+        Global.career.live_seconds+=delta
     shot_budget.advance(delta, get_viewport())
     var start_position := global_position
     movement()

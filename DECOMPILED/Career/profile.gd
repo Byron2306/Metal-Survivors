@@ -20,6 +20,33 @@ var locked := false
 var revision := 0
 var last_path := ""
 var transient := false
+const Encore=preload("res://Career/encore.gd")
+var host=null
+var mode:=""
+var live_seconds:=0.0
+var plus:=false
+
+func plus_exists():
+    return FileAccess.file_exists(plus_path(0)) or FileAccess.file_exists(plus_path(1))
+
+func plus_path(i):
+    return file("career_v1/"+slot.to_lower()+"-plus."+str(i)+".json")
+
+func campaign(create:bool):
+    if locked or host!=null or transient or not data.run.is_empty(): return null
+    var other=get_script().new()
+    other.plus=not plus
+    if other.plus:
+        var exists=plus_exists()
+        if create==exists or (not exists and not Encore.unlocked(self)): return null
+    elif not FileAccess.file_exists(other_path(0)) and not FileAccess.file_exists(other_path(1)):
+        return null
+    if not other.load_slot(slot,limits,root,data if other.plus and create else {}): return null
+    return other
+
+func other_path(i):
+    return file("career_v1/"+slot.to_lower()+"."+str(i)+".json")
+
 
 func blank() -> Dictionary:
     return {"version":VERSION,"slot":slot,"gold":0,"meta_upgrades":{},"guitars":START.duplicate(),"fame":0,"clears":[],"serial":0,"totals":{"runs":0,"wins":0,"minutes":0,"kills":0,"minibosses":0,"evolutions":0,"unions":0},"discoveries":[],"performers":{},"run":{},"last":{}}
@@ -28,7 +55,7 @@ func file(name:String) -> String:
     return root.path_join(name)
 
 func path(index:int) -> String:
-    return file("career_v1/"+slot.to_lower()+"."+str(index)+".json")
+    return plus_path(index) if plus else other_path(index)
 
 func has_legacy() -> bool:
     return FileAccess.file_exists(file("meta_progression.save")) or FileAccess.file_exists(file("guitar_vault.cfg")) or FileAccess.file_exists(file("career_v1/imported.0.json")) or FileAccess.file_exists(file("career_v1/imported.1.json"))
@@ -39,7 +66,7 @@ func rank() -> int:
 func status() -> String:
     var i := rank()
     var next := " / %d" % GATES[i] if i < GATES.size() else ""
-    return "%s   •   %s   •   %d%s Fame" % [slot,RANKS[i-1],data.fame,next]
+    return "%s   •   %s   •   %d%s Fame" % [(slot+" +" if plus else slot),RANKS[i-1],data.fame,next]
 
 func natural(v) -> bool:
     return (v is int or v is float) and v >= 0 and v < 9007199254740992 and floor(v)==v
@@ -53,6 +80,8 @@ func wallet_ok(d) -> bool:
     return true
 
 func valid(d) -> bool:
+    if not d is Dictionary or (d.has("encore") and not Encore.valid(d.encore)): return false
+    if d.get("plus",false)!=plus: return false
     if not d.get("endings",{}) is Dictionary: return false
     for ending in d.get("endings",{}):
         if ending not in ["standard","secret"] or not natural(d.endings[ending]): return false
@@ -240,11 +269,22 @@ func load_slot(which:String, upgrades:Dictionary, folder:="user://", seed:Dictio
     if present > 0 and revision == 0:
         return fail("Career copies damaged. Originals preserved.")
     if revision == 0:
-        if slot == "Imported" and not migrate():
+        if plus:
+            if seed.is_empty(): return fail("New Game Plus needs a completed career")
+            data.plus=true
+            for field in ["gold","meta_upgrades","guitars","performers","kits","fragments","discoveries"]:
+                if seed.has(field):
+                    var value=seed[field]
+                    data[field]=value.duplicate(true) if typeof(value) in [TYPE_ARRAY,TYPE_DICTIONARY] else value
+            data.unlocks=[]
+            for artist in Progress.BAND:
+                if artist in seed.unlocks: data.unlocks.append(artist)
+        elif slot == "Imported" and not migrate():
             data = blank()
             return fail("Legacy import blocked. Check original saves.")
-        if slot == "Sandbox" and not seed.is_empty():
+        if not plus and slot == "Sandbox" and not seed.is_empty():
             data = seed.duplicate(true)
+            data.erase("plus")
             data.slot = slot
             data.run = {}
         if not save():
@@ -264,7 +304,7 @@ func save() -> bool:
     Progress.evaluate(data)
     Archive.init(data)
     Vault.reconcile(data)
-    if transient:
+    if transient or host!=null:
         return true
     if not valid(data):
         return fail("Invalid career. Writes blocked.")
@@ -294,6 +334,12 @@ func reached(level:int):
             save()
 
 func begin(stage:String,character:String,free_play:=false,tier:=0,bare:=false):
+    if host!=null:
+        if not data.run.is_empty(): return false
+        if mode=="setlist":
+            var a=Encore.state(host.data)
+            if stage!=a.queue[int(a.cursor)] or tier!=int(a.tier): return false
+        elif stage!="finale": return false
     if stage=="finale" and (free_play or bare or not finale_open()): return false
     if tier!=0 and (free_play or not STAGES.has(stage) or not D.allowed(data,stage,tier,false)):
         return false
@@ -369,6 +415,7 @@ func finish(outcome:String,ending:="") -> bool:
     var r:Dictionary = data.run
     if r.is_empty() or outcome not in ["win","loss","quit","interrupted"]:
         return false
+    if host!=null: return Encore.settle(self,outcome)
     if outcome=="win":
         var bonus := (20-int(r.minutes))*10+300
         if r.stage=="finale":

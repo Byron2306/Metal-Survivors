@@ -14,6 +14,10 @@ var chart
 var canvas := Control.new()
 var sheet := Control.new()
 var page := ""
+const Encore=preload("res://Career/encore.gd")
+var queue:Array=[]
+var level_mode:=0
+var warning:=""
 var index := 0
 var buttons := []
 var wallet
@@ -48,7 +52,7 @@ func _ready():
     resized.connect(fit)
     fit()
     var first = "report" if wallet.garage_results and not d.last.is_empty() else ""
-    if not wallet.garage_results and wallet.garage_page in ["tour","albums"]:
+    if not wallet.garage_results and wallet.garage_page in ["tour","albums","encore"]:
         first = wallet.garage_page
     wallet.garage_page = ""
     wallet.garage_results = false
@@ -154,10 +158,14 @@ func show_page(which:String,focus:=0):
     else:
         panel(0,0,640,360,Color("070712a8"))
         panel(25,18,590,324,Color("111019f8"),Color("86513b"))
-        label({"finale":"THE LAST CHORD","lore":"LOST TAPES","kit":"BACKSTAGE","tour":"WORLD TOUR","photo":"THE BAND","rack":"GUITAR VAULT","board":"NOTICEBOARD","report":"GIG REPORT","ledger":"UNLOCKS"}[page],45,30,340,27,18,GOLD)
+        label({"encore":"ENCORE","setlist":"CUSTOM SETLIST","plus":"NEW GAME PLUS","replace":"REPLACE SETLIST?", "finale":"THE LAST CHORD","lore":"LOST TAPES","kit":"BACKSTAGE","tour":"WORLD TOUR","photo":"THE BAND","rack":"GUITAR VAULT","board":"NOTICEBOARD","report":"GIG REPORT","ledger":"UNLOCKS"}[page],45,30,340,27,18,GOLD)
         label("%s   /   %d Fame"%[c.slot,d.fame],370,30,218,27,12,ICE,HORIZONTAL_ALIGNMENT_RIGHT)
         panel(45,64,550,1,Color("664639"))
         match page:
+            "encore": encore()
+            "setlist": setlist()
+            "plus": plus_page()
+            "replace": replace_page()
             "finale": briefing()
             "photo": photo()
             "kit": dressing()
@@ -175,7 +183,9 @@ func home():
     panel(0,0,640,42,Color("0c0913ee"))
     var accent = Color(c.Archive.INK[int(d.get("collection",{}).get("paint",0))])
     panel(0,40,640,2,accent)
-    if d.has("endings"):
+    if c.plus:
+        label("NEW GAME +",13,3,155,35,17,GOLD)
+    elif d.has("endings"):
         label("★  "+("LOST CHOIR" if d.endings.has("secret") else "HEADLINERS"),13,3,155,35,15,GOLD)
         panel(0,40,640,2,GOLD)
     else:
@@ -224,7 +234,11 @@ func home():
             hub.color = Color("441825")
             hub.scale = Vector2.ONE*0.4
             disc.add_child(hub)
-    if c.finale_open():
+    if Encore.unlocked(c) or c.plus or c.plus_exists():
+        button("Encore",400,44,98,25,show_page.bind("encore"),true,12)
+        if c.finale_open(): button("Last Chord   %d/2"%d.get("endings",{}).size(),502,44,124,25,show_page.bind("finale"),true,11)
+        elif c.plus: button("Base career",502,44,124,25,switch_cycle.bind(false),false,11)
+    elif c.finale_open():
         button("★   THE LAST CHORD   /   %d of 2"%d.get("endings",{}).size(),400,44,225,25,show_page.bind("finale"),true,11)
     elif d.get("contract","")=="paid":
         label("FIRST BLOOD  ★",480,44,145,25,12,GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -540,7 +554,11 @@ func leave(path):
         busy = get_tree().change_scene_to_file(path)==OK
 
 func back():
-    if page=="lore":
+    if page=="replace":
+        show_page("setlist")
+    elif page in ["plus","setlist"]:
+        show_page("encore")
+    elif page=="lore":
         section_return()
     elif page=="kit":
         show_page("photo",3)
@@ -618,3 +636,120 @@ func replay(route):
 
 func start_finale(secret):
     if not busy: busy = wallet.last_chord(secret)==OK
+
+func encore():
+    if not Encore.unlocked(c):
+        label("Finish The Last Chord to unlock challenges in this career.",46,110,548,32,14)
+    else:
+        var a=Encore.state(d)
+        for i in 2:
+            var kind=Encore.MODES[i]
+            var row=a.records.get(kind,{})
+            var y=78+i*55
+            button(Encore.TITLE[kind],45,y,152,45,start_mode.bind(kind),true,15)
+            label(["12 champions, then The Silence. Race the clock.","Keep your build. Every 12 champions starts a harder lap."][i],210,y,384,22,12)
+            var best="Best   /   %d champions"%row.get("best",0)
+            if i==0 and row.get("fast",0)>0: best="Fastest   /   "+Encore.clock(row.fast)
+            if i==1: best+="    •    Longest   "+Encore.clock(row.get("time",0))
+            label(best,210,y+21,384,22,12,ICE)
+        button("Custom Setlist",45,188,152,45,open_list,false,14)
+        if a.cursor<a.queue.size():
+            var next=P.GENRES[P.stops().find(a.queue[int(a.cursor)])]
+            button("Play %d/%d    •    %s    /    %s"%[a.cursor+1,a.queue.size(),next,D.NAMES[int(a.tier)]],210,188,384,45,start_mode.bind("setlist"),true)
+        else:
+            label("Choose up to 12 full gigs. Start each with a fresh build.",210,188,384,45,12)
+        var msg="Challenge records are separate. Career rewards stay in World Tour."
+        if not a.last.is_empty():
+            var l=a.last
+            msg="%s   /   %s    •    %d %s    •    %s    •    %d kills"%[Encore.TITLE[l.mode],l.outcome.to_upper(),l.score,"gigs" if l.mode=="setlist" else "bosses",Encore.clock(l.time),l.kills]
+        panel(45,246,550,34,Color("252033"))
+        label(msg,52,246,536,34,12,GOLD,HORIZONTAL_ALIGNMENT_CENTER)
+    if c.plus or c.plus_exists():
+        button("Return to base career" if c.plus else "Resume New Game +",45,294,190,31,switch_cycle.bind(false))
+    else:
+        button("New Game Plus",45,294,190,31,show_page.bind("plus",1))
+    label(warning,243,294,252,31,11,RED)
+
+func start_mode(kind):
+    if busy: return
+    busy=wallet.encore_start(kind)==OK
+    if not busy:
+        warning="Launch failed. Check the stage and artist."
+        show_page("encore")
+
+func switch_cycle(create):
+    if not wallet.switch_campaign(create):
+        warning="Could not load career. Check save files."
+        show_page("encore")
+        return
+    c=wallet.career
+    d=c.data
+    if not Crew.open(d,P.key(wallet.selected_character)):
+        wallet.selected_character="res://Textures/Player/axel_sprite.png"
+    warning=""
+    show_page("")
+
+func plus_page():
+    label("ONE MORE TOUR",45,78,550,32,18,ICE)
+    label("Create a separate career. You can switch back here at any time.",45,114,550,23,13)
+    label("KEEP    /    Gold, upgrades, artists, mastery, kits, guitars and fragments.",45,154,550,22,13,GOLD)
+    label("RESET    /    Fame, Tour, medals, collection rewards and endings.",45,182,550,22,13)
+    label("World Tour enemies gain 30% health, 15% damage and 6% speed.",45,220,550,24,13,RED)
+    label("The opening gigs lose their beginner bonus.",45,245,550,22,12,MUTED)
+    button("Create New Game +",45,294,195,31,switch_cycle.bind(true),true)
+
+func open_list():
+    var a=Encore.state(d)
+    queue=a.queue.duplicate()
+    level_mode=int(a.tier)
+    show_page("setlist")
+
+func setlist():
+    label("Pick in play order. Select again to remove.",45,70,385,27,13)
+    button(D.NAMES[level_mode]+"   ↻",440,70,154,27,cycle_tier)
+    for i in 12:
+        var x=45+(i%3)*185
+        var y=104+int(i/3.0)*36
+        var n=queue.find(P.stops()[i])
+        art(Tour.cover(i),x,y,30,30)
+        button(("%02d   "%[n+1] if n>=0 else "")+P.GENRES[i],x+32,y,147,30,toggle_stage.bind(i),n>=0,12)
+    var ok=Encore.ready(c,queue,level_mode)
+    var msg="Choose at least one gig." if queue.is_empty() else "Unlock this difficulty on every selected stage first."
+    if ok:
+        var key=Encore.key_for("setlist",{"queue":queue,"tier":level_mode})
+        var best=d.encore.records.get(key,{}).get("fast",0)
+        msg="%d gigs   /   Checkpoint after each win   •   "%queue.size()+("Best "+Encore.clock(best) if best>0 else "No clear yet")
+    label(msg,45,252,550,28,13,ICE if ok else RED)
+    button("Clear",45,294,90,31,fill_set.bind(false))
+    button("All 12",143,294,90,31,fill_set.bind(true))
+    if ok: button("Start from gig 1",244,294,190,31,confirm_set,true)
+
+func toggle_stage(i):
+    var stage=P.stops()[i]
+    if stage in queue: queue.erase(stage)
+    else: queue.append(stage)
+    show_page("setlist",i+1)
+
+func cycle_tier():
+    level_mode=(level_mode+1)%3
+    show_page("setlist")
+
+func fill_set(all_stops):
+    queue=P.stops().duplicate() if all_stops else []
+    show_page("setlist",14 if all_stops else 13)
+
+func confirm_set():
+    var a=d.encore
+    if a.cursor>0 and a.cursor<a.queue.size(): show_page("replace",1)
+    else: launch_set()
+
+func replace_page():
+    label("Your current set has %d of %d gigs cleared."%[d.encore.cursor,d.encore.queue.size()],45,105,550,32,16,GOLD)
+    label("Starting over replaces this checkpoint. Your best times stay saved.",45,150,550,32,13)
+    button("Replace and play",45,294,180,31,launch_set,true)
+
+func launch_set():
+    if Encore.compose(c,queue,level_mode): start_mode("setlist")
+    else:
+        warning="Could not save the setlist."
+        show_page("encore")

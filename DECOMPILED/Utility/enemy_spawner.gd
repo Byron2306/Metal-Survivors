@@ -57,6 +57,7 @@ var _all_enemy_scenes: Array[PackedScene] = []
 var _detected_genre: int = -1
 
 signal changetime(time)
+var plus_tour := false
 var tier := 0
 var opener := false
 var arena
@@ -66,6 +67,7 @@ func bind_difficulty():
     if not wallet or not player:
         return
     var run = wallet.career.data.run
+    plus_tour=wallet.career.plus and wallet.career.mode=="" and not run.get("free_play",false)
     tier = int(run.get("tier",0))
     opener = tier==0 and not run.get('free_play',false) and run.get('stage','') in ['level3','level6','level12'] and run.stage not in wallet.career.data.tour
     if tier in [1,2] and run.stage in wallet.career.STAGES:
@@ -403,7 +405,11 @@ func apply_enemy_scaling(enemy: Node, current_time: int) -> void :
         hp_scale *= 1.18 if tier==1 else 1.38
         damage_scale *= 1.08 if tier==1 else 1.16
         enemy.movement_speed *= 1.04 if tier==1 else 1.08
-    if opener and current_time<300:
+    if plus_tour:
+        hp_scale *= 1.30
+        damage_scale *= 1.15
+        enemy.movement_speed *= 1.06
+    if opener and not plus_tour and current_time<300:
         var ease := lerpf(0.8,1.0,current_time/300.0)
         hp_scale *= ease
         damage_scale *= ease
