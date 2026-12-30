@@ -35,8 +35,12 @@ func exercise():
     assert(screen.clock==24 and screen.pages[6][0]=="THANK YOU FOR PLAYING")
     screen.jump(0)
     assert(screen.clock==0 and g.selected_character==original and g.credits_route==route)
+    screen.release_score()
+    assert(not screen.track.playing and screen.track.stream == null)
     screen.queue_free()
     await process_frame
     await process_frame
+    # AudioServer releases stopped Ogg playback asynchronously, even headless.
+    await create_timer(0.35,true,false,true).timeout
     print("PASS R11E films ",count)
     quit()

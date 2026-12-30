@@ -54,11 +54,34 @@ func _ready():
     shine = halo
     var args = OS.get_cmdline_user_args()
     preview = "--aftershow" in args
+    if preview: get_tree().auto_accept_quit = false
     select_film(maxi(0,P.BAND.find(P.key(wallet.selected_character))),wallet.credits_route=="secret")
     track.stream = SCORE
     track.volume_db = -9
     add_child(track)
     track.play()
+
+func _notification(what):
+    if what == NOTIFICATION_WM_CLOSE_REQUEST and preview and not leaving:
+        finish()
+
+func finish():
+    leaving = true
+    release_score()
+    if preview:
+        await get_tree().create_timer(0.35,true,false,true).timeout
+        get_tree().quit()
+    else:
+        wallet.return_home()
+
+func release_score():
+    track.stream_paused = false
+    track.stop()
+    track.stream = null
+
+func _exit_tree():
+    if is_instance_valid(track) and track.stream != null:
+        release_score()
 
 func select_film(index,choir):
     who = wrapi(index,0,FILMS.size())
@@ -131,9 +154,7 @@ func _unhandled_input(event):
                     return
     var advance = tap or event.is_action_pressed("ui_accept")
     if event.is_action_pressed("ui_cancel") or (advance and clock>=24):
-        leaving = true
-        if preview: get_tree().quit()
-        else: wallet.return_home()
+        finish()
     elif advance and (elapsed>0.35 or held):
         jump(int(clock/4)+1)
 
