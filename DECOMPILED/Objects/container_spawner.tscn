@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://bv61juc23jlla"]
+
+[ext_resource type="Script" uid="uid://cb185drkgtf2i" path="res://Objects/container_spawner.gd" id="1"]
+
+[node name="ContainerSpawner" type="Node2D" groups=["spawner"]]
+script = ExtResource("1")

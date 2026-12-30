@@ -1,0 +1,70 @@
+[gd_scene load_steps=8 format=3 uid="uid://bwdqkqkvtpqp5"]
+
+[ext_resource type="Script" uid="uid://db8e5m2a8bxag" path="res://Enemy/missile_projectile.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://blqm60507yhkc" path="res://Textures/all-missiles.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://dk2hbhmes65bk" path="res://Textures/Items/Weapons/soft_circle.png" id="3"]
+[ext_resource type="AudioStream" uid="uid://cjhl72dvoj2jq" path="res://Audio/SoundEffect/explosion.ogg" id="4"]
+
+[sub_resource type="CircleShape2D" id="1"]
+radius = 6.0
+
+[sub_resource type="SpriteFrames" id="2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2")
+}],
+"loop": true,
+"name": &"fly",
+"speed": 10.0
+}]
+
+[sub_resource type="SpriteFrames" id="3"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3")
+}],
+"loop": true,
+"name": &"fly",
+"speed": 10.0
+}]
+
+[node name="MissileProjectile" type="Area2D"]
+script = ExtResource("1")
+explosion_damage = 10
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource(1)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+rotation = 1.5707964
+sprite_frames = SubResource(2)
+animation = &"fly"
+
+[node name="Glow" type="AnimatedSprite2D" parent="."]
+self_modulate = Color(1, 1, 1, 0.8)
+show_behind_parent = true
+scale = Vector2(0.285, 0.285)
+sprite_frames = SubResource(3)
+animation = &"fly"
+
+[node name="SmokeTrail" type="CPUParticles2D" parent="."]
+amount = 60
+texture = ExtResource("3")
+lifetime = 0.6
+preprocess = 0.1
+explosiveness = 0.2
+randomness = 0.35
+direction = Vector2(-1, 0)
+spread = 40.0
+gravity = Vector2(0, 25)
+initial_velocity_min = 40.0
+initial_velocity_max = 70.0
+scale_amount_min = 0.0
+scale_amount_max = 0.15
+color = Color(1, 1, 1, 0.55)
+
+[node name="SfxImpact" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4")
+volume_db = 6.087

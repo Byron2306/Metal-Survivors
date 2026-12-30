@@ -1,0 +1,316 @@
+[gd_scene load_steps=53 format=3 uid="uid://bn4ha3mu37c1w"]
+
+[ext_resource type="Texture2D" uid="uid://b1jtka4mlc41i" path="res://Textures/vikinglevel.png" id=1]
+[ext_resource type="PackedScene" uid="uid://dncgepmkc4jf4" path="res://World/player.tscn" id=2]
+[ext_resource type="PackedScene" uid="uid://ba2claihwes2y" path="res://Utility/enemy_spawner.tscn" id=3]
+[ext_resource type="PackedScene" uid="uid://cg5krdukpom0l" path="res://Enemy/viking1.tscn" id=4]
+[ext_resource type="Script" uid="uid://cu4uf4inyl6p3" path="res://Utility/spawn_info.gd" id=5]
+[ext_resource type="PackedScene" uid="uid://cq3hw6vfv08as" path="res://Enemy/viking2.tscn" id=6]
+[ext_resource type="PackedScene" uid="uid://dh2ye2681wf7s" path="res://Enemy/viking3.tscn" id=7]
+[ext_resource type="PackedScene" uid="uid://ddk08wt3oh4r1" path="res://Enemy/viking4.tscn" id=8]
+[ext_resource type="PackedScene" uid="uid://b72w4udlv781t" path="res://Enemy/viking5.tscn" id=9]
+[ext_resource type="PackedScene" uid="uid://b40ixgmqesp0j" path="res://Enemy/viking6.tscn" id=10]
+[ext_resource type="PackedScene" uid="uid://dryry0t6r3kq4" path="res://Enemy/viking7.tscn" id=11]
+[ext_resource type="PackedScene" uid="uid://b4plsxld32l7k" path="res://Enemy/viking8.tscn" id=12]
+[ext_resource type="PackedScene" uid="uid://otjwbhm5cgwe" path="res://Enemy/viking9.tscn" id=13]
+[ext_resource type="PackedScene" uid="uid://ckcemjxeberxh" path="res://Enemy/viking10.tscn" id=14]
+[ext_resource type="PackedScene" uid="uid://bt6xfjp771knt" path="res://Enemy/viking11.tscn" id=15]
+[ext_resource type="PackedScene" uid="uid://dm2a6go5sgdxk" path="res://Enemy/viking12.tscn" id=16]
+[ext_resource type="PackedScene" uid="uid://dqoi265bm2r1q" path="res://Enemy/viking13.tscn" id=17]
+[ext_resource type="PackedScene" uid="uid://rr0jarrvqanm" path="res://Enemy/viking14.tscn" id=18]
+[ext_resource type="PackedScene" uid="uid://bop7c5vxh30bl" path="res://Enemy/viking15.tscn" id=19]
+[ext_resource type="PackedScene" uid="uid://d0b3nluoq6lsw" path="res://Enemy/viking16.tscn" id=20]
+[ext_resource type="PackedScene" uid="uid://d2jj0oj88p1v4" path="res://Enemy/viking17.tscn" id=21]
+[ext_resource type="PackedScene" uid="uid://cp5grlpasle50" path="res://Enemy/viking18.tscn" id=22]
+[ext_resource type="PackedScene" uid="uid://bv61juc23jlla" path="res://Objects/container_spawner.tscn" id=23]
+[ext_resource type="AudioStream" uid="uid://cbbevvm56mti3" path="res://Audio/Music/Prepare+for+Battle.MP3" id=24]
+[ext_resource type="AudioStream" uid="uid://bwf3c1vsndrov" path="res://Audio/Music/Sigrun+warrior+queen.mp3.MP3" id=25]
+[ext_resource type="AudioStream" uid="uid://bf483lv3vwpcr" path="res://Audio/Music/Oh,+Vikings!.MP3" id=26]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource(5)
+time_end = 180
+enemy = ExtResource(4)
+enemy_num = 1
+enemy_spawn_delay = 2
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=2]
+script = ExtResource(5)
+time_end = 180
+enemy = ExtResource(6)
+enemy_num = 2
+enemy_spawn_delay = 1
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=3]
+script = ExtResource(5)
+time_end = 180
+enemy = ExtResource(7)
+enemy_num = 2
+enemy_spawn_delay = 1
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=4]
+script = ExtResource(5)
+time_start = 180
+time_end = 360
+enemy = ExtResource(8)
+enemy_num = 2
+enemy_spawn_delay = 1
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=5]
+script = ExtResource(5)
+time_start = 180
+time_end = 360
+enemy = ExtResource(6)
+enemy_num = 1
+enemy_spawn_delay = 2
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=6]
+script = ExtResource(5)
+time_start = 180
+time_end = 360
+enemy = ExtResource(7)
+enemy_num = 1
+enemy_spawn_delay = 2
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=7]
+script = ExtResource(5)
+time_start = 360
+time_end = 540
+enemy = ExtResource(8)
+enemy_num = 1
+enemy_spawn_delay = 2
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=8]
+script = ExtResource(5)
+time_start = 360
+time_end = 540
+enemy = ExtResource(9)
+enemy_num = 2
+enemy_spawn_delay = 1
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=9]
+script = ExtResource(5)
+time_start = 540
+time_end = 720
+enemy = ExtResource(10)
+enemy_num = 2
+enemy_spawn_delay = 1
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=10]
+script = ExtResource(5)
+time_start = 540
+time_end = 720
+enemy = ExtResource(11)
+enemy_num = 2
+enemy_spawn_delay = 1
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=11]
+script = ExtResource(5)
+time_start = 720
+time_end = 900
+enemy = ExtResource(12)
+enemy_num = 1
+enemy_spawn_delay = 2
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=12]
+script = ExtResource(5)
+time_start = 720
+time_end = 900
+enemy = ExtResource(7)
+enemy_num = 1
+enemy_spawn_delay = 2
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=13]
+script = ExtResource(5)
+time_start = 720
+time_end = 900
+enemy = ExtResource(13)
+enemy_num = 1
+enemy_spawn_delay = 2
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=14]
+script = ExtResource(5)
+time_start = 900
+time_end = 1080
+enemy = ExtResource(12)
+enemy_num = 1
+enemy_spawn_delay = 2
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=15]
+script = ExtResource(5)
+time_start = 900
+time_end = 1080
+enemy = ExtResource(14)
+enemy_num = 2
+enemy_spawn_delay = 1
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=16]
+script = ExtResource(5)
+time_start = 900
+time_end = 1080
+enemy = ExtResource(11)
+enemy_num = 1
+enemy_spawn_delay = 2
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=17]
+script = ExtResource(5)
+time_start = 1080
+time_end = 1180
+enemy = ExtResource(15)
+enemy_num = 2
+enemy_spawn_delay = 1
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=18]
+script = ExtResource(5)
+time_start = 1080
+time_end = 1180
+enemy = ExtResource(13)
+enemy_num = 2
+enemy_spawn_delay = 1
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=19]
+script = ExtResource(5)
+time_start = 1080
+time_end = 1180
+enemy = ExtResource(10)
+enemy_num = 2
+enemy_spawn_delay = 1
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=20]
+script = ExtResource(5)
+time_start = 1080
+time_end = 1180
+enemy = ExtResource(16)
+enemy_num = 1
+enemy_spawn_delay = 2
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=21]
+script = ExtResource(5)
+time_start = 1080
+time_end = 1180
+enemy = ExtResource(17)
+enemy_num = 3
+enemy_spawn_delay = 1
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=22]
+script = ExtResource(5)
+time_start = 1080
+time_end = 1180
+enemy = ExtResource(18)
+enemy_num = 1
+enemy_spawn_delay = 2
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=23]
+script = ExtResource(5)
+time_start = 1080
+time_end = 1180
+enemy = ExtResource(19)
+enemy_num = 2
+enemy_spawn_delay = 1
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=24]
+script = ExtResource(5)
+time_start = 1080
+time_end = 1180
+enemy = ExtResource(20)
+enemy_num = 1
+enemy_spawn_delay = 2
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=25]
+script = ExtResource(5)
+time_start = 1080
+time_end = 1180
+enemy = ExtResource(21)
+enemy_num = 1
+enemy_spawn_delay = 2
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[sub_resource type="Resource" id=26]
+script = ExtResource(5)
+time_start = 1180
+time_end = 1200
+enemy = ExtResource(22)
+enemy_num = 1
+metadata/_custom_type_script = "uid://cu4uf4inyl6p3"
+
+[node name="Node2D" type="Node2D"]
+
+[node name="Background" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(2, 1)
+texture = ExtResource(1)
+region_enabled = true
+region_rect = Rect2(-8000, -8000, 80000, 8000)
+region_filter_clip_enabled = true
+
+[node name="Player" parent="." instance=ExtResource(2)]
+
+[node name="EnemySpawner" parent="." instance=ExtResource(3)]
+spawns = [SubResource(1), SubResource(2), SubResource(3), SubResource(4), SubResource(5), SubResource(6), SubResource(7), SubResource(8), SubResource(9), SubResource(10), SubResource(11), SubResource(12), SubResource(13), SubResource(14), SubResource(15), SubResource(16), SubResource(17), SubResource(18), SubResource(19), SubResource(20), SubResource(21), SubResource(22), SubResource(23), SubResource(24), SubResource(25), SubResource(26)]
+
+[node name="Loot" type="Node2D" parent="." groups=["loot"]]
+
+[node name="ContainerSpawner" parent="." instance=ExtResource(23)]
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource(24)
+volume_db = 1.022
+autoplay = true
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+
+[node name="ParallaxLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+texture_repeat = 3
+motion_mirroring = Vector2(1218, 819)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer"]
+texture_repeat = 2
+scale = Vector2(0.8, 0.8)
+texture = ExtResource(1)
+centered = false
+
+[node name="AudioStreamPlayer2" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource(25)
+volume_db = 0.481
+
+[node name="AudioStreamPlayer3" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource(26)
+volume_db = -0.135
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[connection signal="playerdeath" from="Player" to="Player" method="_on_playerdeath"]
+[connection signal="finished" from="AudioStreamPlayer" to="AudioStreamPlayer2" method="play"]
+[connection signal="finished" from="AudioStreamPlayer2" to="AudioStreamPlayer3" method="play"]
+[connection signal="finished" from="AudioStreamPlayer3" to="AudioStreamPlayer" method="play"]

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://ewd8jxlqkg4a"
+path="res://.godot/imported/Blink-182 — All the Small Things (16) [MIDIfind.com].WAV-5653b191ca1053969ae24126baec64a0.sample"
+
+[deps]
+
+source_file="res://Audio/Music/Blink-182 — All the Small Things (16) [MIDIfind.com].WAV"
+dest_files=["res://.godot/imported/Blink-182 — All the Small Things (16) [MIDIfind.com].WAV-5653b191ca1053969ae24126baec64a0.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=0
+compress/mode=0

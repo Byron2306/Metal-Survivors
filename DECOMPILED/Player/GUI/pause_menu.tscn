@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://xytm7tyalv3q"]
+
+[ext_resource type="Script" path="res://Player/GUI/pause_menu.gd" id="1"]
+
+[node name="PauseMenu" type="Control"]
+visible = false
+mouse_filter = 2
+script = ExtResource("1")

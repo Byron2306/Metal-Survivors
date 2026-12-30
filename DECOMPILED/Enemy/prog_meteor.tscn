@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://bowxne0aw1clq" path="res://Enemy/prog_meteor.gd" id="1"]
+
+[node name="ProgMeteor" type="Node2D"]
+script = ExtResource("1")
