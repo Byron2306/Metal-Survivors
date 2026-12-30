@@ -17,6 +17,8 @@ func exercise():
         var normal = []
         for choir in [false,true]:
             screen.select_film(i,choir)
+            assert(screen.backdrop and screen.backdrop.get_width()>=1500)
+            assert(screen.track.stream and screen.track.stream.get_length()>=42)
             assert(screen.performer.to_lower()==P.BAND[i])
             assert(screen.pages.size()==7)
             assert(screen.CAST.SHEETS.has(P.BAND[i]+"_sprite.png"))
@@ -42,5 +44,5 @@ func exercise():
     await process_frame
     # AudioServer releases stopped Ogg playback asynchronously, even headless.
     await create_timer(0.35,true,false,true).timeout
-    print("PASS R11E films ",count)
+    print("PASS R11F films ",count)
     quit()
