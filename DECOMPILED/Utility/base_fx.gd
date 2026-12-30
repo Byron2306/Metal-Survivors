@@ -15,7 +15,7 @@ const STYLES = {
     "ice_spikes": ["Sprite2D", "iceSpikes", 0, "61eaff"],
     "beer": ["Sprite2D", "beer", 36, "bcff39"],
     "galdr_zone": ["Sprite2D", "galdr", 0, "87fbc8"],
-    "rune_axe": ["Sprite2D", "runeaxe", 36, "ffc043"],
+    "rune_axe": ["Sprite2D", "runeaxe", 64, "ffc043"],
     "treble": ["Sprite2D", "treble", 19, "ffdb42"],
     "bass": ["Sprite2D", "bass", 19, "488bff"],
     "amp_wave": ["AmpSprite", "ampwave", 39, "ffd151"],
@@ -104,7 +104,11 @@ static func attach(host: Node2D, kind: String) -> void:
             return
     if not fx.circle:
         fx.circle = host.get_node_or_null("CollisionShape2D")
-    fx.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if FIELDS.has(art) or kind == "bone_smash" else CanvasItem.TEXTURE_FILTER_NEAREST
+    if kind == "rune_axe" and original is Sprite2D and original.texture:
+        # Match the original scaled long edge before the parent applies spell size.
+        var extent: Vector2 = original.get_rect().size * original.scale.abs()
+        fx.width = maxf(fx.width, extent[extent.max_axis_index()])
+    fx.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if FIELDS.has(art) or kind in ["bone_smash", "rune_axe"] else CanvasItem.TEXTURE_FILTER_NEAREST
     fx.z_index = original.z_index
     if kind=="ice_spear":
         host.modulate=Color.WHITE
@@ -135,7 +139,7 @@ func _process(delta: float) -> void:
     if key == "corpse_rain" and circle and circle.shape is CircleShape2D:
         width = 2.8 * circle.shape.radius
     if width > 0 and impact < 0:
-        history.append(source.global_position)
+        history.append(circle.global_position if key == "rune_axe" and circle else source.global_position)
         while history.size() > (3 if reduced else 6):
             history.remove_at(0)
     queue_redraw()
@@ -148,7 +152,7 @@ func stamp(at: Vector2, size: float, angle := 0.0, opacity := 1.0) -> void:
 func _draw() -> void:
     if not is_instance_valid(source):
         return
-    var p := source.position
+    var p := circle.position if key == "rune_axe" and circle else source.position
     if key=="ice_spear":
         # Spears face travel angle + 135 degrees. Keep the hot tip over the collider.
         var forward=Vector2.from_angle(-3.0*PI/4.0)

@@ -18,7 +18,6 @@ enum Kind { FREEZE, FACEMELT, LUCK, MAGNET }
 
 const FREEZE_DURATION_SEC: float = 3.0
 const LUCK_BONUS: float = 0.05
-const MAGNET_GEM_INITIAL_SPEED: float = 350.0
 
 var velocity: Vector2 = Vector2.ZERO
 var fall_gravity: float = 300.0
@@ -129,7 +128,7 @@ func collect() -> int:
         Kind.LUCK:
             _apply_luck_bonus()
         Kind.MAGNET:
-            _magnet_visible_experience_gems()
+            _magnet_all_experience_gems()
     
     # Play sound and remove
     if collect_sound and collect_sound.stream != null:
@@ -164,33 +163,11 @@ func _get_visible_enemies() -> Array:
             visible.append(e)
     return visible
 
-func _magnet_visible_experience_gems() -> void:
-    var vp := get_viewport()
-    if vp == null:
-        return
-    var rect := vp.get_visible_rect()
-    var canvas_xform: Transform2D = vp.get_canvas_transform()
-    var player: Node = get_tree().get_first_node_in_group("player")
-    if player == null:
-        return
-    
-    var loot: Array = get_tree().get_nodes_in_group("loot")
-    for obj in loot:
-        if not is_instance_valid(obj):
-            continue
-        if not (obj is Node2D):
-            continue
-        # Only vacuum experience gems
-        if not ("experience" in obj):
-            continue
-        if not ("target" in obj):
-            continue
-        var sp: Vector2 = canvas_xform * (obj as Node2D).global_position
-        if not rect.has_point(sp):
-            continue
-        obj.target = player
-        if "speed" in obj:
-            obj.speed = max(float(obj.speed), MAGNET_GEM_INITIAL_SPEED)
+func _magnet_all_experience_gems() -> void:
+    var hero := get_tree().get_first_node_in_group("player") as Node2D
+    if hero:
+        # Snapshot the current drops once. New drops still use GrabArea.
+        get_tree().call_group("xp_gems", "vacuum_to", hero)
 
 func _freeze_visible_enemies(duration: float) -> void:
     for e in _get_visible_enemies():
