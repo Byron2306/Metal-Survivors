@@ -1,0 +1,262 @@
+[gd_scene load_steps=50 format=3 uid="uid://d1d75b6p7brti"]
+
+[ext_resource type="Script" uid="uid://bd3cqqmq1wa1d" path="res://Player/Attack/amp_wave.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cbey8q25dkf4n" path="res://Textures/Items/Weapons/amp.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://cqqsp8c7p7etl" path="res://Textures/Items/Weapons/ampwave001.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://b7lc84f4j4q0a" path="res://Textures/Items/Weapons/ampwave002.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://dujnaamdlu2yd" path="res://Textures/Items/Weapons/ampwave003.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://dq6doc0mp3ej7" path="res://Textures/Items/Weapons/ampwave004.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://dml4symb8sd6g" path="res://Textures/Items/Weapons/ampwave005.png" id="7"]
+[ext_resource type="Texture2D" uid="uid://b511t3p647e1p" path="res://Textures/Items/Weapons/ampwave006.png" id="8"]
+[ext_resource type="Texture2D" uid="uid://ql7rj1jxxhbv" path="res://Textures/Items/Weapons/ampwave007.png" id="9"]
+[ext_resource type="Texture2D" uid="uid://cstaxerapt1dd" path="res://Textures/Items/Weapons/ampwave008.png" id="10"]
+[ext_resource type="Texture2D" uid="uid://bigbjtcxh5agn" path="res://Textures/Items/Weapons/ampwave009.png" id="11"]
+[ext_resource type="Texture2D" uid="uid://d34ps5uxoqlsf" path="res://Textures/Items/Weapons/ampwave010.png" id="12"]
+[ext_resource type="Texture2D" uid="uid://dx6xcei1ecgf2" path="res://Textures/Items/Weapons/ampwave011.png" id="13"]
+[ext_resource type="Texture2D" uid="uid://b5iuwgj5dajwh" path="res://Textures/Items/Weapons/ampwave012.png" id="14"]
+[ext_resource type="Texture2D" uid="uid://can3tlhm6wtyi" path="res://Textures/Items/Weapons/ampwave013.png" id="15"]
+[ext_resource type="Texture2D" uid="uid://b47mvmyp4qfee" path="res://Textures/Items/Weapons/ampwave014.png" id="16"]
+[ext_resource type="Texture2D" uid="uid://i1t72juoipli" path="res://Textures/Items/Weapons/ampwave015.png" id="17"]
+[ext_resource type="Texture2D" uid="uid://cfc166gn16b00" path="res://Textures/Items/Weapons/ampwave016.png" id="18"]
+[ext_resource type="Texture2D" uid="uid://dgw4re2nlg4o5" path="res://Textures/Items/Weapons/ampwave017.png" id="19"]
+[ext_resource type="Texture2D" uid="uid://dfspq6igdkc3o" path="res://Textures/Items/Weapons/ampwave018.png" id="20"]
+[ext_resource type="Texture2D" uid="uid://bgeembmnnkvgx" path="res://Textures/Items/Weapons/ampwave019.png" id="21"]
+[ext_resource type="Texture2D" uid="uid://mx476pk3nwd8" path="res://Textures/Items/Weapons/ampwave020.png" id="22"]
+[ext_resource type="Texture2D" uid="uid://bl645xyhk4vcq" path="res://Textures/Items/Weapons/ampwave021.png" id="23"]
+[ext_resource type="Texture2D" uid="uid://cxdyaf0hbrvxr" path="res://Textures/Items/Weapons/ampwave022.png" id="24"]
+[ext_resource type="Texture2D" uid="uid://b2ybpu8g4f1fu" path="res://Textures/Items/Weapons/ampwave023.png" id="25"]
+[ext_resource type="Texture2D" uid="uid://01yrcekavacy" path="res://Textures/Items/Weapons/ampwave024.png" id="26"]
+[ext_resource type="Texture2D" uid="uid://fgkwnt8nxr3t" path="res://Textures/Items/Weapons/ampwave025.png" id="27"]
+[ext_resource type="Texture2D" uid="uid://nwuxn527avnp" path="res://Textures/Items/Weapons/ampwave026.png" id="28"]
+[ext_resource type="Texture2D" uid="uid://85afb6oeejpd" path="res://Textures/Items/Weapons/ampwave027.png" id="29"]
+[ext_resource type="Texture2D" uid="uid://bdkxmit07y4eu" path="res://Textures/Items/Weapons/ampwave028.png" id="30"]
+[ext_resource type="Texture2D" uid="uid://bvd571qndnsqk" path="res://Textures/Items/Weapons/ampwave029.png" id="31"]
+[ext_resource type="Texture2D" uid="uid://ct3f5ldnbvg1u" path="res://Textures/Items/Weapons/ampwave030.png" id="32"]
+[ext_resource type="Texture2D" uid="uid://t3eops28wgtx" path="res://Textures/Items/Weapons/ampwave031.png" id="33"]
+[ext_resource type="Texture2D" uid="uid://c62rhfkchl8f5" path="res://Textures/Items/Weapons/ampwave032.png" id="34"]
+[ext_resource type="Texture2D" uid="uid://cr77bj6cljogy" path="res://Textures/Items/Weapons/ampwave033.png" id="35"]
+[ext_resource type="Texture2D" uid="uid://dx6y5xv66vul0" path="res://Textures/Items/Weapons/ampwave034.png" id="36"]
+[ext_resource type="Texture2D" uid="uid://o4pop3kq6qt2" path="res://Textures/Items/Weapons/ampwave035.png" id="37"]
+[ext_resource type="Texture2D" uid="uid://bjjif83ldnpce" path="res://Textures/Items/Weapons/ampwave036.png" id="38"]
+[ext_resource type="Texture2D" uid="uid://c2nomsqsrilve" path="res://Textures/Items/Weapons/ampwave037.png" id="39"]
+[ext_resource type="Texture2D" uid="uid://d14sgxjcx7cfv" path="res://Textures/Items/Weapons/ampwave038.png" id="40"]
+[ext_resource type="Texture2D" uid="uid://ct3uqnylcef5g" path="res://Textures/Items/Weapons/ampwave039.png" id="41"]
+[ext_resource type="Texture2D" uid="uid://cbbvxsvhicsre" path="res://Textures/Items/Weapons/ampwave040.png" id="42"]
+[ext_resource type="Texture2D" uid="uid://dfki3sw8yxchv" path="res://Textures/Items/Weapons/ampwave041.png" id="43"]
+[ext_resource type="Texture2D" uid="uid://ceiv457ylocx6" path="res://Textures/Items/Weapons/ampwave042.png" id="44"]
+[ext_resource type="Texture2D" uid="uid://dk2hbhmes65bk" path="res://Textures/Items/Weapons/soft_circle.png" id="45"]
+[ext_resource type="AudioStream" uid="uid://dh2rmmqed1e3p" path="res://Audio/SoundEffect/phaser-feedback-1-29402 (1).mp3" id="46"]
+
+[sub_resource type="CanvasItemMaterial" id="1"]
+blend_mode = 1
+
+[sub_resource type="SpriteFrames" id="2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38")
+}, {
+"duration": 1.0,
+"texture": ExtResource("39")
+}, {
+"duration": 1.0,
+"texture": ExtResource("40")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41")
+}, {
+"duration": 1.0,
+"texture": ExtResource("42")
+}, {
+"duration": 1.0,
+"texture": ExtResource("43")
+}, {
+"duration": 1.0,
+"texture": ExtResource("44")
+}],
+"loop": false,
+"name": &"default",
+"speed": 10.0
+}]
+
+[sub_resource type="CircleShape2D" id="3"]
+radius = 114.039
+
+[node name="AmpWave" type="Node2D" groups=["attack", "weapon_projectile"]]
+script = ExtResource("1")
+
+[node name="AmpSprite" type="Sprite2D" parent="."]
+position = Vector2(40, 0)
+scale = Vector2(0.043, 0.04)
+texture = ExtResource("2")
+
+[node name="AmpWaveSprite" type="AnimatedSprite2D" parent="."]
+modulate = Color(18.892157, 18.892157, 18.892157, 1)
+self_modulate = Color(18.892, 18.892, 18.892, 1)
+material = SubResource(1)
+position = Vector2(37, -1.19209e-06)
+scale = Vector2(0.734, 0.813)
+sprite_frames = SubResource(2)
+frame = 41
+frame_progress = 1.0
+
+[node name="Glow" type="Sprite2D" parent="."]
+modulate = Color(0, 0.47508147, 0.75546604, 0.60800004)
+self_modulate = Color(0, 0.62331307, 1.2363727, 0.492)
+show_behind_parent = true
+z_index = -1
+material = SubResource(1)
+position = Vector2(37, 0)
+scale = Vector2(3.805, 3.805)
+texture = ExtResource("45")
+
+[node name="Specks" type="CPUParticles2D" parent="."]
+modulate = Color(0.05882353, 0.92156863, 1, 0.96862745)
+self_modulate = Color(0.055912104, 0.15217325, 0.15217325, 0.05490196)
+z_index = 1
+material = SubResource(1)
+position = Vector2(37, 0)
+scale = Vector2(0.045, 0.045)
+amount = 45
+texture = ExtResource("45")
+lifetime = 0.35
+preprocess = 0.1
+local_coords = true
+emission_shape = 1
+emission_sphere_radius = 6.0
+direction = Vector2(0, -1)
+spread = 100.0
+gravity = Vector2(0, 0)
+scale_amount_min = 0.0
+scale_amount_max = 52.6
+color = Color(0.6199161, 1.7265017, 1.7602391, 1)
+
+[node name="AnimationTimer" type="Timer" parent="."]
+wait_time = 0.1
+one_shot = true
+
+[node name="DamageTimer" type="Timer" parent="."]
+
+[node name="Area2D" type="Area2D" parent="." groups=["weapon_projectile"]]
+collision_layer = 12
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+visible = false
+position = Vector2(39, 1)
+shape = SubResource(3)
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("46")
+volume_db = -6.19
+autoplay = true
+
+[connection signal="timeout" from="AnimationTimer" to="." method="_on_AnimationTimer_timeout"]
+[connection signal="timeout" from="DamageTimer" to="." method="_on_damage_timer_timeout"]
+[connection signal="body_entered" from="Area2D" to="." method="_on_body_entered"]
+[connection signal="body_exited" from="Area2D" to="." method="_on_body_exited"]

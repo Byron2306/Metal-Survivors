@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b6oeoile0hrfw"
+path="res://.godot/imported/442568__nazza01__lumbering-tree-monster (1).mp3-a9cbd3f410b0738d480de5f3822f446d.mp3str"
+
+[deps]
+
+source_file="res://Audio/SoundEffect/442568__nazza01__lumbering-tree-monster (1).mp3"
+dest_files=["res://.godot/imported/442568__nazza01__lumbering-tree-monster (1).mp3-a9cbd3f410b0738d480de5f3822f446d.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0.0
+bpm=0.0
+beat_count=0
+bar_beats=4

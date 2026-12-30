@@ -1,0 +1,74 @@
+[gd_resource type="SpriteFrames" load_steps=17 format=3]
+
+[ext_resource type="Texture2D" uid="uid://cynaj6iwlqng7" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_000.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://yisg3t31i71y" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_001.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://doqudhu36niic" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_002.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://bay6ky1h03u4m" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_003.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://dkar06iosy2y1" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_004.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://n8vdnqi13gya" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_005.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://dr0rpnseu4h52" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_006.png" id="7"]
+[ext_resource type="Texture2D" uid="uid://bd5e8o80dpi3l" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_007.png" id="8"]
+[ext_resource type="Texture2D" uid="uid://bw6p23m7r3uyn" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_008.png" id="9"]
+[ext_resource type="Texture2D" uid="uid://ct0vgnsdq5yqg" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_009.png" id="10"]
+[ext_resource type="Texture2D" uid="uid://c1xviy0tw4aga" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_010.png" id="11"]
+[ext_resource type="Texture2D" uid="uid://cyd4ygv4q20is" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_011.png" id="12"]
+[ext_resource type="Texture2D" uid="uid://cfinh18g6ym4g" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_012.png" id="13"]
+[ext_resource type="Texture2D" uid="uid://da45kkjyjka66" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_013.png" id="14"]
+[ext_resource type="Texture2D" uid="uid://d1wsl86lga16t" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_014.png" id="15"]
+[ext_resource type="Texture2D" uid="uid://chnshmfqlowuy" path="res://Textures/FolkBoss/poison_cloud/poison_cloud_015.png" id="16"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16")
+}],
+"loop": true,
+"name": &"default",
+"speed": 12.0
+}]

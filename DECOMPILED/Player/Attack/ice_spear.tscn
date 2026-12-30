@@ -1,0 +1,83 @@
+[gd_scene load_steps=10 format=3 uid="uid://wpliv06gy0pq"]
+
+[ext_resource type="Script" uid="uid://nna5hai1v5lq" path="res://Player/Attack/ice_spear.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bxa3cf2y0rmkq" path="res://Textures/Items/Weapons/shock1.png" id="2"]
+[ext_resource type="AudioStream" uid="uid://bx6spwco5oob6" path="res://Audio/SoundEffect/wild-guitar_D#_minor.wav" id="3"]
+
+[sub_resource type="AtlasTexture" id="1"]
+atlas = ExtResource("2")
+region = Rect2(0, 0, 64, 40)
+
+[sub_resource type="AtlasTexture" id="2"]
+atlas = ExtResource("2")
+region = Rect2(64, 0, 64, 40)
+
+[sub_resource type="AtlasTexture" id="3"]
+atlas = ExtResource("2")
+region = Rect2(128, 0, 64, 40)
+
+[sub_resource type="AtlasTexture" id="4"]
+atlas = ExtResource("2")
+region = Rect2(192, 0, 64, 40)
+
+[sub_resource type="SpriteFrames" id="5"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource(1)
+}, {
+"duration": 1.0,
+"texture": SubResource(2)
+}, {
+"duration": 1.0,
+"texture": SubResource(3)
+}, {
+"duration": 1.0,
+"texture": SubResource(4)
+}],
+"loop": true,
+"name": &"default",
+"speed": 8.0
+}]
+
+[sub_resource type="RectangleShape2D" id="6"]
+size = Vector2(5.1265, 10.6066)
+
+[node name="IceSpear" type="Area2D" groups=["attack", "weapon_projectile"]]
+modulate = Color(3.013768, 3.013768, 2.9681401, 1)
+self_modulate = Color(1.8247963, 1.8247963, 1.154002, 1)
+top_level = true
+scale = Vector2(0.1, 0.1)
+collision_layer = 12
+collision_mask = 2
+script = ExtResource("1")
+
+[node name="Sprite2D" type="AnimatedSprite2D" parent="."]
+modulate = Color(18.892157, 18.892157, 18.187868, 1)
+self_modulate = Color(0.84608996, 0.84608996, 0.01880163, 1)
+show_behind_parent = true
+scale = Vector2(0.3125, 0.625)
+sprite_frames = SubResource(5)
+autoplay = "default"
+frame_progress = 0.17942902
+offset = Vector2(2.24, -1.84)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." groups=["attack"]]
+modulate = Color(1.0964829, 1.0964829, 0.171958, 0.16078432)
+self_modulate = Color(4.45484, 4.45484, 0.58243775, 0.2784314)
+position = Vector2(-6.776263e-21, 0)
+rotation = -0.78539807
+scale = Vector2(1.045, 1.8199999)
+shape = SubResource(6)
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 10.0
+one_shot = true
+autostart = true
+
+[node name="snd_play" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3")
+volume_db = -2.666
+autoplay = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

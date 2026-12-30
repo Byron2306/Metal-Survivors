@@ -1,0 +1,74 @@
+[gd_scene load_steps=11 format=3 uid="uid://jpxlj2s2hu4e"]
+
+[ext_resource type="Script" uid="uid://djwptt0q8vaxp" path="res://Player/Attack/corpse_rain.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dwreeasepmiip" path="res://Textures/Items/Weapons/head.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://cevm6pn0evxmw" path="res://Textures/Items/Weapons/arm.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://cav37e0g32nqf" path="res://Textures/Items/Weapons/foot.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://db332dp6h3021" path="res://Textures/Items/Weapons/torso.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://dtt4o3o62nbln" path="res://Textures/Items/Weapons/hand.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://dk2hbhmes65bk" path="res://Textures/Items/Weapons/soft_circle.png" id="7"]
+[ext_resource type="AudioStream" uid="uid://3do1evt17wlm" path="res://Audio/SoundEffect/hit-flesh-02-266309.mp3" id="8"]
+
+[sub_resource type="CircleShape2D" id="1"]
+radius = 4.12311
+
+[sub_resource type="CanvasItemMaterial" id="2"]
+blend_mode = 1
+
+[node name="CorpseRain" type="Area2D" groups=["weapon_projectile"]]
+collision_layer = 12
+collision_mask = 2
+script = ExtResource("1")
+glow_scale_per_part = {
+"arm": 3.4,
+"foot": 3.135,
+"hand": 3.125,
+"head": 3.645,
+"torso": 3.345
+}
+glow_color = Color(0.18963246, 3.1229057, 0, 1)
+
+[node name="HeadSprite" type="Sprite2D" parent="."]
+position = Vector2(8.509997, 11.959999)
+scale = Vector2(0.6856768, 0.67577463)
+texture = ExtResource("2")
+
+[node name="ArmSprite" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, -9.53674e-07)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("3")
+
+[node name="FootSprite" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, 1.90735e-06)
+scale = Vector2(0.74, 0.74)
+texture = ExtResource("4")
+
+[node name="TorsoSprite" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(9.53674e-07, 0)
+scale = Vector2(0.76, 0.76)
+texture = ExtResource("5")
+
+[node name="HandSprite" type="Sprite2D" parent="."]
+visible = false
+scale = Vector2(0.765, 0.765)
+texture = ExtResource("6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+scale = Vector2(4.01, 4.01)
+shape = SubResource(1)
+
+[node name="Glow" type="Sprite2D" parent="."]
+modulate = Color(0.6, 1, 0.7, 0.75)
+show_behind_parent = true
+material = SubResource(2)
+texture = ExtResource("7")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8")
+autoplay = true
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="body_exited" from="." to="." method="_on_body_exited"]

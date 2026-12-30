@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3 uid="uid://0eka3nj838nh"]
+
+[ext_resource type="Script" uid="uid://cd65usgejhf4k" path="res://Enemy/folk_overhead_strike_projectile.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://d1fcqps6admau" path="res://Textures/FolkBossSheets/overhead_strike_sheet.png" id="2"]
+
+[sub_resource type="RectangleShape2D" id="1"]
+size = Vector2(70, 90)
+
+[node name="FolkOverheadStrikeProjectile" type="Area2D"]
+script = ExtResource("1")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+hframes = 13
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource(1)
+
+[node name="Lifetime" type="Timer" parent="."]
+wait_time = 2.0
+autostart = true

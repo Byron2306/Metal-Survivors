@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3 uid="uid://dx8oinjss1iei"]
+
+[ext_resource type="Script" uid="uid://dgulbmepcc4en" path="res://Enemy/nu_bullet.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://b4eux14d5sibr" path="res://Textures/M484BulletCollection1.png" id="2"]
+
+[sub_resource type="CircleShape2D" id="1"]
+radius = 3.1622777
+
+[node name="NuBullet" type="Area2D"]
+scale = Vector2(0.705, 0.705)
+collision_layer = 0
+script = ExtResource("1")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource(1)

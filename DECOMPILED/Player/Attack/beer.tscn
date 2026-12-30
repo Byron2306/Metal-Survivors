@@ -1,0 +1,48 @@
+[gd_scene load_steps=8 format=3 uid="uid://8hrrpgsdxp5u"]
+
+[ext_resource type="Script" uid="uid://b6g6ctdnqw3cj" path="res://Player/Attack/beer.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://24gjuadofjw7" path="res://Textures/Items/Weapons/beer1.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://bbj8l5yqxd2x8" path="res://Textures/Items/Weapons/beer2.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://dk2hbhmes65bk" path="res://Textures/Items/Weapons/soft_circle.png" id="4"]
+[ext_resource type="AudioStream" uid="uid://d3l2f38n37xi5" path="res://Audio/SoundEffect/break.mp3" id="5"]
+
+[sub_resource type="CanvasItemMaterial" id="1"]
+blend_mode = 1
+
+[sub_resource type="RectangleShape2D" id="2"]
+size = Vector2(12, 36)
+
+[node name="Beer" type="Area2D" groups=["attack", "weapon_projectile"]]
+top_level = true
+collision_layer = 12
+collision_mask = 10
+script = ExtResource("1")
+beer_sprite = ExtResource("2")
+broken_sprite = ExtResource("3")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(3.5762787e-07, 1.3709068e-06)
+scale = Vector2(0.068, 0.08)
+texture = ExtResource("2")
+
+[node name="Glow" type="Sprite2D" parent="."]
+modulate = Color(3.0631366, 3.0631366, 3.0631366, 0.8392157)
+self_modulate = Color(2.9083786, 2.9083786, 2.9083786, 1)
+show_behind_parent = true
+material = SubResource(1)
+scale = Vector2(0.708, 2.87)
+texture = ExtResource("4")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource(2)
+
+[node name="snd_break" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5")
+volume_db = -15.0
+
+[node name="BreakTimer" type="Timer" parent="."]
+wait_time = 0.3
+one_shot = true
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]
+[connection signal="timeout" from="BreakTimer" to="." method="_on_break_timer_timeout"]

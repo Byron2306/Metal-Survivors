@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" uid="uid://diho3xqiuspjm" path="res://Enemy/prog_slime_puddle.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="1"]
+radius = 40.0
+
+[node name="ProgSlimePuddle" type="Area2D"]
+collision_layer = 0
+script = ExtResource("1")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource(1)

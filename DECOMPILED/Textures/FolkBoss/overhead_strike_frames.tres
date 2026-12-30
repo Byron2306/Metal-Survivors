@@ -1,0 +1,62 @@
+[gd_resource type="SpriteFrames" load_steps=14 format=3]
+
+[ext_resource type="Texture2D" uid="uid://c8yvuipy3lejb" path="res://Textures/FolkBoss/overhead_strike/overhead_strike_000.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://x5q6y74ayycn" path="res://Textures/FolkBoss/overhead_strike/overhead_strike_001.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://m08fqmxqyhnb" path="res://Textures/FolkBoss/overhead_strike/overhead_strike_002.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://c1io8qqaa2qiy" path="res://Textures/FolkBoss/overhead_strike/overhead_strike_003.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://cxfe713gh6bax" path="res://Textures/FolkBoss/overhead_strike/overhead_strike_004.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://cj6yqbkd3y6m2" path="res://Textures/FolkBoss/overhead_strike/overhead_strike_005.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://50ahvkyfl57j" path="res://Textures/FolkBoss/overhead_strike/overhead_strike_006.png" id="7"]
+[ext_resource type="Texture2D" uid="uid://cpas0nyh7ya17" path="res://Textures/FolkBoss/overhead_strike/overhead_strike_007.png" id="8"]
+[ext_resource type="Texture2D" uid="uid://xwnn6is74smi" path="res://Textures/FolkBoss/overhead_strike/overhead_strike_008.png" id="9"]
+[ext_resource type="Texture2D" uid="uid://fkirmcjncw0v" path="res://Textures/FolkBoss/overhead_strike/overhead_strike_009.png" id="10"]
+[ext_resource type="Texture2D" uid="uid://bu7hnw4sry10x" path="res://Textures/FolkBoss/overhead_strike/overhead_strike_010.png" id="11"]
+[ext_resource type="Texture2D" uid="uid://b0ejy6qkhw848" path="res://Textures/FolkBoss/overhead_strike/overhead_strike_011.png" id="12"]
+[ext_resource type="Texture2D" uid="uid://brtrpar6fvtwp" path="res://Textures/FolkBoss/overhead_strike/overhead_strike_012.png" id="13"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13")
+}],
+"loop": true,
+"name": &"default",
+"speed": 12.0
+}]
