@@ -9,7 +9,7 @@ const { chromium } = require('playwright-core');
     const t=e.text();
     if(/SCRIPT ERROR|Parse Error|Failed to load script|RuntimeError|Aborted\(/i.test(t))errors.push(t);
     if(/Godot Engine|WEB_CHECK|^ERROR/.test(t))console.log(t.slice(0,260));
-    for (const key of ['TITLE','GARAGE','SANDBOX','CAREER','ACCESS','MOUNT','EDITOR','RESUME'])if(t.includes('WEB_CHECK '+key))seen.add(key);
+    for (const key of ['TITLE','GARAGE','SANDBOX','CAREER','ACCESS','MOUNT','RACK','EQUIPPED','EDITOR','RESUME'])if(t.includes('WEB_CHECK '+key))seen.add(key);
   });
   page.on('response',r=>{if(/\.pck|\.wasm|game\.js/.test(r.url()))console.log(r.status(),r.url())});
   await page.goto('http://127.0.0.1:8081/',{timeout:60000});
@@ -41,7 +41,9 @@ const { chromium } = require('playwright-core');
   await page.waitForTimeout(800);
   await click(300,228); // Start finale
   await expectMark('MOUNT');
-  await page.waitForTimeout(1200);
+  await expectMark('RACK');
+  for(let i=0;i<3;i++)await page.keyboard.press('Enter',{delay:100});
+  await expectMark('EQUIPPED');
   for(const key of ['F3','i']){
    await page.keyboard.press(key);
    await expectMark('EDITOR');

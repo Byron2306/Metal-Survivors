@@ -61,12 +61,13 @@ p.write_text(p.read_text().replace('if not path or not FileAccess.file_exists(pa
 
 # The public playtest uses the optimized release engine. Only enable the
 # existing practice controls in the staged web copy, never unrelated debug keys.
-for name in ('Career/pass','Career/all_access','Career/profile','Scripts/global',
+for name in ('Guitars/vault','Guitars/rig','Career/pass','Career/all_access','Career/profile','Scripts/global',
              'World/menu','Scripts/debug_gold','Player/GUI/debug_menu',
              'Player/GUI/run_editor','Player/player'):
     p=dst/(name+'.gd')
     lines=p.read_text().splitlines(keepends=True)
     for i,line in enumerate(lines):
+        if name=='Guitars/rig' and 'data.slot=="Sandbox"' not in line: continue
         if name=='Player/player' and not any(key in line+''.join(lines[i+1:i+2])
                 for key in ('is_instance_valid(editor_layer)','cases.opened or hp <= 0','run_editor.remember')):
             continue
@@ -84,3 +85,6 @@ insert_mark('Career/pass','    until_ms=now+4000','''    if wallet.career.slot==
 insert_mark('Player/GUI/editor_launcher','    add_child(button)','    print("WEB_CHECK MOUNT")')
 insert_mark('Player/GUI/debug_menu','    switch(kind)\n    refresh_clock()', '    if visible:print("WEB_CHECK EDITOR")')
 insert_mark('Player/GUI/debug_menu','    player.editor_button.show()\n    Input.mouse_mode = old_mouse\n    get_tree().paused = false','    print("WEB_CHECK RESUME")')
+
+insert_mark('Guitars/rack','    opened=true\n    get_tree().paused=true','    if rig.slots==3 and rig.owned.size()==29:print("WEB_CHECK RACK")')
+insert_mark('Guitars/rack','        preview=false\n        get_tree().paused=false','        if rig.equipped.size()==3:print("WEB_CHECK EQUIPPED")')
