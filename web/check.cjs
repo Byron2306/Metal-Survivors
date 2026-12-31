@@ -9,7 +9,7 @@ const { chromium } = require('playwright-core');
     const t=e.text();
     if(/SCRIPT ERROR|Parse Error|Failed to load script|RuntimeError|Aborted\(/i.test(t))errors.push(t);
     if(/Godot Engine|WEB_CHECK|^ERROR/.test(t))console.log(t.slice(0,260));
-    for (const key of ['TITLE','GARAGE'])if(t.includes('WEB_CHECK '+key))seen.add(key);
+    for (const key of ['TITLE','GARAGE','SANDBOX','CAREER','ACCESS','MOUNT','EDITOR','RESUME'])if(t.includes('WEB_CHECK '+key))seen.add(key);
   });
   page.on('response',r=>{if(/\.pck|\.wasm|game\.js/.test(r.url()))console.log(r.status(),r.url())});
   await page.goto('http://127.0.0.1:8081/',{timeout:60000});
@@ -21,10 +21,33 @@ const { chromium } = require('playwright-core');
   if(!seen.has('TITLE')) throw Error('Title failed '+errors.slice(0,4));
   await page.waitForTimeout(1500);
   await page.screenshot({path:'title.png'});
+  async function expectMark(key) {
+   for(let i=0;i<150 && !seen.has(key) && !errors.length;i++)await page.waitForTimeout(200);
+   if(!seen.has(key)||errors.length)throw Error('Failed '+key+' '+errors.slice(0,4));
+   seen.delete(key);
+  }
+  for(const [code,key] of [['666','SANDBOX'],['000','CAREER'],['999','ACCESS']]){
+   for(const d of code)await page.keyboard.press('Digit'+d,{delay:80});
+   await expectMark(key);
+  }
   await page.keyboard.press('Enter');
   for(let i=0;i<30 && !seen.has('GARAGE');i++)await page.waitForTimeout(1000);
   await page.screenshot({path:'garage.png'});
   if(!seen.has('GARAGE') || errors.length)throw Error('Garage failed '+errors.slice(0,4));
-  console.log('WEB_PASS Chromium WebGL title to Garage');
+  await page.waitForTimeout(800);
+  const rect=await page.locator('canvas').boundingBox();
+  const click=(x,y)=>page.mouse.click(rect.x+rect.width*x/640,rect.y+rect.height*y/360);
+  await click(560,56); // Last Chord
+  await page.waitForTimeout(800);
+  await click(300,228); // Start finale
+  await expectMark('MOUNT');
+  await page.waitForTimeout(1200);
+  for(const key of ['F3','i']){
+   await page.keyboard.press(key);
+   await expectMark('EDITOR');
+   await page.keyboard.press(key);
+   await expectMark('RESUME');
+  }
+  console.log('WEB_PASS 666 000 999 Garage finale F3 I');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

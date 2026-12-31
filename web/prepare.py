@@ -58,3 +58,29 @@ for file,anchor,mark in [('World/menu.gd','    if music_player:\n        music_p
     p.write_text(s)
 p=dst/'Player/Attack/galdr_chant.gd'
 p.write_text(p.read_text().replace('if not path or not FileAccess.file_exists(path):','if not path or not ResourceLoader.exists(path):'))
+
+# The public playtest uses the optimized release engine. Only enable the
+# existing practice controls in the staged web copy, never unrelated debug keys.
+for name in ('Career/pass','Career/all_access','Career/profile','Scripts/global',
+             'World/menu','Scripts/debug_gold','Player/GUI/debug_menu',
+             'Player/GUI/run_editor','Player/player'):
+    p=dst/(name+'.gd')
+    lines=p.read_text().splitlines(keepends=True)
+    for i,line in enumerate(lines):
+        if name=='Player/player' and not any(key in line+''.join(lines[i+1:i+2])
+                for key in ('is_instance_valid(editor_layer)','cases.opened or hp <= 0','run_editor.remember')):
+            continue
+        lines[i]=line.replace('OS.is_debug_build()', '(OS.is_debug_build() or OS.has_feature("web"))')
+    p.write_text(''.join(lines))
+
+def insert_mark(name,anchor,extra):
+    p=dst/(name+'.gd')
+    src=p.read_text()
+    if src.count(anchor)!=1: raise ValueError((name,anchor))
+    p.write_text(src.replace(anchor,anchor+'\n'+extra))
+insert_mark('Career/pass','    until_ms=now+4000','''    if wallet.career.slot==wallet.regular_slot:print("WEB_CHECK CAREER")
+    elif wallet.triple_rack and wallet.career.slot=="Sandbox":
+        print("WEB_CHECK ACCESS" if wallet.career.root==Access.ROOT else "WEB_CHECK SANDBOX")''')
+insert_mark('Player/GUI/editor_launcher','    add_child(button)','    print("WEB_CHECK MOUNT")')
+insert_mark('Player/GUI/debug_menu','    switch(kind)\n    refresh_clock()', '    if visible:print("WEB_CHECK EDITOR")')
+insert_mark('Player/GUI/debug_menu','    player.editor_button.show()\n    Input.mouse_mode = old_mouse\n    get_tree().paused = false','    print("WEB_CHECK RESUME")')

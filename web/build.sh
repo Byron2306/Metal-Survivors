@@ -30,3 +30,18 @@ for ext in html js wasm pck; do test -s "$target/game.$ext"; done
 cp web/index.html "$target/"
 sed -i "s/__SIZE__/$(du -sm "$target"|cut -f1)/g" "$target/index.html"
 du -ah "$target" | tail -18
+
+# Keep browser Find Next from taking F3 while the game canvas is focused.
+python3 - "$target/game.html" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1])
+html=p.read_text()
+assert '</body>' in html
+p.write_text(html.replace('</body>', '''<script>
+window.addEventListener('keydown', function(event) {
+  if (event.key === 'F3' && document.activeElement === document.getElementById('canvas') &&
+      !event.ctrlKey && !event.altKey && !event.metaKey) event.preventDefault();
+}, true);
+</script></body>'''))
+PY
