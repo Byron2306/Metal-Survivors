@@ -61,12 +61,14 @@ p.write_text(p.read_text().replace('if not path or not FileAccess.file_exists(pa
 
 # The public playtest uses the optimized release engine. Only enable the
 # existing practice controls in the staged web copy, never unrelated debug keys.
-for name in ('Guitars/vault','Guitars/rig','Career/pass','Career/all_access','Career/profile','Scripts/global',
+for name in ('Ascension/combat','Guitars/vault','Guitars/rig','Career/pass','Career/all_access','Career/profile','Scripts/global',
              'World/menu','Scripts/debug_gold','Player/GUI/debug_menu',
              'Player/GUI/run_editor','Player/player'):
     p=dst/(name+'.gd')
     lines=p.read_text().splitlines(keepends=True)
     for i,line in enumerate(lines):
+        # Only the direct editor path. Preserve Sandbox, spent and recipe checks.
+        if name=='Ascension/combat' and 'career.slot!="Sandbox" or id<0 or id>=19' not in line: continue
         if name=='Guitars/rig' and 'data.slot=="Sandbox"' not in line: continue
         if name=='Player/player' and not any(key in line+''.join(lines[i+1:i+2])
                 for key in ('is_instance_valid(editor_layer)','cases.opened or hp <= 0','run_editor.remember')):
@@ -88,3 +90,13 @@ insert_mark('Player/GUI/debug_menu','    player.editor_button.show()\n    Input.
 
 insert_mark('Guitars/rack','    opened=true\n    get_tree().paused=true','    if rig.slots==3 and rig.owned.size()==29:print("WEB_CHECK RACK")')
 insert_mark('Guitars/rack','        preview=false\n        get_tree().paused=false','        if rig.equipped.size()==3:print("WEB_CHECK EQUIPPED")')
+
+# Confirm successful grants in both combat state and the visible weapon bar.
+insert_mark('Player/GUI/debug_menu','    status.text="Pick directly. No chest or passive required. Each result uses one weapon slot."', '''    print("WEB_CHECK TAB_"+kind.to_upper())''')
+insert_mark('Player/GUI/debug_menu','    scroll.set_deferred("scroll_vertical",y)\n    status.text=msg','''    if id<26 and msg.begins_with("Equipped") and id in player.ascensions.active:
+        for slot in player.collectedWeapons.get_children():
+            if slot.tooltip_text==Editor.BOOK.title(id) and slot.texture_node.texture==player.ascensions.sprites[id]:
+                print("WEB_CHECK GRANT_",id)
+                break
+    else:
+        print("WEB_CHECK RESULT ",msg)''')

@@ -9,7 +9,7 @@ const { chromium } = require('playwright-core');
     const t=e.text();
     if(/SCRIPT ERROR|Parse Error|Failed to load script|RuntimeError|Aborted\(/i.test(t))errors.push(t);
     if(/Godot Engine|WEB_CHECK|^ERROR/.test(t))console.log(t.slice(0,260));
-    for (const key of ['TITLE','GARAGE','SANDBOX','CAREER','ACCESS','MOUNT','RACK','EQUIPPED','EDITOR','RESUME'])if(t.includes('WEB_CHECK '+key))seen.add(key);
+    for (const key of ['TITLE','GARAGE','SANDBOX','CAREER','ACCESS','MOUNT','RACK','EQUIPPED','EDITOR','RESUME','TAB_EVO','TAB_UNION','GRANT_0','GRANT_20','GRANT_19'])if(t.includes('WEB_CHECK '+key))seen.add(key);
   });
   page.on('response',r=>{if(/\.pck|\.wasm|game\.js/.test(r.url()))console.log(r.status(),r.url())});
   await page.goto('http://127.0.0.1:8081/',{timeout:60000});
@@ -47,9 +47,18 @@ const { chromium } = require('playwright-core');
   for(const key of ['F3','i']){
    await page.keyboard.press(key);
    await expectMark('EDITOR');
+   if(key==='F3'){
+    // Select The Rapture, combine it into Apocalypse, then add a fresh union.
+    for(const [x,y,mark] of [[202,55,'TAB_EVO'],[215,120,'GRANT_0'],
+       [252,55,'TAB_UNION'],[215,154,'GRANT_20'],[215,120,'GRANT_19']]){
+     await page.waitForTimeout(350);
+     await click(x,y);
+     await expectMark(mark);
+    }
+   }
    await page.keyboard.press(key);
    await expectMark('RESUME');
   }
-  console.log('WEB_PASS 666 000 999 Garage finale F3 I');
+  console.log('WEB_PASS 666 000 999 Garage finale F3 I evolution and two unions');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
