@@ -54,4 +54,4 @@ func _on_body_entered(body: Node) -> void :
 
     if body.is_in_group("enemy") and body.has_method("_on_hurt_box_hurt"):
         var dir = (body.global_position - global_position).normalized()
-        body._on_hurt_box_hurt(damage, dir, knockback_amount)
+        body._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,body,damage,"metal_spike",false), dir, knockback_amount)

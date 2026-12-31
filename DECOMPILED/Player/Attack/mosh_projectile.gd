@@ -126,4 +126,7 @@ func _on_body_entered(body: Node) -> void:
             direction = before.bounce(normal)
             enemy_rebounds += 1
         impact(before)
-    body._on_hurt_box_hurt(damage, before, 50)
+    body._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,body,damage,"mosh_projectile",soul_first), before, 50)
+    soul_first=false
+
+var soul_first=true

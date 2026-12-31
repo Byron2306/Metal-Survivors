@@ -107,10 +107,12 @@ func update_stats() -> void :
     zone_size = 2.0 * base_size
 
 func _on_damage_tick_timer_timeout() -> void :
+    var initial_strike=soul_first
+    soul_first=false
     for body in get_overlapping_bodies():
         if body.is_in_group("enemy") and body.has_method("_on_hurt_box_hurt"):
             var angle = global_position.direction_to(body.global_position)
-            body._on_hurt_box_hurt(damage, angle, knockback_amount)
+            body._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,body,damage,"ice_spikes",initial_strike), angle, knockback_amount)
 
 func _on_lifetime_timer_timeout() -> void :
     emit_signal("remove_from_array", self)
@@ -124,3 +126,5 @@ func _process(delta: float) -> void :
         aura_sprite.scale = _aura_base_scale * aura_scale
         var base_a = 0.65
         aura_sprite.modulate.a = clamp(base_a * (0.8 + 0.3 * (0.5 + 0.5 * sin(_aura_time * TAU * 1.2))), 0.05, 1.0)
+
+var soul_first=true

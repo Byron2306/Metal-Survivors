@@ -57,6 +57,6 @@ func orbit_to_angle(a: float) -> void :
 func _on_body_entered(body: Node) -> void :
     if body.is_in_group("enemy") and body.has_method("_on_hurt_box_hurt"):
         var dir_vec = (position - AXE_SPAWN_OFFSET).normalized()
-        body._on_hurt_box_hurt(damage, dir_vec, 0)
+        body._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,body,damage,"rune_axe",true), dir_vec, 0)
     elif body.is_in_group("wall"):
         queue_free()

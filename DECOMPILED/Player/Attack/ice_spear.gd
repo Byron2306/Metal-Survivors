@@ -108,7 +108,8 @@ func _physics_process(delta: float) -> void :
 func _on_body_entered(body: Node) -> void :
     if body.is_in_group("enemy") and body.has_method("_on_hurt_box_hurt"):
         var ang = global_position.direction_to(body.global_position)
-        body._on_hurt_box_hurt(damage, ang, knockback_amount)
+        body._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,body,damage,"ice_spear",soul_first), ang, knockback_amount)
+        soul_first=false
 
         if level < 4:
 
@@ -171,3 +172,5 @@ func _animate_size() -> void :
     var tw = create_tween()
     tw.tween_property(self, "scale", Vector2.ONE * attack_size, 1.0).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
     tw.play()
+
+var soul_first=true

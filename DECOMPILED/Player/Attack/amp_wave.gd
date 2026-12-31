@@ -120,12 +120,14 @@ func _on_AnimationTimer_timeout():
 
 
 func _on_damage_timer_timeout():
+    var initial_strike=soul_first
+    soul_first=false
     print("🔊 [AMP DEBUG] Damage tick, enemies in range: ", enemies_in_range.size())
     for enemy in enemies_in_range:
         if enemy and enemy.has_method("_on_hurt_box_hurt"):
             var dir = (enemy.global_position - global_position).normalized()
             print("🔊 [AMP DEBUG] Applying damage: ", final_damage, " to enemy: ", enemy.name)
-            enemy._on_hurt_box_hurt(final_damage, dir, 0)
+            enemy._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,enemy,final_damage,"amp_wave",initial_strike), dir, 0)
             hits += 1
 
 
@@ -167,3 +169,5 @@ func update_stats():
     print("🔊 [AMP DEBUG] Base damage:", damage, 
         " Base tick:", tick_speed, 
         " Base aura:", aura_size)
+
+var soul_first=true

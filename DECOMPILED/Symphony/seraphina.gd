@@ -25,10 +25,7 @@ func _apply_character_attributes() -> void:
         super._apply_character_attributes()
         return
     opening=[]
-    spell_size+=0.12
-    effect_duration_multiplier+=0.1
-    maxhp=maxi(1,int(maxhp*0.95))
-    hp=mini(hp,maxhp)
+    _update_pickup_radius()
     sprite.hframes=1
     sprite.vframes=1
     sprite.frame=0

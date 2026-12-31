@@ -183,7 +183,7 @@ func _on_body_entered(body: Node) -> void :
             return
 
         var angle = global_position.direction_to(body.global_position)
-        body._on_hurt_box_hurt(damage, angle, 0)
+        body._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,body,damage,"corpse_rain",false), angle, 0)
         hit_enemies.append(body)
 
 

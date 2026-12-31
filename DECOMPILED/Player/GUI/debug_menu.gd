@@ -41,6 +41,8 @@ func _ready() -> void:
     label.modulate = Color("ffbd57")
     label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     head.add_child(label)
+    cap_button=button(head,"Weapons: Classic",cycle_limit,128)
+    cap_button.tooltip_text="Run only. Cycles through limits that fit the weapons you already have."
     god = CheckButton.new()
     god.text = "God mode"
     god.toggled.connect(func(on):
@@ -51,8 +53,10 @@ func _ready() -> void:
     button(head,"Resume   [F3]",close)
     var bar := HBoxContainer.new()
     box.add_child(bar)
-    tabs.weapon = button(bar,"Weapons",switch.bind("weapon"),105)
-    tabs.upgrade = button(bar,"Power-ups",switch.bind("upgrade"),105)
+    tabs.weapon = button(bar,"Weapons",switch.bind("weapon"),82)
+    tabs.upgrade = button(bar,"Power-ups",switch.bind("upgrade"),82)
+    tabs.evo=button(bar,"Evos",switch.bind("evo"))
+    tabs.union=button(bar,"Unions",switch.bind("union"))
     button(bar,"Phase 2",phase.bind(2))
     button(bar,"Phase 3",phase.bind(3))
     button(bar,"Chest",chest)
@@ -85,6 +89,7 @@ func set_player(p) -> void:
 func open() -> void:
     old_mouse = Input.mouse_mode
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    update_limit()
     god.set_pressed_no_signal(player.debug_god_mode)
     player.editor_button.hide()
     show()
@@ -105,6 +110,9 @@ func switch(category: String) -> void:
         list.remove_child(child)
         child.queue_free()
     rows.clear()
+    if kind in ["evo","union"]:
+        specials()
+        return
     for id in DB.UPGRADES:
         var entry: Dictionary = DB.UPGRADES[id]
         if entry.type != kind or not id.ends_with("1"):
@@ -175,3 +183,72 @@ func phase(which: int) -> void:
             status.text = "Requested phase %d" % which
             return
     status.text = "No matching boss in play"
+
+func singer():
+    var stage=player.get_parent()
+    var song=stage if stage.has_method("choir") else stage.get_node_or_null("Aria")
+    return song if song and song.get("singer") else null
+
+func specials():
+    var book=Editor.BOOK
+    for id in (range(19) if kind=="evo" else range(19,26)):
+        var row=HBoxContainer.new()
+        list.add_child(row)
+        var face=TextureRect.new()
+        face.custom_minimum_size=Vector2(30,30)
+        face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+        face.texture=book.icon(id)
+        row.add_child(face)
+        var title=book.title(id)
+        var b=button(row,title,grant.bind(id))
+        b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+        b.alignment=HORIZONTAL_ALIGNMENT_LEFT
+        if id>=19:
+            var pair=book.UNIONS[id-19]
+            b.text+="    /    "+book.title(pair[0])+" + "+book.title(pair[1])
+        else:b.tooltip_text=book.ROWS[id][5]
+        b.clip_text=true
+        b.tooltip_text=b.text+"  "+b.tooltip_text
+        if id in player.ascensions.active:
+            b.disabled=true
+            b.text="✓  "+b.text
+    if kind=="evo" and singer():
+        var b=button(list,"Dies Irae    /    Seraphina",grant.bind(26))
+        b.disabled=singer().evolved
+    status.text="Pick directly. No chest or passive required. Each result uses one weapon slot."
+    scroll.scroll_vertical=0
+
+func grant(id:int):
+    var w=get_node("/root/Global")
+    if not OS.is_debug_build():return
+    w.practice()
+    if w.career.slot!="Sandbox":return
+    var msg=""
+    if id==26:
+        var song=singer()
+        if not song:return
+        song.evolved=true
+        song.cooldown=0.0
+        song.refresh()
+        msg="Dies Irae"
+    else:msg=player.run_editor.special(player,id)
+    var y=scroll.scroll_vertical
+    switch(kind)
+    scroll.set_deferred("scroll_vertical",y)
+    status.text=msg
+
+var cap_button:Button
+func update_limit():
+    cap_button.disabled=player.silent_run
+    cap_button.text="Weapons: "+("Vow" if player.silent_run else ["Classic","1 Solo","2","3","4","5","6"][player.weapon_limit])
+
+func cycle_limit():
+    if player.silent_run:return
+    var used=player._owned_bases_count(player.collectedWeapons)+int(player.aria_slot)
+    var next=(player.weapon_limit+1)%7
+    while next!=0 and next<used:next=(next+1)%7
+    if next!=player.weapon_limit:
+        get_node("/root/Global").practice()
+        player.weapon_limit=next
+    update_limit()
+    status.text="Run only. Remove unwanted weapons with Off before lowering the limit."

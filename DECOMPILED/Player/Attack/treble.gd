@@ -49,7 +49,7 @@ func _physics_process(delta: float) -> void :
 
 func _on_body_entered(body: Node) -> void :
     if body.is_in_group("enemy") and body.has_method("_on_hurt_box_hurt"):
-        body._on_hurt_box_hurt(damage, Vector2(1, -1).normalized(), 0, "treble")
+        body._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,body,damage,"treble",false), Vector2(1, -1).normalized(), 0, "treble")
         hits += 1
 
         if hits > pierce_count:

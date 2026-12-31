@@ -160,6 +160,7 @@ func _physics_process(delta: float) -> void :
     if is_instance_valid(pit) and not _is_charmed:
         direction=pit.steer(self,direction,route_state)
     velocity = direction * movement_speed * speed_mult * _pattern_speed_mult
+    if has_meta("overclock_until") and player.get("soul") and player.soul.clock<get_meta("overclock_until"):velocity*=0.55
     velocity += knockback
     move_and_slide()
 
@@ -189,6 +190,7 @@ func death() -> void :
     emit_signal("remove_from_array", self)
 
     if is_instance_valid(player) and player.get("guitars") and not _is_charmed:
+        if player.get("soul"):player.soul.slain(self)
         player.guitars.slain()
 
     # Track enemy kill stat (prefer static class call, fallback to instance)
@@ -210,6 +212,8 @@ func death() -> void :
     if _facemelt_drop == 1 or (_facemelt_drop < 0 and randf() <= _drop_xp_chance):
         # Compensate for drop chance to keep total expected XP consistent
         var payout: int = experience if _facemelt_drop == 1 else int(float(experience) / _drop_xp_chance)
+        if _facemelt_drop<0 and is_instance_valid(player) and player.has_method("get_effective_luck") and randf()<0.25*player.get_effective_luck():
+            payout+=maxi(1,ceili(payout*0.5))
         SoulDrops.deposit.call_deferred(loot_base, exp_gem, global_position, payout)
 
     queue_free()

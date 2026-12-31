@@ -112,13 +112,17 @@ func force_explode() -> void :
     _trigger_explosion()
 
 func _on_DamageTimer_timeout() -> void :
+    var initial_strike=soul_first
+    soul_first=false
 
     for body in get_overlapping_bodies():
         if body.is_in_group("enemy") and body.has_method("_on_hurt_box_hurt"):
             var dir = (body.global_position - global_position).normalized()
-            body._on_hurt_box_hurt(damage, dir, 0, "Bomb Banger")
+            body._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,body,damage,"bomb_banger",initial_strike), dir, 0, "Bomb Banger")
 
 func _on_animation_finished() -> void :
 
     damage_timer.stop()
     queue_free()
+
+var soul_first=true

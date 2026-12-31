@@ -157,7 +157,10 @@ func _physics_process(delta: float) -> void :
 
 func _on_body_entered(body: Node) -> void :
     if body.is_in_group("enemy") and body.has_method("_on_hurt_box_hurt"):
-        body._on_hurt_box_hurt(damage, angle, knockback_amount)
+        body._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,body,damage,"tornado",soul_first), angle, knockback_amount)
+        soul_first=false
 
 func _on_timer_timeout() -> void :
     queue_free()
+
+var soul_first=true

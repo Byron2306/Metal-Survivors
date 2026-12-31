@@ -223,20 +223,9 @@ func home():
         button("Results",462,317,75,31,show_page.bind("report"),false,11)
     if not d.get("tour",[]).is_empty():
         label("%d / 13 BRONZE"%d.tour.size(),9,44,110,25,11,GOLD)
-        for i in mini(d.tour.size(),13):
-            var disc := Polygon2D.new()
-            var points := PackedVector2Array()
-            for step in 24:
-                points.append(Vector2.from_angle(TAU*step/24.0)*7)
-            disc.polygon = points
-            disc.color = GOLD
-            disc.position = Vector2(112+17*i,56)
-            sheet.add_child(disc)
-            var hub := Polygon2D.new()
-            hub.polygon = points
-            hub.color = Color("441825")
-            hub.scale = Vector2.ONE*0.4
-            disc.add_child(hub)
+    var limit=button(limit_text(),119,44,121,25,cycle_limit,true,11)
+    limit.name="WeaponLimit"
+    limit.tooltip_text="Cycle Classic, then 1 to 6 weapons. Solo keeps the first starter. Aria counts. Passives and guitars unchanged."
     if Encore.unlocked(c) or c.plus or c.plus_exists():
         button("Encore",400,44,98,25,show_page.bind("encore"),true,12)
         if c.finale_open(): button("Last Chord   %d/2"%d.get("endings",{}).size(),502,44,124,25,show_page.bind("finale"),true,11)
@@ -331,7 +320,7 @@ func dressing():
             label("+200 Fame" if n==6 else "+400 Fame",330,y+24,183,25,11,GOLD)
         if c.slot=="Sandbox":button("Preview rank",48,248,139,27,adjust.bind("preview",1))
         button("The Band",45,294,137,31,show_page.bind("photo"))
-        label("One challenge at a time   /   World Tour only",204,294,376,31,11,MUTED)
+        label("Crescendo    /    M5 four casts    •    M10 three casts",204,294,376,31,11,MUTED)
         return
     var id = P.BAND[index]
     var cfg = Crew.kit(d,id)
@@ -356,9 +345,9 @@ func dressing():
         var blocked = not ready or lv<n or (n in [6,9] and Crew.token(id,n) in d.unlocks)
         var b = button("%d   "%n+action,x,y,392,29,adjust.bind(str(n),n),cfg.job==n,10)
         b.disabled = blocked
-    label("5    "+Crew.STATS[index][2]+("   •   Active" if lv>=5 else "   •   Locked"),x,139,391,24,11,ICE if lv>=5 else MUTED)
+    label("5    "+preload("res://Player/native.gd").TEXT[id][1]+" / "+preload("res://Player/native.gd").TEXT[id][2]+("   •   Active" if lv>=5 else "   •   Locked"),x,139,391,24,11,ICE if lv>=5 else MUTED)
     label("7    "+Crew.SIGNATURE[index]+("   •   In Guitar Vault" if index+8 in Rig.Vault.available(d) else "   •   Signature guitar"),x,198,392,24,11,GOLD)
-    label("10   Legend   /   "+Crew.STATS[(index+5)%12][2]+("   •   Active" if lv>=10 else "   •   Locked"),x,259,392,24,11,ICE if lv>=10 else MUTED)
+    label("10   Legend   /   "+preload("res://Player/native.gd").TEXT[id][3]+("   •   Active" if lv>=10 else "   •   Locked"),x,259,392,24,11,ICE if lv>=10 else MUTED)
     button("Band photo",45,294,143,31,show_page.bind("photo"))
     label("Choose one Tour objective per artist.",202,294,295,31,11,MUTED)
 
@@ -792,3 +781,12 @@ func launch_set():
     else:
         warning="Could not save the setlist."
         show_page("encore")
+
+func limit_text():
+    var n=int(get_tree().get_meta("weapon_limit",0))
+    return "Weapons   /   "+(["Classic","1 Solo","2","3","4","5","6"][n])
+
+func cycle_limit():
+    var tree=get_tree()
+    tree.set_meta("weapon_limit",(int(tree.get_meta("weapon_limit",0))+1)%7)
+    sheet.get_node("WeaponLimit").text=limit_text()

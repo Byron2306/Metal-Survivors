@@ -138,7 +138,9 @@ func _drop_loot() -> void :
             pickup.set_initial_velocity(initial_vel)
 
     # Additional special pickup roll (15% chance) — weighted heavily toward freeze & wipe
-    if randf() <= 0.15:
+    var collector=get_tree().get_first_node_in_group("player")
+    var fortune=collector.get_effective_luck() if collector and collector.has_method("get_effective_luck") else 0.0
+    if randf() <= 0.15*(1.0+fortune):
         var sp = special_pickup_scene.instantiate()
         sp.global_position = global_position + Vector2(0, -8)
         # Weighted roll: FREEZE 45%, FACEMELT 35%, LUCK 12%, MAGNET 8%

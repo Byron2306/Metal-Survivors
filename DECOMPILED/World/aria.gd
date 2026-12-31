@@ -19,10 +19,7 @@ class Dancer:
 func configure(actor):
     hero=actor
     hero.opening=[]
-    hero.spell_size+=0.12
-    hero.effect_duration_multiplier+=0.1
-    hero.maxhp=maxi(1,int(hero.maxhp*0.95))
-    hero.hp=mini(hero.hp,hero.maxhp)
+    hero._update_pickup_radius()
     hero.sprite.hframes=1
     hero.sprite.vframes=1
     hero.sprite.frame=0

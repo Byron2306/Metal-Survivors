@@ -218,7 +218,7 @@ func targets(pos: Vector2, reach: float, cap: int, exclude := []) -> Array:
 
 func strike(e, power: int, id: int):
     if hero.ascensions.valid(e):
-        e._on_hurt_box_hurt(maxi(1,roundi(power*hero.damage_multiplier)),Vector2.ZERO,0.0,LIST[id][0])
+        e._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,e,maxi(1,roundi(power*hero.damage_multiplier)),LIST[id][0],false),Vector2.ZERO,0.0,LIST[id][0])
 
 func burst(id: int, pos: Vector2, radius: float, end = null):
     if sparks.size()>=32:

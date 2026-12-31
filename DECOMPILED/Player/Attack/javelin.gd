@@ -138,7 +138,7 @@ func _physics_process(delta: float) -> void :
 func _on_body_entered(body: Node) -> void :
     if fired and body.is_in_group("enemy") and body.has_method("_on_hurt_box_hurt"):
 
-        body._on_hurt_box_hurt(damage, direction, knockback_amount)
+        body._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,body,damage,"javelin",true), direction, knockback_amount)
 
         fired = false
         collider.set_deferred("disabled", true)

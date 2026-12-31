@@ -216,7 +216,12 @@ func pct(v:float) -> String:
     return str(roundi(v*100))+"%"
 
 func stats(h:Node):
-    label("PLAYER STATS",30,210,590,38,24,GOLD)
+    var trait_node=stat(h,"soul",null)
+    if trait_node:
+        var row=trait_node.TEXT[trait_node.id]
+        label(row[0]+"   /   "+row[1],30,207,590,25,17,GOLD)
+        label("M5   "+row[2]+"     •     M10   "+row[3]+"     /     %d crits"%trait_node.crits,30,232,590,20,13,GOLD)
+    else:label("PLAYER STATS",30,210,590,38,24,GOLD)
     var luck:float = h.get_effective_luck() if h and h.has_method("get_effective_luck") else stat(h,"luck_base",0.25)
     var crit:float = h.get_effective_crit_chance() if h and h.has_method("get_effective_crit_chance") else stat(h,"crit_chance",0.0)
     var power:float = h.get_effective_crit_damage_multiplier() if h and h.has_method("get_effective_crit_damage_multiplier") else stat(h,"crit_damage_multiplier",1.5)
@@ -225,7 +230,7 @@ func stats(h:Node):
         ["Cooldown",pct(-stat(h,"spell_cooldown",0))],["Shot speed",pct(stat(h,"projectile_speed_multiplier"))],
         ["Extra shots",stat(h,"additional_attacks",0)],["Duration",pct(stat(h,"effect_duration_multiplier"))],
         ["Crit chance",pct(crit)],["Crit damage",pct(power)],
-        ["Max HP",stat(h,"maxhp",0)],["Armor",stat(h,"armor",0)],
+        ["Max HP",stat(h,"maxhp",0)],["Armor",floori(h.armor*0.8) if trait_node and trait_node.id=="jesse" else stat(h,"armor",0)],
         ["Regen","%.1f/s" % stat(h,"hp_regen_per_sec",0)],["Move speed",roundi(stat(h,"movement_speed",60))],
         ["Pickup bonus","%+d" % stat(h,"pickup_radius_bonus",0)],["Luck",pct(luck)],
         ["XP gain",pct(stat(h,"xp_multiplier"))],["Gold gain",pct(stat(h,"gold_multiplier"))]]

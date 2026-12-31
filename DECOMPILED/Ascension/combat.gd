@@ -34,8 +34,10 @@ func _ready():
     for i in 27:
         sprites.append(Book.icon(i))
 
-func ascend(id: int) -> bool:
-    if id not in Book.eligible(hero.collected_upgrades,active,spent):
+func ascend(id: int, direct:=false) -> bool:
+    if direct:
+        if not OS.is_debug_build() or get_node("/root/Global").career.slot!="Sandbox" or id<0 or id>=19 or spent.has(Book.ROWS[id][0]):return false
+    elif id not in Book.eligible(hero.collected_upgrades,active,spent):
         return false
     var keep: int = id
     if id < 19:
@@ -131,7 +133,7 @@ func _physics_process(delta):
             if enemies.is_empty() or (hero._weapon_disabled and hero._disabled_weapon_key == row[0]):
                 cooldowns[part] = 0.15
                 continue
-            var cd = 1.0 if part == 0 else clampf(1.0-hero.spell_cooldown,0.4,1.0)
+            var cd = 1.0 if part == 0 else clampf(1.0-hero.spell_cooldown,0.4,1.4)*(hero.soul.tempo() if hero.get("soul") else 1.0)
             cooldowns[part] = row[3]*cd
             cast(part,id)
             if "guitars" in hero and hero.guitars and hero.guitars.has_method("repeat_original"):
@@ -140,7 +142,7 @@ func _physics_process(delta):
         execute(jobs.pop_front())
 
 func schedule(delay: float, source: int, part: int, pos: Vector2, radius: float, damage: int, kind := "hit", end := Vector2.ZERO):
-    jobs.append({"at":clock+delay,"source":source,"part":part,"pos":pos,"radius":radius,"damage":damage,"kind":kind,"end":end})
+    jobs.append({"direct":part in [5,12,15] or (part==6 and delay==0) or (part==8 and kind=="line") or (part==10 and kind=="blast") or (part in [11,17] and delay==0) or (part==14 and kind=="freeze"),"at":clock+delay,"source":source,"part":part,"pos":pos,"radius":radius,"damage":damage,"kind":kind,"end":end})
 
 func cast(part: int, source: int):
     var origin: Vector2 = hero.global_position
@@ -228,7 +230,7 @@ func cast(part: int, source: int):
                     break
                 chain.append(e)
                 flash(source,start,4,tint,0.30,e.global_position,"bolt",part)
-                hit(e,32 if chain.size()==1 else 18,source,"bolt")
+                hit(e,32 if chain.size()==1 else 18,source,"bolt",chain.size()==1)
                 start = e.global_position
         10:
             schedule(0,source,part,aim,82,65,"blast")
@@ -268,7 +270,7 @@ func cast(part: int, source: int):
 
 func execute(j):
     var center: Vector2 = j.pos
-    var radius: float = j.radius * clampf(1.0+hero.spell_size,1.0,1.6)
+    var radius: float = j.radius * clampf(1.0+hero.spell_size,0.6,2.5)
     var tint := Color.hex((Book.ROWS[j.part][4]<<8)|255)
     if j.kind == "ghost":
         if spent.has("pentagram") and hero.hp < hero.maxhp and clock>=drains:
@@ -341,23 +343,22 @@ func execute(j):
             continue
         if j.kind=="freeze" and e.has_method("_apply_status_effect"):
             e._apply_status_effect("freeze",0.3 if boss(e) else 1.1,{})
-        hit(e,j.damage,j.source,j.kind)
+        hit(e,j.damage,j.source,j.kind,j.get("direct",false))
         touched = true
     if touched and j.kind=="drain" and clock >= drains:
         drains = clock+1.0
         hero.heal(1)
 
-func hit(e, amount: int, source: int, kind: String):
+func hit(e, amount: int, source: int, kind: String, eligible=false):
     var mult: float = hero.damage_multiplier * (1.18 if source>=19 else 1.0)
     if kind=="ghost" and spent.has("rebellion"):
         mult *= 1.35
     if clock < souls_until:
         mult *= 1.0+souls
-    if randf() < hero.get_effective_crit_chance():
-        mult *= hero.get_effective_crit_damage_multiplier()
     if kind in ["line","hit","spikes"] and "_status_effects" in e and e._status_effects.has("freeze"):
         mult *= 1.5
     var damage := maxi(1,roundi(amount*mult))
+    if hero.get("soul"):damage=hero.soul.hit(e,damage,Book.title(source),eligible)
     var before := int(e.hp)
     e._on_hurt_box_hurt(damage,Vector2.ZERO,0.0,Book.title(source))
     stats[source] = stats.get(source,0)+clampi(before-int(e.hp),0,before)

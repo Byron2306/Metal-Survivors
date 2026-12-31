@@ -261,6 +261,7 @@ func _physics_process(dt):
     cooldown-=dt
     if singer and cooldown<=0 and not hero.silent_run:
         pulse_id+=1
+        if hero.get("soul"):hero.soul.cast()
         cooldown=maxf(0.48,(1.65-0.16*rank)*(1.0-hero.spell_cooldown))
         var target=pos+Vector2.RIGHT
         var nearby=INF
@@ -290,7 +291,7 @@ func _physics_process(dt):
                 if dist_sq>outer_sq or dist_sq<inner_sq or not m.has_method("_on_hurt_box_hurt"):continue
                 if not evolved and absf(angle_difference(wave[3],off.angle()))>1.05+rank*0.22:continue
                 wave[4][m]=true
-                m._on_hurt_box_hurt(int((8+rank*7)*hero.damage_multiplier),off.normalized(),1.2,"Dies Irae" if evolved else "Siren's Aria")
+                m._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,m,int((8+rank*7)*hero.damage_multiplier),"aria",false),off.normalized(),1.2,"Dies Irae" if evolved else "Siren's Aria")
             if radius>wave[2]: pulses.erase(wave)
     for si in range(shots.size()-1,-1,-1):
         var a=shots[si]

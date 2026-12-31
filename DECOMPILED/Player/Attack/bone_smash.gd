@@ -115,10 +115,14 @@ func _physics_process(delta: float) -> void :
         global_position += direction * move_dist
 
 func _on_damage_tick() -> void :
+    var initial_strike=soul_first
+    soul_first=false
 
     for body in get_overlapping_bodies():
         if body.is_in_group("enemy") and body.has_method("_on_hurt_box_hurt"):
-            body._on_hurt_box_hurt(damage * player.damage_multiplier, Vector2.ZERO, 0.0)
+            body._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,body,damage * player.damage_multiplier,"bone_smash",initial_strike), Vector2.ZERO, 0.0)
 
 func _on_smash_animation_finished() -> void :
     queue_free()
+
+var soul_first=true

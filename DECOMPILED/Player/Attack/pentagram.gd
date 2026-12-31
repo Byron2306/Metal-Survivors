@@ -69,7 +69,7 @@ func _on_damage_timer_timeout() -> void :
     for enemy in enemies_in_range:
         if enemy and enemy.has_method("_on_hurt_box_hurt"):
             var dir = (enemy.global_position - global_position).normalized()
-            enemy._on_hurt_box_hurt(damage, dir, 0)
+            enemy._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,enemy,damage,"pentagram",false), dir, 0)
 
 func _on_body_entered(body: Node) -> void :
     if body.is_in_group("enemy"):

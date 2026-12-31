@@ -37,29 +37,41 @@ func layout():
 
 var digits := ""
 var last_digit := 0
+const Access=preload("res://Career/all_access.gd")
+var notice=""
+var until_ms=0
 func guitar_code(event:InputEventKey) -> bool:
-    if not OS.is_debug_build(): return false
-    var k = event.keycode if event.keycode!=KEY_NONE else event.physical_keycode
-    if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or event.shift_pressed:
-        digits=""
-        return false
-    var digit := -1
-    if k>=KEY_0 and k<=KEY_9: digit=k-KEY_0
-    elif k>=KEY_KP_0 and k<=KEY_KP_9: digit=k-KEY_KP_0
-    if digit<0:
+    if not OS.is_debug_build():return false
+    if event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
         digits=""
         return false
     var now=Time.get_ticks_msec()
-    if now-last_digit>2500: digits=""
-    digits=(digits+str(digit)).right(3)
+    if now-last_digit>3500:digits=""
+    if KEY_F10 in [event.keycode,event.physical_keycode]:
+        digits="999"
+    else:
+        var digit=-1
+        for k in [event.keycode,event.physical_keycode,event.unicode]:
+            if k>=KEY_0 and k<=KEY_9:digit=k-KEY_0
+            elif k>=KEY_KP_0 and k<=KEY_KP_9:digit=k-KEY_KP_0
+            if digit>=0:break
+        if digit<0:
+            digits=""
+            return false
+        digits=(digits+str(digit)).right(3)
     last_digit=now
-    var normal=digits.ends_with("28")
-    if normal or digits in ["666","000"]:
-        var target="Sandbox" if digits!="000" else wallet.regular_slot
-        if wallet.career.slot!=target: wallet.switch_profile(target)
+    if digits=="999":
+        notice="ALL ACCESS   /   M10   •   MAX PASSIVES   •   29 GUITARS   /   000 returns" if Access.grant(wallet) else "Could not open All Access. Check profile storage."
+    elif digits.ends_with("28") or digits in ["666","000"]:
+        var target=wallet.regular_slot if digits=="000" else "Sandbox"
+        if wallet.career.slot!=target or wallet.career.root==Access.ROOT or wallet.career.transient:wallet.switch_profile(target)
         wallet.triple_rack=digits=="666" and wallet.career.slot=="Sandbox" and not wallet.career.locked
-        digits=""
-        refresh()
+        notice="Career   /   "+target if digits=="000" else ("SANDBOX   /   29 guitars   •   3 slots   /   999 for all unlocks" if wallet.triple_rack else "Sandbox   /   Chest slots")
+        if wallet.career.slot!=target or wallet.career.locked or wallet.career.root==Access.ROOT:notice="Profile switch blocked"
+    else:return true
+    digits=""
+    until_ms=now+4000
+    refresh()
     return true
 
 func _input(event):
@@ -88,6 +100,7 @@ func next_slot():
     if not title:
         return
     var c = wallet.career
+    until_ms=0
     var options := ["Fresh"]
     if c.has_legacy():
         options.push_front("Imported")
@@ -144,6 +157,10 @@ func refresh():
     if title:
         banner.visible=get_tree().get_meta("title_hints",false)
         details.visible=banner.visible or c.locked or not c.message.is_empty()
+    if title and c.root==Access.ROOT:summary="ALL ACCESS   /   000 returns to career"
+    if title and Time.get_ticks_msec()<until_ms:
+        details.visible=true
+        summary=notice
     details.text = summary
     details.modulate = Color("ff8064") if c.locked or c.slot=="Sandbox" else Color("ffda7e")
 

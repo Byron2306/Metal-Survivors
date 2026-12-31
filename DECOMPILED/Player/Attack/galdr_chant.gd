@@ -55,6 +55,8 @@ func _set_rune_cycle_from_level() -> void :
         rune_cycle.append({"name": "othala", "texture": othala_texture, "aura_color": Color(1.0, 0.35, 0.35, 0.95), "effect": "burn", "base_radius": 40.0, "base_damage": 1, "sprite_scale": Vector2(0.8, 0.8)})
 
 func start_cycle() -> void :
+    if is_queued_for_deletion() or not is_inside_tree():
+        return
 
     _call_next_rune()
 
@@ -163,17 +165,30 @@ func _on_zone_removed(_node) -> void :
         var sc = player.spell_cooldown
         if sc != null:
             delay = max(0.05, delay * (1.0 - float(sc)))
-    var t = get_tree().create_timer(delay)
-    await t.timeout
-    _call_next_rune()
+    _rune_delay(delay, start_cycle)
 
 
 func _on_zone_beat_started(_zone_node) -> void :
 
     _play_sound(SND_EPIPHANY)
-    var t = get_tree().create_timer(0.06)
-    await t.timeout
-    _play_sound(SND_MAGIC_EARTH)
+    _rune_delay(0.06, _play_sound.bind(SND_MAGIC_EARTH))
+
+# Keep independent beats and recasts tied to this weapon's lifetime.
+func _rune_delay(seconds: float, callback: Callable) -> void:
+    if not is_inside_tree() or is_queued_for_deletion():
+        return
+    var timer = Timer.new()
+    timer.one_shot = true
+    timer.process_mode = Node.PROCESS_MODE_ALWAYS
+    timer.set_meta("rune_delay", true)
+    add_child(timer)
+    timer.timeout.connect(timer.queue_free, CONNECT_ONE_SHOT)
+    timer.timeout.connect(_finish_rune_delay.bind(callback), CONNECT_ONE_SHOT)
+    timer.start(seconds)
+
+func _finish_rune_delay(callback: Callable) -> void:
+    if is_inside_tree() and not is_queued_for_deletion() and callback.is_valid():
+        callback.call()
 
 func _play_sound(path: String) -> void :
     if not path or not FileAccess.file_exists(path):

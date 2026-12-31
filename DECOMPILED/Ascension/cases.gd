@@ -122,6 +122,9 @@ func choose(id):
         if hero.get("guitars"):
             hero.guitars.claimed(id)
         drops.erase(current)
+        if hero.get("soul") and randf()<hero.get_effective_luck()*0.5:
+            get_node("/root/Global").add_gold(25)
+            hero.soul.show_hit("+25 GOLD",hero.global_position)
         current.queue_free()
     if id!=null and hero.get_parent().has_node("Aria"):
         hero.get_parent().get_node("Aria").call_deferred("choir")

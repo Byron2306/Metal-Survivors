@@ -19,6 +19,7 @@ const MAX_BONE_SMASH_AMMO: int = 4
 const MAX_RAZOR_AMMO: int = 6
 
 
+var soul = preload("res://Player/native.gd").new()
 var movement_speed: float = 60.0
 
 
@@ -367,7 +368,17 @@ func retire_weapon(base: String) -> void:
         "ampwave":
             AmpWaveAttackTimer.stop()
 
+var weapon_limit:int=0
+var aria_slot:bool=false
+
+func weapon_capacity()->int:
+    if silent_run:return 0
+    if weapon_limit==0:return 6
+    return weapon_limit-int(aria_slot)
+
 func _ready() -> void :
+    weapon_limit=clampi(int(get_tree().get_meta("weapon_limit",0)),0,6)
+    aria_slot=Global.career.Progress.key(str(Global.selected_character))=="seraphina"
     var route := Global.selected_level.get_file().get_basename()
     if get_tree().current_scene:
         var actual := get_tree().current_scene.scene_file_path.get_file().get_basename()
@@ -397,6 +408,12 @@ func _ready() -> void :
     if shape:
         base_grab_radius = shape.radius
     _apply_meta_upgrades()
+    var native_id=Global.career.Progress.key(str(Global.selected_character))
+    var mastery=1
+    if not Global.career.data.run.get("bare",false) and native_id in soul.TEXT:
+        mastery=Global.career.Crew.kit(Global.career.data,native_id).level
+    add_child(soul)
+    soul.setup(self,native_id,mastery)
     _update_pickup_radius()
     if healthBar:
         healthBar.max_value = maxhp
@@ -498,7 +515,7 @@ func _finish_pause_menu_setup(pm: Node) -> void:
         RazorAttackTimer.stop()
     if RuneAxeTimer:
         RuneAxeTimer.process_mode = Node.PROCESS_MODE_PAUSABLE
-        RuneAxeTimer.wait_time = 1.5
+        RuneAxeTimer.wait_time = 1.5*(1-spell_cooldown)*soul.tempo()
         RuneAxeTimer.stop()
     if RuneAxeAttackTimer:
         RuneAxeAttackTimer.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -611,8 +628,6 @@ func _finish_pause_menu_setup(pm: Node) -> void:
         crew.dress(sprite,member,kit.look)
         opening = (crew.ALT if kit.alt and not bare else crew.STOCK)[member_index]
         opening_waits = true
-        if not bare:
-            crew.traits(self,member,kit.level)
         _apply_character_attributes()
 
     var enemies = get_tree().get_nodes_in_group("enemy")
@@ -715,77 +730,6 @@ func _apply_character_attributes() -> void:
     if not char_path or char_path == "":
         return
 
-    # Default no-change base (values are additive/multiplicative where noted)
-    match char_path:
-        "res://Textures/Player/axel_sprite.png":
-            # +15% attack speed, +10% movement speed, -15% max HP
-            spell_cooldown += 0.15
-            movement_speed *= 1.10
-            maxhp = int(maxhp * 0.85)
-            hp = min(hp, maxhp)
-        "res://Textures/Player/lucias_sprite.png":
-            # +20% spell area, +15% effect duration, -10% movement speed
-            spell_size += 0.20
-            effect_duration_multiplier += 0.15
-            movement_speed *= 0.90
-        "res://Textures/Player/brutus_sprite.png":
-            # +25% damage, -10% movement speed, -10% pickup radius
-            damage_multiplier += 0.25
-            movement_speed *= 0.90
-            pickup_radius_bonus = max(0.0, pickup_radius_bonus - 0.10)
-        "res://Textures/Player/aiden_sprite.png":
-            # +20% XP gain, +10% movement speed, -15% damage
-            xp_multiplier += 0.20
-            movement_speed *= 1.10
-            damage_multiplier = max(0.0, damage_multiplier - 0.15)
-        "res://Textures/Player/doug_sprite.png":
-            # +20% damage, +15% max HP, -25% attack speed
-            damage_multiplier += 0.20
-            maxhp += int(maxhp * 0.15)
-            hp = min(hp, maxhp)
-            spell_cooldown = max(0.0, spell_cooldown - 0.25)
-        "res://Textures/Player/jesse_sprite.png":
-            # +30% pickup radius, +10% movement speed, -20% armor
-            pickup_radius_bonus += 0.30
-            movement_speed *= 1.10
-            armor = max(0, armor - int(armor * 0.20))
-        "res://Textures/Player/malcolm_sprite.png":
-            # +50% HP regen, +10% effect duration, -10% damage
-            hp_regen_per_sec += hp_regen_per_sec * 0.50
-            effect_duration_multiplier += 0.10
-            damage_multiplier = max(0.0, damage_multiplier - 0.10)
-        "res://Textures/Player/xavier_sprite.png":
-            # +25% spell area, +15% effect duration, -15% attack speed
-            spell_size += 0.25
-            effect_duration_multiplier += 0.15
-            spell_cooldown = max(0.0, spell_cooldown - 0.15)
-        "res://Textures/Player/stryker_sprite.png":
-            # +3 armor, +10% damage, -15% movement speed
-            armor += 3
-            damage_multiplier += 0.10
-            movement_speed *= 0.85
-        "res://Textures/Player/laurelei_sprite.png":
-            # +20% movement speed, +10% damage, -20% HP regen, -10% max HP
-            movement_speed *= 1.20
-            damage_multiplier += 0.10
-            hp_regen_per_sec = max(0.0, hp_regen_per_sec - 0.20)
-            maxhp = max(1, int(maxhp * 0.90))
-            hp = min(hp, maxhp)
-        "res://Textures/Player/kyle_sprite.png":
-            # +25% gold bonus, +15% pickup radius, -15% XP gain
-            gold_multiplier += 0.25
-            pickup_radius_bonus += 0.15
-            xp_multiplier = max(0.0, xp_multiplier - 0.15)
-        "res://Textures/Player/artie_sprite.png":
-            # +20% attack speed, +10% movement speed, -20% spell area, -10% damage
-            spell_cooldown += 0.20
-            movement_speed *= 1.10
-            spell_size = max(0.0, spell_size - 0.20)
-            damage_multiplier = max(0.0, damage_multiplier - 0.10)
-        _:
-            # No extra adjustments for unknown/other characters
-            pass
-
     # Recompute any dependent derived values
     if healthBar:
         healthBar.max_value = maxhp
@@ -802,7 +746,7 @@ func get_effective_luck() -> float:
     return clampf(luck_base + luck_run_bonus, 0.0, 1.0)
 
 func get_effective_crit_chance() -> float:
-    return clampf(crit_chance, 0.0, 1.0)
+    return clampf((crit_chance+soul.bonus())*(1.0+get_effective_luck()),0.0,0.5)
 
 func get_effective_crit_damage_multiplier() -> float:
     return crit_damage_multiplier
@@ -932,6 +876,7 @@ func begin_set(vow:bool):
     if vow:
         opening = []
     else:
+        opening=opening.slice(0,weapon_capacity())
         for item in opening: upgrade_character(item)
 
 func _max_starting_weapon() -> void:
@@ -1014,11 +959,11 @@ func movement() -> void :
 
 func attack():
     if icespear_level > 0 and not _is_weapon_disabled("icespear"):
-        iceSpearTimer.wait_time = icespear_attackspeed * (1 - spell_cooldown)
+        iceSpearTimer.wait_time = icespear_attackspeed * (1 - spell_cooldown) * soul.tempo()
         if iceSpearTimer.is_stopped():
             iceSpearTimer.start()
     if tornado_level > 0 and not _is_weapon_disabled("tornado"):
-        tornadoTimer.wait_time = tornado_attackspeed * (1 - spell_cooldown)
+        tornadoTimer.wait_time = tornado_attackspeed * (1 - spell_cooldown) * soul.tempo()
         if tornadoTimer.is_stopped():
             tornadoTimer.start()
     if javelin_level > 0 and not _is_weapon_disabled("javelin"):
@@ -1027,7 +972,7 @@ func attack():
         spawn_metalSpike()
 
     if bomb_banger_level > 0 and BombBangerTimer and not _is_weapon_disabled("bomb_banger"):
-        BombBangerTimer.wait_time = bomb_banger_attackspeed * (1 - spell_cooldown)
+        BombBangerTimer.wait_time = bomb_banger_attackspeed * (1 - spell_cooldown) * soul.tempo()
         if BombBangerTimer.is_stopped():
             BombBangerTimer.start()
     elif BombBangerTimer and BombBangerAttackTimer:
@@ -1035,7 +980,7 @@ func attack():
         BombBangerAttackTimer.stop()
 
     if bone_smash_level > 0 and BoneSmashTimer and not _is_weapon_disabled("bone_smash"):
-        BoneSmashTimer.wait_time = bone_smash_attackspeed * (1 - spell_cooldown)
+        BoneSmashTimer.wait_time = bone_smash_attackspeed * (1 - spell_cooldown) * soul.tempo()
         if BoneSmashTimer.is_stopped():
             BoneSmashTimer.start()
     elif BoneSmashTimer and BoneSmashAttackTimer:
@@ -1043,28 +988,28 @@ func attack():
         BoneSmashAttackTimer.stop()
 
     if mosh_level > 0 and moshTimer and not _is_weapon_disabled("mosh"):
-        moshTimer.wait_time = mosh_attackspeed * (1 - spell_cooldown)
+        moshTimer.wait_time = mosh_attackspeed * (1 - spell_cooldown) * soul.tempo()
         if moshTimer.is_stopped():
             moshTimer.start()
     elif moshTimer and moshAttackTimer:
         moshTimer.stop()
         moshAttackTimer.stop()
     if pentagram_level > 0 and pentagramTimer and not _is_weapon_disabled("pentagram"):
-        pentagramTimer.wait_time = pentagram_attackspeed * (1 - spell_cooldown)
+        pentagramTimer.wait_time = pentagram_attackspeed * (1 - spell_cooldown) * soul.tempo()
         if pentagramTimer.is_stopped():
             pentagramTimer.start()
     elif pentagramTimer and pentagramAttackTimer:
         pentagramTimer.stop()
         pentagramAttackTimer.stop()
     if iceSpikes_level > 0 and iceSpikesTimer and not _is_weapon_disabled("iceSpikes"):
-        iceSpikesTimer.wait_time = iceSpikes_attackspeed * (1 - spell_cooldown)
+        iceSpikesTimer.wait_time = iceSpikes_attackspeed * (1 - spell_cooldown) * soul.tempo()
         if iceSpikesTimer.is_stopped():
             iceSpikesTimer.start()
     elif iceSpikesTimer and iceSpikesAttackTimer:
         iceSpikesTimer.stop()
         iceSpikesAttackTimer.stop()
     if beer_level > 0 and beerTimer and not _is_weapon_disabled("beer"):
-        beerTimer.wait_time = beer_attackspeed * (1 - spell_cooldown)
+        beerTimer.wait_time = beer_attackspeed * (1 - spell_cooldown) * soul.tempo()
         if beerTimer.is_stopped():
             beerTimer.start()
     elif beerTimer and beerAttackTimer:
@@ -1085,7 +1030,7 @@ func attack():
         RuneAxeTimer.stop()
         RuneAxeAttackTimer.stop()
     if treble_level > 0 and TrebleTimer and not _is_weapon_disabled("treble"):
-        TrebleTimer.wait_time = treble_attackspeed * (1 - spell_cooldown)
+        TrebleTimer.wait_time = treble_attackspeed * (1 - spell_cooldown) * soul.tempo()
         if TrebleTimer.is_stopped():
             TrebleTimer.start()
 
@@ -1094,7 +1039,7 @@ func attack():
         TrebleAttackTimer.stop()
 
     if bass_level > 0 and BassTimer and not _is_weapon_disabled("bass"):
-        BassTimer.wait_time = bass_attackspeed * (1 - spell_cooldown)
+        BassTimer.wait_time = bass_attackspeed * (1 - spell_cooldown) * soul.tempo()
         if BassTimer.is_stopped():
             BassTimer.start()
 
@@ -1103,15 +1048,15 @@ func attack():
         BassAttackTimer.stop()
 
     if amp_wave_level > 0 and AmpWaveTimer and not _is_weapon_disabled("amp_wave"):
-        AmpWaveTimer.wait_time = amp_wave_attackspeed * (1 - spell_cooldown)
+        AmpWaveTimer.wait_time = amp_wave_attackspeed * (1 - spell_cooldown) * soul.tempo()
         if AmpWaveTimer.is_stopped():
             AmpWaveTimer.start()
     if rebellion_level > 0 and RebellionTimer and not _is_weapon_disabled("rebellion"):
-        RebellionTimer.wait_time = rebellion_attackspeed * (1 - spell_cooldown)
+        RebellionTimer.wait_time = rebellion_attackspeed * (1 - spell_cooldown) * soul.tempo()
         if RebellionTimer.is_stopped():
             RebellionTimer.start()
     if corpse_rain_level > 0 and CorpseRainTimer and not _is_weapon_disabled("corpse_rain"):
-        CorpseRainTimer.wait_time = corpse_rain_attackspeed * (1 - spell_cooldown)
+        CorpseRainTimer.wait_time = corpse_rain_attackspeed * (1 - spell_cooldown) * soul.tempo()
         if CorpseRainTimer.is_stopped():
             CorpseRainTimer.start()
 
@@ -1125,7 +1070,7 @@ func _on_hurt_box_hurt(damage, _angle, _knockback):
         return
     if guitars and guitars.block():
         return
-    hp -= clamp(damage - armor, 1.0, 999.0)
+    hp -= soul.incoming(clampi(int(damage) - (floori(armor*0.8) if soul.id=="jesse" else armor), 1, 999))
     healthBar.max_value = maxhp
     healthBar.value = hp
     _flash_player_tint(Color(1, 0.25, 0.25, 1.0), 0.18)
@@ -1880,14 +1825,15 @@ func _on_collect_area_area_entered(area):
     if area.is_in_group("loot"):
         var gem_exp = area.collect()
         if gem_exp > 0 and area.has_method("boosted_souls"):
-            calculate_experience(area.boosted_souls(xp_multiplier), true)
+            calculate_experience(area.boosted_souls(snappedf(xp_multiplier/soul.xp,0.00001) if soul.xp!=1 else xp_multiplier), true)
         else:
             calculate_experience(gem_exp)
 
 
 func calculate_experience(gem_exp: int, already_boosted: bool = false) -> void :
 
-    var boosted_exp: int = gem_exp if already_boosted else int(ceil(gem_exp * xp_multiplier))
+    var boosted_exp: int = gem_exp if already_boosted else ceili(gem_exp * (snappedf(xp_multiplier/soul.xp,0.00001) if soul.xp!=1 else xp_multiplier))
+    boosted_exp=soul.earned(boosted_exp)
 
     var exp_required: = calculate_experiencecap()
     collected_experience += boosted_exp
@@ -1925,6 +1871,7 @@ func set_expbar(set_value = 1, set_max_value = 100):
 
 
 func levelup():
+    soul.levelled()
     if sndLevelUpOverride:
         sndLevelUp.stream = sndLevelUpOverride
     sndLevelUp.play()
@@ -2072,7 +2019,13 @@ func _focus_first_upgrade_card() -> void:
 
 
 func upgrade_character(upgrade, editing := false):
-    if silent_run and UpgradeDb.UPGRADES.get(upgrade,{}).get("type")=="weapon": return
+    if UpgradeDb.UPGRADES.get(upgrade,{}).get("type")=="weapon":
+        if silent_run:return
+        if weapon_limit>0 and _owned_bases_count(collectedWeapons)>=weapon_capacity():
+            var existing_slot=false
+            for slot in collectedWeapons.get_children():
+                if slot.get("upgrade")!=null and _base_name(slot.upgrade)==_base_name(upgrade):existing_slot=true
+            if not existing_slot:return
     if banning and not editing and levelPanel.visible:
         var base_id = _base_name(upgrade)
         if bans_left<=0 or upgrade not in upgrade_options or base_id+"1" in collected_upgrades:
@@ -2083,6 +2036,9 @@ func upgrade_character(upgrade, editing := false):
         _draw_choices()
         return
     if ascensions.spent.has(_base_name(upgrade)):
+        if not editing and levelPanel.visible and not cases.opened and get_tree().paused:
+            _clear_choices()
+            _draw_choices()
         return
     if OS.is_debug_build():
         run_editor.remember(self, _base_name(upgrade))
@@ -2207,7 +2163,7 @@ func upgrade_character(upgrade, editing := false):
             mosh_baseammo += 2
             mosh_attackspeed = max(0.5, mosh_attackspeed - 0.2)
             if moshTimer and moshAttackTimer:
-                moshTimer.wait_time = mosh_attackspeed * (1 - spell_cooldown)
+                moshTimer.wait_time = mosh_attackspeed * (1 - spell_cooldown) * soul.tempo()
                 moshAttackTimer.wait_time = mosh_attackspeed
                 moshTimer.start()
             else:
@@ -2261,7 +2217,7 @@ func upgrade_character(upgrade, editing := false):
             iceSpikes_baseammo += 2
             iceSpikes_attackspeed = max(0.5, iceSpikes_attackspeed - 0.5)
             if iceSpikesTimer and iceSpikesAttackTimer:
-                iceSpikesTimer.wait_time = iceSpikes_attackspeed * (1 - spell_cooldown)
+                iceSpikesTimer.wait_time = iceSpikes_attackspeed * (1 - spell_cooldown) * soul.tempo()
                 iceSpikesAttackTimer.wait_time = 0.1
                 iceSpikesTimer.start()
             else:
@@ -2291,7 +2247,7 @@ func upgrade_character(upgrade, editing := false):
             beer_baseammo += 2
             beer_attackspeed = max(0.5, beer_attackspeed - 0.5)
             if beerTimer and beerAttackTimer:
-                beerTimer.wait_time = beer_attackspeed * (1 - spell_cooldown)
+                beerTimer.wait_time = beer_attackspeed * (1 - spell_cooldown) * soul.tempo()
                 beerAttackTimer.wait_time = 0.1
                 beerTimer.start()
             else:
@@ -2513,7 +2469,7 @@ func upgrade_character(upgrade, editing := false):
             corpse_rain_attackspeed = 1.8
             corpse_rain_damage = 3
             if CorpseRainTimer and CorpseRainAttackTimer:
-                CorpseRainTimer.wait_time = corpse_rain_attackspeed * (1 - spell_cooldown)
+                CorpseRainTimer.wait_time = corpse_rain_attackspeed * (1 - spell_cooldown) * soul.tempo()
                 CorpseRainTimer.start()
 
             else:
@@ -2524,7 +2480,7 @@ func upgrade_character(upgrade, editing := false):
             corpse_rain_attackspeed = 1.6
             corpse_rain_damage = 4
             if CorpseRainTimer and CorpseRainAttackTimer:
-                CorpseRainTimer.wait_time = corpse_rain_attackspeed * (1 - spell_cooldown)
+                CorpseRainTimer.wait_time = corpse_rain_attackspeed * (1 - spell_cooldown) * soul.tempo()
                 CorpseRainTimer.start()
 
             else:
@@ -2535,7 +2491,7 @@ func upgrade_character(upgrade, editing := false):
             corpse_rain_attackspeed = 1.4
             corpse_rain_damage = 6
             if CorpseRainTimer and CorpseRainAttackTimer:
-                CorpseRainTimer.wait_time = corpse_rain_attackspeed * (1 - spell_cooldown)
+                CorpseRainTimer.wait_time = corpse_rain_attackspeed * (1 - spell_cooldown) * soul.tempo()
                 CorpseRainTimer.start()
 
             else:
@@ -2616,29 +2572,29 @@ func upgrade_character(upgrade, editing := false):
                 else:
                     galdr_node.level = 5
         "power_chord1", "power_chord2", "power_chord3", "power_chord4", "power_chord5":
-            damage_multiplier += 0.1
+            damage_multiplier += 0.1 * soul.power
         "shred_drive1", "shred_drive2", "shred_drive3", "shred_drive4", "shred_drive5":
             projectile_speed_multiplier += 0.1
         "resonance_pedal1", "resonance_pedal2", "resonance_pedal3", "resonance_pedal4", "resonance_pedal5":
-            effect_duration_multiplier += 0.1
+            effect_duration_multiplier += 0.1 * soul.duration
         "stage_magnet1", "stage_magnet2", "stage_magnet3", "stage_magnet4", "stage_magnet5":
-            pickup_radius_bonus += 20.0
+            pickup_radius_bonus += 20.0 * soul.reach
             _update_pickup_radius()
         "blood_oath1", "blood_oath2", "blood_oath3", "blood_oath4", "blood_oath5":
-            hp_regen_per_sec += 0.2
+            hp_regen_per_sec += 0.2 * soul.regen
         "xp_booster1", "xp_booster2", "xp_booster3", "xp_booster4", "xp_booster5":
-            xp_multiplier += 0.1
+            xp_multiplier += 0.1 * soul.xp
         "iron_will1", "iron_will2", "iron_will3", "iron_will4", "iron_will5":
             maxhp = int(round(maxhp * 1.2))
             hp = min(hp, maxhp)
         "armor1", "armor2", "armor3", "armor4":
             armor += 1
         "speed1", "speed2", "speed3", "speed4":
-            movement_speed += 20.0
+            movement_speed += 20.0 * soul.speed
         "tome1", "tome2", "tome3", "tome4":
-            spell_size += 0.1
+            spell_size += 0.1 * soul.area
         "scroll1", "scroll2", "scroll3", "scroll4":
-            spell_cooldown += 0.05
+            spell_cooldown += 0.05 * soul.delay
         "ring1", "ring2":
             additional_attacks += 1
         "food":
@@ -2733,7 +2689,10 @@ func get_random_item():
     var upgrade_count = owned_upgrade_bases.keys().size()
 
     for i in UpgradeDb.UPGRADES:
-        if silent_run and UpgradeDb.UPGRADES[i].type=="weapon": continue
+        # Editor grants record rank one for slot accounting. Both union parents
+        # and every evolved weapon are retired, regardless of recorded rank.
+        if UpgradeDb.UPGRADES[i].type=="weapon" and (silent_run or ascensions.spent.has(_base_name(i))):
+            continue
         if i in avoid or (not banned.is_empty() and banned.has(_base_name(i))):
             continue
         if i in collected_upgrades:
@@ -2751,7 +2710,7 @@ func get_random_item():
 
                 var typ = UpgradeDb.UPGRADES[i]["type"]
                 var base = _base_name(i)
-                if typ == "weapon" and not owned_weapon_bases.has(base) and weapon_count >= 6:
+                if typ == "weapon" and not owned_weapon_bases.has(base) and weapon_count >= weapon_capacity():
                     pass
                 elif typ == "upgrade" and not owned_upgrade_bases.has(base) and upgrade_count >= 6:
                     pass
@@ -2760,7 +2719,7 @@ func get_random_item():
         else:
             var typ2 = UpgradeDb.UPGRADES[i]["type"]
             var base2 = _base_name(i)
-            if typ2 == "weapon" and not owned_weapon_bases.has(base2) and weapon_count >= 6:
+            if typ2 == "weapon" and not owned_weapon_bases.has(base2) and weapon_count >= weapon_capacity():
                 pass
             elif typ2 == "upgrade" and not owned_upgrade_bases.has(base2) and upgrade_count >= 6:
                 pass
@@ -2788,7 +2747,7 @@ func debug_add_full_upgrade(base: String, kind: String) -> void :
                 owned_weapon_bases[b] = true
             elif typ == "upgrade":
                 owned_upgrade_bases[b] = true
-    if kind == "weapon" and not owned_weapon_bases.has(base) and owned_weapon_bases.keys().size() - ascensions.union_count() >= 6:
+    if kind == "weapon" and not owned_weapon_bases.has(base) and owned_weapon_bases.keys().size() - ascensions.union_count() >= weapon_capacity():
         return
     if kind == "upgrade" and not owned_upgrade_bases.has(base) and owned_upgrade_bases.keys().size() >= 6:
         return
@@ -2841,7 +2800,7 @@ func adjust_gui_collection(upgrade):
         if _try_update_container(collectedWeapons, base, upgrade):
             return
 
-        if _owned_bases_count(collectedWeapons) >= 6:
+        if _owned_bases_count(collectedWeapons) >= weapon_capacity():
             return
         var new_item = itemContainer.instantiate()
         collectedWeapons.add_child(new_item)
@@ -2932,7 +2891,7 @@ func _on_RazorTimer_timeout() -> void :
         3: 0.8, 
         4: 0.7
     }
-    RazorTimer.wait_time = volley_waits[razor_level]
+    RazorTimer.wait_time = volley_waits[razor_level]*(1-spell_cooldown)*soul.tempo()
 
 
     RazorAttackTimer.wait_time = 0.1
@@ -2998,7 +2957,7 @@ func _on_RuneAxeTimer_timeout() -> void :
     runeAxe_slices = runeAxe_level
 
 
-    RuneAxeTimer.wait_time = 1.5
+    RuneAxeTimer.wait_time = 1.5*(1-spell_cooldown)*soul.tempo()
     RuneAxeTimer.start()
 
 
@@ -3281,3 +3240,18 @@ func _ensure_timer(existing, timer_name: String, wait_time: float, timeout_cb: C
     if not t.is_connected("timeout", timeout_cb):
         t.connect("timeout", timeout_cb)
     return t
+
+func refresh_momentum():
+    if AmpWaveTimer:AmpWaveTimer.wait_time = amp_wave_attackspeed * (1 - spell_cooldown) * soul.tempo()
+    if BassTimer:BassTimer.wait_time = bass_attackspeed * (1 - spell_cooldown) * soul.tempo()
+    if BombBangerTimer:BombBangerTimer.wait_time = bomb_banger_attackspeed * (1 - spell_cooldown) * soul.tempo()
+    if BoneSmashTimer:BoneSmashTimer.wait_time = bone_smash_attackspeed * (1 - spell_cooldown) * soul.tempo()
+    if CorpseRainTimer:CorpseRainTimer.wait_time = corpse_rain_attackspeed * (1 - spell_cooldown) * soul.tempo()
+    if RebellionTimer:RebellionTimer.wait_time = rebellion_attackspeed * (1 - spell_cooldown) * soul.tempo()
+    if TrebleTimer:TrebleTimer.wait_time = treble_attackspeed * (1 - spell_cooldown) * soul.tempo()
+    if beerTimer:beerTimer.wait_time = beer_attackspeed * (1 - spell_cooldown) * soul.tempo()
+    if iceSpearTimer:iceSpearTimer.wait_time = icespear_attackspeed * (1 - spell_cooldown) * soul.tempo()
+    if iceSpikesTimer:iceSpikesTimer.wait_time = iceSpikes_attackspeed * (1 - spell_cooldown) * soul.tempo()
+    if moshTimer:moshTimer.wait_time = mosh_attackspeed * (1 - spell_cooldown) * soul.tempo()
+    if pentagramTimer:pentagramTimer.wait_time = pentagram_attackspeed * (1 - spell_cooldown) * soul.tempo()
+    if tornadoTimer:tornadoTimer.wait_time = tornado_attackspeed * (1 - spell_cooldown) * soul.tempo()

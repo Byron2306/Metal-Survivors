@@ -189,6 +189,10 @@ func bestiary(a):
     var entry=pos+2 if genre==12 and pos>=12 else pos+1
     var id=A.enemy_id(genre,entry)
     var seen=a.seen.get(id,{})
+    var preview=room.c.root=="user://all_access/" and seen.get("gig",0)==0
+    if preview and genre!=12:
+        seen=seen.duplicate()
+        preview_entry(id,seen)
     for j in total:
         if a.seen.has(A.enemy_id(genre,j+2 if genre==12 and j>=12 else j+1)):count+=1
     caption("FINAL BOSS" if entry==18 else "ENEMY   %02d / %d"%[pos+1,total])
@@ -207,8 +211,8 @@ func bestiary(a):
         line("Unseen",195,149,392,28,14,room.MUTED)
         copy_line("Reach the final boss at 19:40." if entry==18 else "Encounter this enemy in "+P.CITIES[genre]+" to log its combat stats.",195,185,387,62,12,room.PAPER)
     else:
-        line(("Final boss" if entry==18 else "Enemy %02d"%(pos+1))+"   /   "+("Gig %d"%seen.gig if seen.gig else "Legacy victory"),195,148,386,28,14,room.ICE)
-        line("First encounter stats" if seen.gig else "Encounter again for combat stats",195,186,376,24,12,room.MUTED)
+        line(("Final boss" if entry==18 else "Enemy %02d"%(pos+1))+"   /   "+("Gig %d"%seen.gig if seen.gig else ("All Access" if preview else "Legacy victory")),195,148,386,28,14,room.ICE)
+        line("First encounter stats" if seen.gig else ("Base stats" if preview and seen.has("hp") else "Encounter again for combat stats"),195,186,376,24,12,room.MUTED)
         line("HP %s    •    Damage %s    •    Speed %s"%[seen.get("hp","—"),seen.get("enemy_damage","—"),snappedf(seen.get("movement_speed",0),0.1) if seen.has("movement_speed") else "—"],195,215,397,28,12,room.PAPER)
     room.button("‹ Genre",195,295,100,30,change_genre.bind(-1))
     room.button("Genre ›",303,295,100,30,change_genre.bind(1))
@@ -237,3 +241,19 @@ func refresh():
     var length=deck.stream.get_length() if deck.stream else 0.0
     meter.size.x=385*clampf(t/maxf(length,0.1),0,1)
     elapsed.text=("Playing %02d   /   %d:%02d   •   %d:%02d"%[playing+1,int(t)/60,int(t)%60,int(length)/60,int(length)%60]) if playing>=0 else "Select a track from the installed game"
+
+# Read just the selected entry. No spawns, no enemy AI, no invented encounter stats.
+func preview_entry(id:String,seen:Dictionary):
+    var path="res://Enemy/"+id+".tscn"
+    if not ResourceLoader.exists(path):return
+    var scene=load(path)
+    if not scene is PackedScene:return
+    var unit=scene.instantiate()
+    var face=unit.get_node_or_null("Sprite2D")
+    if face is Sprite2D and face.texture and face.texture.resource_path.begins_with("res://Textures/"):
+        seen.art=face.texture.resource_path
+        seen.cols=face.hframes
+        seen.rows=face.vframes
+    for key in ["hp","movement_speed","enemy_damage"]:
+        if key in unit:seen[key]=unit.get(key)
+    unit.free()

@@ -190,7 +190,7 @@ func _on_area_entered(area: Area2D) -> void :
         return
 
     var hit_dir: = global_position.direction_to(enemy_node2d.global_position)
-    enemy._on_hurt_box_hurt(damage, hit_dir, 0)
+    enemy._on_hurt_box_hurt(preload("res://Player/native.gd").strike(self,enemy,damage,"beer",false), hit_dir, 0)
     _hit_enemies.append(enemy)
 
 
