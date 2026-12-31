@@ -30,3 +30,31 @@ for p in dst.rglob('*'):
 for p in dst.rglob('*.import'):
     if not p.with_suffix('').exists():p.unlink()
 shutil.copyfile(pathlib.Path(__file__).with_name('preset.cfg'),dst/'export_presets.cfg')
+# Web only. Preserve pixel dimensions, alpha, raw floors, small icons and audio.
+for f in dst.rglob('*.import'):
+    image=f.with_suffix('')
+    if image.suffix.lower() not in ('.png','.jpg','.jpeg','.webp') or image.stat().st_size<130000:continue
+    s=f.read_text()
+    if 'importer="texture"' not in s:continue
+    s=re.sub(r'(?m)^compress/mode=.*$', 'compress/mode=1',s)
+    s=re.sub(r'(?m)^compress/lossy_quality=.*$', 'compress/lossy_quality=0.82',s)
+    f.write_text(s)
+# Use the existing synchronous loader on the non-threaded web target.
+p=dst/'World/loading_screen.gd'
+s=p.read_text()
+s=s[:s.index('func _start_level_loading()')]+'''func _start_level_loading() -> void:
+    set_process(false)
+    _fallback_direct_load.call_deferred()
+
+'''+s[s.index('func _on_loading_timeout()'):]
+p.write_text(s)
+for file,anchor,mark in [('World/menu.gd','    if music_player:\n        music_player.play()', 'TITLE'),('Career/garage.gd','    show_page(first)','GARAGE')]:
+    p=dst/file
+    s=p.read_text()
+    if mark=='TITLE':
+        i=s.index('func _on_intro_ready():')+len('func _on_intro_ready():')
+        s=s[:i]+'\n    print("WEB_CHECK TITLE")'+s[i:]
+    else:s=s.replace(anchor,anchor+'\n    print("WEB_CHECK GARAGE")',1)
+    p.write_text(s)
+p=dst/'Player/Attack/galdr_chant.gd'
+p.write_text(p.read_text().replace('if not path or not FileAccess.file_exists(path):','if not path or not ResourceLoader.exists(path):'))

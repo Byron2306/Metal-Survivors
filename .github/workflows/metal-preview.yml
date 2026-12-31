@@ -31,6 +31,20 @@ jobs:
           retention-days: 7
       - name: Check site size
         run: test "$(du -sb public | cut -f1)" -lt 1000000000
+      - name: Browser smoke test
+        run: |
+          npm install --no-save --ignore-scripts playwright-core@1.55.1
+          python3 -m http.server 8081 --bind 127.0.0.1 --directory public &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          node web/check.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-check
+          path: |
+            title.png
+            garage.png
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
